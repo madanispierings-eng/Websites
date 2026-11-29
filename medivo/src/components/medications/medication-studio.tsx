@@ -124,21 +124,35 @@ function RichText({ text, className }: { text: string; className?: string }) {
   );
 }
 
-function Facts({ m, className }: { m: CoreMedication; className?: string }) {
+/** Splits the explanation into the short intro and its "### Kop" sections (e.g. Gebruik in de praktijk, Let op). */
+function splitExplanation(text: string): { intro: string; sections: { title: string; body: string }[] } {
+  const parts = text.split(/^### /m);
+  const intro = parts[0].trim();
+  const sections = parts.slice(1).map((p) => {
+    const nl = p.indexOf("\n");
+    return nl === -1 ? { title: p.trim(), body: "" } : { title: p.slice(0, nl).trim(), body: p.slice(nl + 1).trim() };
+  });
+  return { intro, sections };
+}
+
+function Fact({ label, text }: { label: string; text: string }) {
   return (
-    <dl className={cn("space-y-3 text-left", className)}>
-      <div>
-        <dt className="text-xs font-semibold uppercase tracking-[0.06em] text-blue">Werkingsmechanisme</dt>
-        <dd className="mt-1 text-[0.95rem] leading-relaxed text-navy"><RichText text={m.mechanism} /></dd>
-      </div>
-      <div>
-        <dt className="text-xs font-semibold uppercase tracking-[0.06em] text-blue">Indicatie(s)</dt>
-        <dd className="mt-1 text-[0.95rem] leading-relaxed text-navy"><RichText text={m.indications} /></dd>
-      </div>
-      <div>
-        <dt className="text-xs font-semibold uppercase tracking-[0.06em] text-blue">Bijwerkingen</dt>
-        <dd className="mt-1 text-[0.95rem] leading-relaxed text-navy"><RichText text={m.sideEffects} /></dd>
-      </div>
+    <div>
+      <dt className="text-xs font-semibold uppercase tracking-[0.06em] text-blue">{label}</dt>
+      <dd className="mt-1 text-[0.95rem] leading-relaxed text-navy"><RichText text={text} /></dd>
+    </div>
+  );
+}
+
+function Facts({ m, className, withPractice = false }: { m: CoreMedication; className?: string; withPractice?: boolean }) {
+  const extra = withPractice ? splitExplanation(m.explanation).sections.filter((x) => x.body) : [];
+  return (
+    <dl className={cn("space-y-4 text-left", className)}>
+      <Fact label="Werkingsmechanisme" text={m.mechanism} />
+      <Fact label="Indicatie(s)" text={m.indications} />
+      {extra.filter((x) => x.title === "Plaats in de behandeling").map((x) => <Fact key={x.title} label={x.title} text={x.body} />)}
+      <Fact label="Bijwerkingen" text={m.sideEffects} />
+      {extra.filter((x) => x.title !== "Plaats in de behandeling").map((x) => <Fact key={x.title} label={x.title} text={x.body} />)}
     </dl>
   );
 }
@@ -355,8 +369,9 @@ function Uitleg({ groups, onBack }: { groups: MedicationGroup[]; onBack: () => v
                       </button>
                       {expanded ? (
                         <div className="border-t border-line px-4 pb-5 pt-4 sm:px-5">
-                          <RichText text={m.explanation} className="text-[0.95rem] leading-relaxed text-navy/90" />
-                          <Facts m={m} className="mt-5 rounded-lg border border-line bg-canvas p-4 sm:p-5" />
+                          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-muted-ink">In het kort</p>
+                          <RichText text={splitExplanation(m.explanation).intro} className="mt-1 text-base leading-relaxed text-navy" />
+                          <Facts m={m} withPractice className="mt-5 rounded-lg border border-line bg-canvas p-4 sm:p-5" />
                         </div>
                       ) : null}
                     </li>

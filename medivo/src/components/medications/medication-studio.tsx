@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, RotateCcw, Search, Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { CoreMedication, MedicationGroup } from "@/lib/data/core-medications";
+import { parseSpans } from "@/lib/content/markup";
 import { cn } from "@/lib/utils";
 
 type Mode = "kies" | "flashcards" | "uitleg";
@@ -75,20 +76,68 @@ const shuffle = <T,>(arr: T[]): T[] => {
   return a;
 };
 
+
+/** Inline bold/italic within a medication text. */
+function Inline({ text }: { text: string }) {
+  return (
+    <>
+      {parseSpans(text).map((s, j) => (
+        <span key={j} className={cn(s.marks?.includes("bold") && "font-semibold text-navy", s.marks?.includes("italic") && "italic") || undefined}>
+          {s.text}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/**
+ * Renders a medication text field: paragraphs (blank line), "### " subheadings and "- " bullet lists,
+ * with inline **bold**. Plain one-line texts render exactly as before.
+ */
+function RichText({ text, className }: { text: string; className?: string }) {
+  const blocks = text.trim().split(/\n\s*\n/);
+  return (
+    <div className={cn("space-y-2.5", className)}>
+      {blocks.map((block, b) => {
+        const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
+        const out: React.ReactNode[] = [];
+        let list: string[] = [];
+        const flush = (key: string) => {
+          if (!list.length) return;
+          out.push(
+            <ul key={key} className="list-disc space-y-1 pl-5 marker:text-blue/60">
+              {list.map((li, k) => <li key={k}><Inline text={li} /></li>)}
+            </ul>,
+          );
+          list = [];
+        };
+        lines.forEach((l, k) => {
+          if (l.startsWith("- ")) { list.push(l.slice(2)); return; }
+          flush(`l${b}-${k}`);
+          if (l.startsWith("### ")) out.push(<p key={`h${b}-${k}`} className="pt-1 text-sm font-semibold text-navy">{l.slice(4)}</p>);
+          else out.push(<p key={`p${b}-${k}`}><Inline text={l} /></p>);
+        });
+        flush(`l${b}-end`);
+        return <div key={b} className="space-y-1.5">{out}</div>;
+      })}
+    </div>
+  );
+}
+
 function Facts({ m, className }: { m: CoreMedication; className?: string }) {
   return (
     <dl className={cn("space-y-3 text-left", className)}>
       <div>
         <dt className="text-xs font-semibold uppercase tracking-[0.06em] text-blue">Werkingsmechanisme</dt>
-        <dd className="mt-0.5 text-[0.95rem] leading-relaxed text-navy">{m.mechanism}</dd>
+        <dd className="mt-1 text-[0.95rem] leading-relaxed text-navy"><RichText text={m.mechanism} /></dd>
       </div>
       <div>
         <dt className="text-xs font-semibold uppercase tracking-[0.06em] text-blue">Indicatie(s)</dt>
-        <dd className="mt-0.5 text-[0.95rem] leading-relaxed text-navy">{m.indications}</dd>
+        <dd className="mt-1 text-[0.95rem] leading-relaxed text-navy"><RichText text={m.indications} /></dd>
       </div>
       <div>
         <dt className="text-xs font-semibold uppercase tracking-[0.06em] text-blue">Bijwerkingen</dt>
-        <dd className="mt-0.5 text-[0.95rem] leading-relaxed text-navy">{m.sideEffects}</dd>
+        <dd className="mt-1 text-[0.95rem] leading-relaxed text-navy"><RichText text={m.sideEffects} /></dd>
       </div>
     </dl>
   );
@@ -306,8 +355,8 @@ function Uitleg({ groups, onBack }: { groups: MedicationGroup[]; onBack: () => v
                       </button>
                       {expanded ? (
                         <div className="border-t border-line px-4 pb-5 pt-4 sm:px-5">
-                          <p className="text-[0.95rem] leading-relaxed text-navy/90">{m.explanation}</p>
-                          <Facts m={m} className="mt-4" />
+                          <RichText text={m.explanation} className="text-[0.95rem] leading-relaxed text-navy/90" />
+                          <Facts m={m} className="mt-5 rounded-lg border border-line bg-canvas p-4 sm:p-5" />
                         </div>
                       ) : null}
                     </li>

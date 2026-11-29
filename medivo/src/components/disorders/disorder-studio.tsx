@@ -263,7 +263,7 @@ function Overzicht({ themes, themeLabels, onBack }: { themes: DisorderTheme[]; t
           {filtered.map((t) => {
             const open = themeOpen(t.id);
             const perLevel = levelKeys(levels)
-              .map((l) => [levels[l]!.short.toLowerCase(), t.disorders.filter((d) => d.level === l).length] as const)
+              .map((l) => [levels[l]!.short.charAt(0).toLowerCase() + levels[l]!.short.slice(1), t.disorders.filter((d) => d.level === l).length] as const)
               .filter(([, n]) => n > 0)
               .map(([name, n]) => ` · ${n} ${name}`)
               .join("");

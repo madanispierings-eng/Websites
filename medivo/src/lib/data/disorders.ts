@@ -119,6 +119,8 @@ function groupByCategory(rows: Row[], categories: string[]): DisorderTheme[] {
     const d = toDisorder(r, mine.map((c) => ids.get(c)!));
     for (const c of mine) groups[categories.indexOf(c)].disorders.push(d);
   }
+  // Within a category the list reads alphabetically, as in a ziektebeeldenlijst.
+  for (const g of groups) g.disorders.sort((a, b) => a.name.localeCompare(b.name, "nl"));
   return groups.filter((g) => g.disorders.length > 0);
 }
 

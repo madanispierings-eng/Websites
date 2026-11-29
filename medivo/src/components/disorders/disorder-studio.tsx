@@ -201,6 +201,31 @@ function DisorderBody({ d, themeLabels, currentTheme, idPrefix }: { d: Disorder;
   );
 }
 
+/** The parts the explanation covers (its ### headings), i.e. what the student must be able to name. */
+const recallItems = (d: Disorder) =>
+  [...d.explanation.matchAll(/^###\s+(.+?)\s*$/gm)].map((m) => m[1].replace(/:.*$/, "").replace(/\s*\([^)]*\)\s*$/, "").trim());
+
+function RecallList({ d }: { d: Disorder }) {
+  const items = recallItems(d);
+  return (
+    <span className="mt-6 block w-full max-w-xs rounded-lg bg-canvas px-5 py-4 text-left">
+      <span className="block text-xs font-semibold uppercase tracking-[0.06em] text-blue">Wat je moet kunnen benoemen</span>
+      {items.length ? (
+        <span className="mt-2 grid gap-y-1">
+          {items.map((it) => (
+            <span key={it} className="flex gap-2 text-sm leading-snug text-navy">
+              <span className="mt-[0.45em] size-1.5 shrink-0 rounded-full bg-blue/60" aria-hidden="true" />
+              {it}
+            </span>
+          ))}
+        </span>
+      ) : (
+        <span className="mt-2 block text-sm leading-snug text-navy">Wat het is en wanneer je eraan denkt.</span>
+      )}
+    </span>
+  );
+}
+
 const matches = (d: Disorder, needle: string) =>
   [d.name, d.summary, d.keyPoints.join(" "), d.explanation].join(" ").toLowerCase().includes(needle);
 
@@ -457,6 +482,7 @@ function Flashcards({ themes, all, themeLabels, onBack }: { themes: DisorderThem
               </span>
               <span className="mt-3 text-2xl font-bold text-navy sm:text-3xl">{card.name}</span>
               <span className="mt-4"><LevelBadge level={card.level} /></span>
+              <RecallList d={card} />
               <span className="mt-6 text-sm text-muted-ink">Wat weet je ervan? Tik of druk op spatie om om te draaien</span>
             </button>
           ) : (

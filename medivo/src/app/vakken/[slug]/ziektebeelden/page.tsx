@@ -6,7 +6,7 @@ import { CourseSubheader } from "@/components/course/course-subheader";
 import { DisorderStudio } from "@/components/disorders/disorder-studio";
 import { EmptyState } from "@/components/empty-state";
 import { getCourse } from "@/lib/data/catalog";
-import { getDisorderThemes } from "@/lib/data/disorders";
+import { getDisorderScheme, getDisorderThemes } from "@/lib/data/disorders";
 import { getCourseOverview } from "@/lib/data/learning";
 import { container } from "@/lib/site";
 import { getViewer } from "@/lib/supabase/server";
@@ -22,10 +22,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ZiektebeeldenPage({ params }: Props) {
   const course = await getCourse((await params).slug);
   if (!course) notFound();
-  const [overview, viewer, themes] = await Promise.all([
+  const [overview, viewer, themes, scheme] = await Promise.all([
     getCourseOverview(course.id),
     getViewer(),
     getDisorderThemes(course.id),
+    getDisorderScheme(course.id),
   ]);
 
   return (
@@ -34,7 +35,7 @@ export default async function ZiektebeeldenPage({ params }: Props) {
         course={course}
         active="ziektebeelden"
         title="Ziektebeelden"
-        intro="Alle ziektebeelden van dit vak per thema. Lees de uitleg op precies het niveau dat je moet kennen, oefen ze met flashcards of herken ze in casussen op tentamenniveau."
+        intro={`Alle ziektebeelden van dit vak per ${scheme?.groupNoun?.[0] ?? "thema"}. Lees de uitleg op precies het niveau dat je moet kennen, oefen ze met flashcards of herken ze in casussen op tentamenniveau.`}
       />
       <div className={cn(container, "py-8 lg:py-10")}>
         {overview.disorders === 0 ? (
@@ -46,7 +47,7 @@ export default async function ZiektebeeldenPage({ params }: Props) {
         ) : !themes.length ? (
           <AccessNotice signedIn next={`/vakken/${course.slug}/ziektebeelden`} />
         ) : (
-          <DisorderStudio themes={themes} />
+          <DisorderStudio themes={themes} scheme={scheme} />
         )}
       </div>
     </main>

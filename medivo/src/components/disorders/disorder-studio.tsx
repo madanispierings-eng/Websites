@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleCheck, CircleX, RotateCcw, Search, Shuffle } from "lucide-react";
 import { MarkupText } from "@/components/markup-text";
 import { Button } from "@/components/ui/button";
-import type { Disorder, DisorderTheme, ExamCase } from "@/lib/data/disorders";
+import type { Disorder, DisorderLevel, DisorderScheme, DisorderTheme, ExamCase } from "@/lib/data/disorders";
 import { cn } from "@/lib/utils";
 
 type Mode = "kies" | "overzicht" | "flashcards" | "casussen";
 
-/** What the course's niveaulijst asks per level, in the course's own words. */
-const LEVELS = {
+/** Default niveaulijst (Vraagstukken Buik); a course can bring its own via its disorder scheme. */
+const DEFAULT_LEVELS: DisorderScheme["levels"] = {
   1: {
     short: "Niveau 1",
     tag: "volledig kennen",
@@ -21,9 +21,28 @@ const LEVELS = {
     tag: "herkennen voor de DD",
     what: "De klinische presentatie kunnen betrekken bij het opstellen van een differentiaaldiagnose.",
   },
-} as const;
+};
 
-export function DisorderStudio({ themes }: { themes: DisorderTheme[] }) {
+type Ctx = { levels: DisorderScheme["levels"]; one: string; many: string };
+const SchemeCtx = createContext<Ctx>({ levels: DEFAULT_LEVELS, one: "thema", many: "thema's" });
+const useScheme = () => useContext(SchemeCtx);
+const levelKeys = (levels: Ctx["levels"]) => ([1, 2, 3] as const).filter((l) => levels[l]);
+
+export function DisorderStudio({ themes, scheme }: { themes: DisorderTheme[]; scheme?: DisorderScheme | null }) {
+  const ctx = useMemo<Ctx>(
+    () => ({ levels: scheme?.levels ?? DEFAULT_LEVELS, one: scheme?.groupNoun?.[0] ?? "thema", many: scheme?.groupNoun?.[1] ?? "thema's" }),
+    [scheme],
+  );
+  return (
+    <SchemeCtx.Provider value={ctx}>
+      <Studio themes={themes} />
+    </SchemeCtx.Provider>
+  );
+}
+
+function Studio({ themes }: { themes: DisorderTheme[] }) {
+  const { levels, one, many } = useScheme();
+  const keys = levelKeys(levels);
   const [mode, setMode] = useState<Mode>("kies");
   const unique = useMemo(() => {
     const seen = new Map<string, Disorder>();
@@ -36,23 +55,21 @@ export function DisorderStudio({ themes }: { themes: DisorderTheme[] }) {
   if (mode === "flashcards") return <Flashcards themes={themes} all={unique} themeLabels={themeLabels} onBack={() => setMode("kies")} />;
   if (mode === "casussen") return <Cases themes={themes} all={unique} onBack={() => setMode("kies")} />;
 
-  const n1 = unique.filter((d) => d.level === 1).length;
-  const n2 = unique.filter((d) => d.level === 2).length;
   const nCases = unique.reduce((n, d) => n + d.cases.length, 0);
   return (
     <div>
       <div className={cn("grid gap-5 sm:grid-cols-2", nCases > 0 && "lg:grid-cols-3")}>
         <ModeCard
           image="/images/onderdelen/ziektebeelden.webp"
-          title="Overzicht per thema"
-          body="Klap een thema open voor de ziektebeelden die erbij horen, en een ziektebeeld voor de uitleg op het niveau dat je moet kennen."
+          title={`Overzicht per ${one}`}
+          body={`Klap een ${one} open voor de ziektebeelden die erbij horen, en een ziektebeeld voor de uitleg op het niveau dat je moet kennen.`}
           action="Bekijk het overzicht"
           onClick={() => setMode("overzicht")}
         />
         <ModeCard
           image="/images/onderdelen/flashcards.webp"
           title="Flashcards"
-          body="Het ziektebeeld voorop, de uitleg in de diepte die je moet kennen achterop. Per thema of alles door elkaar."
+          body={`Het ziektebeeld voorop, de uitleg in de diepte die je moet kennen achterop. Per ${one} of alles door elkaar.`}
           action="Start flashcards"
           onClick={() => setMode("flashcards")}
         />
@@ -70,16 +87,16 @@ export function DisorderStudio({ themes }: { themes: DisorderTheme[] }) {
       <section aria-labelledby="niveaus" className="mt-6 rounded-xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
         <h2 id="niveaus" className="text-base font-semibold text-navy">Hoe goed moet je een ziektebeeld kennen?</h2>
         <p className="mt-1 text-sm text-muted-ink">
-          {unique.length} ziektebeelden in {themes.length} thema&apos;s. Bij elk ziektebeeld staat het niveau uit de ziektebeeldenlijst van het vak.
+          {unique.length} ziektebeelden in {themes.length} {many}. Bij elk ziektebeeld staat het niveau uit de ziektebeeldenlijst van het vak.
         </p>
-        <dl className="mt-4 grid gap-3 sm:grid-cols-2">
-          {([1, 2] as const).map((l) => (
+        <dl className={cn("mt-4 grid gap-3 sm:grid-cols-2", keys.length > 2 && "lg:grid-cols-3")}>
+          {keys.map((l) => (
             <div key={l} className="rounded-lg bg-canvas p-4">
               <dt className="flex flex-wrap items-center gap-2">
                 <LevelBadge level={l} />
-                <span className="text-sm text-muted-ink tabular-nums">{l === 1 ? n1 : n2} ziektebeelden</span>
+                <span className="text-sm text-muted-ink tabular-nums">{unique.filter((d) => d.level === l).length} ziektebeelden</span>
               </dt>
-              <dd className="mt-2 text-sm leading-relaxed text-navy">{LEVELS[l].what}</dd>
+              <dd className="mt-2 text-sm leading-relaxed text-navy">{levels[l]?.what}</dd>
             </div>
           ))}
         </dl>
@@ -115,20 +132,21 @@ function ModeCard({ image, title, body, action, onClick }: { image: string; titl
   );
 }
 
-function LevelBadge({ level, compact = false }: { level: 1 | 2 | null; compact?: boolean }) {
-  if (level === null) {
+function LevelBadge({ level, compact = false }: { level: DisorderLevel | null; compact?: boolean }) {
+  const { levels } = useScheme();
+  if (level === null || !levels[level]) {
     return (
       <span className="inline-flex shrink-0 items-center rounded-full border border-line px-2.5 py-0.5 text-xs font-medium text-muted-ink">
         {compact ? "Geen niveau" : "Niveau niet vermeld"}
       </span>
     );
   }
-  const l = LEVELS[level];
+  const l = levels[level];
   return (
     <span
       className={cn(
         "inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold",
-        level === 1 ? "bg-navy text-white" : "bg-sky text-blue",
+        level === 1 ? "bg-navy text-white" : level === 2 ? "bg-sky text-blue" : "border border-line bg-white text-muted-ink",
       )}
     >
       {l.short}
@@ -139,6 +157,8 @@ function LevelBadge({ level, compact = false }: { level: 1 | 2 | null; compact?:
 
 /** What the student must know for this disease, followed by the key points and the full explanation. */
 function DisorderBody({ d, themeLabels, currentTheme, idPrefix }: { d: Disorder; themeLabels: Map<string, string>; currentTheme?: string; idPrefix: string }) {
+  const { levels } = useScheme();
+  const lv = d.level ? levels[d.level] : undefined;
   const others = d.themeIds.filter((t) => t !== currentTheme).map((t) => themeLabels.get(t)).filter(Boolean);
   return (
     <div className="text-left">
@@ -147,10 +167,10 @@ function DisorderBody({ d, themeLabels, currentTheme, idPrefix }: { d: Disorder;
       <div className="mt-4 rounded-lg border-l-4 border-blue bg-canvas px-4 py-3">
         <p className="text-xs font-semibold uppercase tracking-[0.06em] text-blue">Wat moet je kennen?</p>
         <p className="mt-1 text-sm leading-relaxed text-navy">
-          {d.level ? (
+          {lv ? (
             <>
-              <strong className="font-semibold">{LEVELS[d.level].short}: </strong>
-              {LEVELS[d.level].what}
+              <strong className="font-semibold">{lv.short}: </strong>
+              {lv.what}
             </>
           ) : (
             "Dit ziektebeeld staat in de themalijst, maar niet in de niveaulijst. De uitleg is daarom volledig, zoals bij niveau 1."
@@ -185,6 +205,8 @@ const matches = (d: Disorder, needle: string) =>
   [d.name, d.summary, d.keyPoints.join(" "), d.explanation].join(" ").toLowerCase().includes(needle);
 
 function Overzicht({ themes, themeLabels, onBack }: { themes: DisorderTheme[]; themeLabels: Map<string, string>; onBack: () => void }) {
+  const { levels, many } = useScheme();
+  const Many = many.charAt(0).toUpperCase() + many.slice(1);
   const [q, setQ] = useState("");
   const [openThemes, setOpenThemes] = useState<Set<string>>(new Set());
   const [openItems, setOpenItems] = useState<Set<string>>(new Set());
@@ -228,7 +250,7 @@ function Overzicht({ themes, themeLabels, onBack }: { themes: DisorderTheme[]; t
               onClick={() => setOpenThemes(allThemesOpen ? new Set() : new Set(themes.map((t) => t.id)))}
               className="h-10 shrink-0 border-line text-navy"
             >
-              {allThemesOpen ? "Thema's inklappen" : "Thema's uitklappen"}
+              {allThemesOpen ? `${Many} inklappen` : `${Many} uitklappen`}
             </Button>
           ) : null}
         </div>
@@ -240,8 +262,11 @@ function Overzicht({ themes, themeLabels, onBack }: { themes: DisorderTheme[]; t
         <div className="space-y-3">
           {filtered.map((t) => {
             const open = themeOpen(t.id);
-            const n1 = t.disorders.filter((d) => d.level === 1).length;
-            const n2 = t.disorders.filter((d) => d.level === 2).length;
+            const perLevel = levelKeys(levels)
+              .map((l) => [levels[l]!.short.charAt(0).toLowerCase() + levels[l]!.short.slice(1), t.disorders.filter((d) => d.level === l).length] as const)
+              .filter(([, n]) => n > 0)
+              .map(([name, n]) => ` · ${n} ${name}`)
+              .join("");
             return (
               <section key={t.id} className="overflow-hidden rounded-xl border border-line bg-white shadow-[var(--shadow-card)]">
                 <h2>
@@ -252,11 +277,11 @@ function Overzicht({ themes, themeLabels, onBack }: { themes: DisorderTheme[]; t
                     className="flex w-full items-center gap-4 px-4 py-4 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent-blue sm:px-6 sm:py-5"
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="block text-xs font-semibold uppercase tracking-[0.06em] text-blue">{t.label}</span>
-                      <span className="mt-0.5 block text-lg font-semibold text-navy">{t.title || t.label}</span>
+                      {t.title ? <span className="mb-0.5 block text-xs font-semibold uppercase tracking-[0.06em] text-blue">{t.label}</span> : null}
+                      <span className="block text-lg font-semibold text-navy">{t.title || t.label}</span>
                       <span className="mt-1 block text-sm text-muted-ink tabular-nums">
                         {t.disorders.length} {t.disorders.length === 1 ? "ziektebeeld" : "ziektebeelden"}
-                        {needle ? " gevonden" : ` · ${n1} niveau 1 · ${n2} niveau 2`}
+                        {needle ? " gevonden" : perLevel}
                       </span>
                     </span>
                     <ChevronDown className={cn("size-5 shrink-0 text-muted-ink transition-transform duration-200 motion-reduce:transition-none", open && "rotate-180")} aria-hidden="true" />
@@ -310,6 +335,7 @@ const shuffle = <T,>(arr: T[]): T[] => {
 };
 
 function Flashcards({ themes, all, themeLabels, onBack }: { themes: DisorderTheme[]; all: Disorder[]; themeLabels: Map<string, string>; onBack: () => void }) {
+  const { levels, one, many } = useScheme();
   const [theme, setTheme] = useState<string>("all");
   const [level, setLevel] = useState<string>("all");
   const pool = useMemo(() => {
@@ -372,9 +398,9 @@ function Flashcards({ themes, all, themeLabels, onBack }: { themes: DisorderThem
         </Button>
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-2 text-sm font-medium text-navy">
-            Thema
+            {one.charAt(0).toUpperCase() + one.slice(1)}
             <select value={theme} onChange={(e) => setTheme(e.target.value)} className={cn(selectCls, "max-w-[15rem]")}>
-              <option value="all">Alle thema&apos;s door elkaar</option>
+              <option value="all">Alle {many} door elkaar</option>
               {themes.map((t) => (
                 <option key={t.id} value={t.id}>{t.title ? `${t.label}: ${t.title}` : t.label}</option>
               ))}
@@ -384,8 +410,9 @@ function Flashcards({ themes, all, themeLabels, onBack }: { themes: DisorderThem
             Niveau
             <select value={level} onChange={(e) => setLevel(e.target.value)} className={selectCls}>
               <option value="all">Alle</option>
-              <option value="1">Niveau 1</option>
-              <option value="2">Niveau 2</option>
+              {levelKeys(levels).map((l) => (
+                <option key={l} value={l}>{levels[l]!.short}</option>
+              ))}
             </select>
           </label>
         </div>
@@ -483,6 +510,7 @@ const LETTERS = ["A", "B", "C", "D", "E", "F"];
 
 /** Exam-style questions as in the proeftentamen: a short case, one question, four options, then why. */
 function Cases({ themes, all, onBack }: { themes: DisorderTheme[]; all: Disorder[]; onBack: () => void }) {
+  const { levels, one, many } = useScheme();
   const [theme, setTheme] = useState<string>("all");
   const [level, setLevel] = useState<string>("all");
   const [kind, setKind] = useState<string>("all");
@@ -548,9 +576,9 @@ function Cases({ themes, all, onBack }: { themes: DisorderTheme[]; all: Disorder
         </Button>
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-2 text-sm font-medium text-navy">
-            Thema
+            {one.charAt(0).toUpperCase() + one.slice(1)}
             <select value={theme} onChange={(e) => setTheme(e.target.value)} className={cn(selectCls, "max-w-[13rem]")}>
-              <option value="all">Alle thema&apos;s</option>
+              <option value="all">Alle {many}</option>
               {themes.map((t) => (
                 <option key={t.id} value={t.id}>{t.title ? `${t.label}: ${t.title}` : t.label}</option>
               ))}
@@ -560,8 +588,9 @@ function Cases({ themes, all, onBack }: { themes: DisorderTheme[]; all: Disorder
             Niveau
             <select value={level} onChange={(e) => setLevel(e.target.value)} className={selectCls}>
               <option value="all">Alle</option>
-              <option value="1">Niveau 1</option>
-              <option value="2">Niveau 2</option>
+              {levelKeys(levels).map((l) => (
+                <option key={l} value={l}>{levels[l]!.short}</option>
+              ))}
             </select>
           </label>
           <label className="flex items-center gap-2 text-sm font-medium text-navy">

@@ -60,7 +60,7 @@ export default async function CoursePage({ params }: Props) {
       ? [{
           key: "ziektebeelden",
           title: "Ziektebeelden",
-          body: "Alle ziektebeelden per thema, met uitleg op het niveau dat je moet kennen en als flashcards.",
+          body: "Alle ziektebeelden van het vak, met uitleg op het niveau dat je moet kennen, flashcards en oefencasussen.",
           image: "/images/onderdelen/ziektebeelden.webp",
           n: overview.disorders,
           countLabel: (x: number) => `${x} ${x === 1 ? "ziektebeeld" : "ziektebeelden"}`,

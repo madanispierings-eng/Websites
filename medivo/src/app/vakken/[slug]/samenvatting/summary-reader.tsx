@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ClipboardCheck, Download, Search, Stethoscope } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronRight, ClipboardCheck, Download, Search, Stethoscope } from "lucide-react";
 import { ContentBlocks } from "@/components/content-blocks";
-import { blockText } from "@/lib/content/text";
+import { blockText, slugify } from "@/lib/content/text";
 import type { Summary } from "@/lib/data/learning";
 import { cn } from "@/lib/utils";
 
@@ -87,7 +87,7 @@ export function SummaryReader({ chapters, course, watermark }: {
       {/* On wide screens the reading column is centered in the viewport with symmetric gutters;
           the table of contents sits in the left gutter so the summary doesn't drift to the right. */}
       <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[minmax(15rem,1fr)_minmax(0,68rem)_minmax(15rem,1fr)] xl:gap-8">
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+        <aside className="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:overscroll-contain lg:pb-4 lg:pr-1">
           <Link
             href={course.href}
             className="mb-4 hidden items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium text-navy shadow-[var(--shadow-card)] transition-colors hover:bg-sky lg:flex"
@@ -128,12 +128,7 @@ export function SummaryReader({ chapters, course, watermark }: {
             <h2 className="px-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted-ink">Inhoudsopgave</h2>
             <ol className="mt-2 space-y-0.5">
               {chapters.map((c, i) => (
-                <li key={c.id}>
-                  <a href={`#${c.anchor}`} className="flex gap-2 rounded-md px-2 py-1.5 text-sm text-navy hover:bg-sky">
-                    <span className="w-4 shrink-0 text-right tabular-nums text-muted-ink">{i + 1}</span>
-                    {c.title}
-                  </a>
-                </li>
+                <TocChapter key={c.id} chapter={c} index={i} />
               ))}
             </ol>
           </nav>
@@ -146,6 +141,51 @@ export function SummaryReader({ chapters, course, watermark }: {
         </div>
       </div>
     </>
+  );
+}
+
+/** One chapter (a theme or week) in the table of contents; opens to its colleges (the level-2 headings). */
+function TocChapter({ chapter: c, index }: { chapter: Chapter; index: number }) {
+  const sections = useMemo(
+    () => c.blocks.flatMap((b) => (b.type === "heading" && b.level === 2 ? [{ text: b.text, href: `#${c.id}-${slugify(b.text)}` }] : [])),
+    [c],
+  );
+  const [open, setOpen] = useState(false);
+  const listId = `toc-${c.id}`;
+  return (
+    <li>
+      <div className="flex items-start gap-0.5">
+        {sections.length ? (
+          <button
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+            aria-controls={listId}
+            aria-label={`${open ? "Verberg" : "Toon"} onderdelen van ${c.title}`}
+            className="mt-1 grid size-6 shrink-0 place-items-center rounded-md text-muted-ink hover:bg-sky hover:text-navy"
+          >
+            <ChevronRight className={cn("size-4 transition-transform duration-150 motion-reduce:transition-none", open && "rotate-90")} aria-hidden="true" />
+          </button>
+        ) : (
+          <span className="size-6 shrink-0" aria-hidden="true" />
+        )}
+        <a href={`#${c.anchor}`} className="flex min-w-0 flex-1 gap-2 rounded-md px-2 py-1.5 text-sm font-medium text-navy hover:bg-sky">
+          <span className="w-4 shrink-0 text-right tabular-nums text-muted-ink">{index + 1}</span>
+          <span className="min-w-0">{c.title}</span>
+        </a>
+      </div>
+      {open && sections.length ? (
+        <ol id={listId} className="mb-1 ml-[1.9rem] mt-0.5 space-y-0.5 border-l border-line pl-2">
+          {sections.map((s) => (
+            <li key={s.href}>
+              <a href={s.href} className="block rounded-md px-2 py-1 text-[0.8125rem] leading-snug text-navy/85 hover:bg-sky hover:text-navy">
+                {s.text}
+              </a>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+    </li>
   );
 }
 

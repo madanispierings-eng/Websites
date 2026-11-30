@@ -424,7 +424,7 @@ function UnitDetail({
           </div>
 
           {/* On a phone the practice buttons come first, above the long lists. */}
-          <aside className="order-first space-y-4 lg:sticky lg:top-24 lg:order-none">
+          <aside className="order-first space-y-4 lg:order-none">
             <section className="rounded-xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
               <div className="flex items-baseline justify-between gap-3">
                 <h3 className="text-lg font-semibold text-navy">Oefenen</h3>
@@ -510,7 +510,7 @@ function PlatePicker({
           {all ? "Niets selecteren" : "Alles selecteren"}
         </button>
       </div>
-      <ul className="mt-2.5 grid max-h-[22rem] grid-cols-2 gap-2 overflow-y-auto pr-1" aria-label="Platen">
+      <ul className="mt-2.5 grid max-h-[20rem] grid-cols-2 gap-2 overflow-y-auto pr-1" aria-label="Platen">
         {images.map((img, i) => {
           const on = picked.has(img.id);
           const n = countOn(img);

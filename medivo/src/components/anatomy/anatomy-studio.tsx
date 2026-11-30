@@ -101,7 +101,7 @@ export function AnatomyStudio({
 }) {
   const [progress, setProgress] = useState(initialProgress);
   const [unitSlug, setUnitSlug] = useState<string | null>(units.some((u) => u.slug === initialUnit) ? initialUnit : null);
-  const [view, setView] = useState<{ kind: "unit" } | { kind: "oefenen"; ids: string[] } | { kind: "platen"; imageId?: string }>({ kind: "unit" });
+  const [view, setView] = useState<{ kind: "unit" } | { kind: "oefenen"; ids: string[]; imageIds?: string[] } | { kind: "platen"; imageId?: string }>({ kind: "unit" });
   const byIdAll = useMemo(() => new Map(structures.map((s) => [s.id, s])), [structures]);
   const unit = units.find((u) => u.slug === unitSlug) ?? null;
   const scoped = useMemo(() => (unit ? scopeUnit(unit, images, byIdAll) : null), [unit, images, byIdAll]);
@@ -134,12 +134,12 @@ export function AnatomyStudio({
         key={view.ids.join()}
         ids={view.ids}
         byId={scoped.byId}
-        images={scoped.images}
+        images={view.imageIds ? scoped.images.filter((img) => view.imageIds!.includes(img.id)) : scoped.images}
         unit={unit}
         progress={progress}
         onRecord={record}
         onExit={() => setView({ kind: "unit" })}
-        onAgain={(ids) => setView({ kind: "oefenen", ids })}
+        onAgain={(ids) => setView({ kind: "oefenen", ids, imageIds: view.imageIds })}
       />
     );
   if (view.kind === "platen")
@@ -151,7 +151,7 @@ export function AnatomyStudio({
       scoped={scoped}
       progress={progress}
       onBack={() => openUnit(null)}
-      onStart={(ids) => setView({ kind: "oefenen", ids })}
+      onStart={(ids, imageIds) => setView({ kind: "oefenen", ids, imageIds })}
       onPlates={(imageId) => setView({ kind: "platen", imageId })}
     />
   );
@@ -350,15 +350,32 @@ function UnitDetail({
   scoped: ReturnType<typeof scopeUnit>;
   progress: Record<string, AnatomyProgress>;
   onBack: () => void;
-  onStart: (ids: string[]) => void;
+  onStart: (ids: string[], imageIds?: string[]) => void;
   onPlates: (imageId?: string) => void;
 }) {
   const { ids, practisable, images, byId } = scoped;
   const c = countStatus(ids, progress);
   const now = Date.now();
-  const toRepeat = practisable.filter((id) => statusOf(progress[id]) === "aandacht");
+  // The student first picks the plates to practise (or all of them); a session only asks what is on those plates.
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const onPlate = (imgs: AnatomyImage[]) => {
+    const set = new Set<string>();
+    for (const img of imgs) for (const m of img.markers) if (m.structureId) set.add(m.structureId);
+    return practisable.filter((id) => set.has(id));
+  };
+  const pickedImages = images.filter((img) => picked.has(img.id));
+  const scope = picked.size ? onPlate(pickedImages) : practisable;
+  const scopeImageIds = picked.size ? pickedImages.map((img) => img.id) : undefined;
+  const toRepeat = scope.filter((id) => statusOf(progress[id]) === "aandacht");
+  const togglePlate = (id: string) =>
+    setPicked((cur) => {
+      const next = new Set(cur);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   // Session order: wrong first, then due, then new, then the rest; shuffled within each group.
-  const startSession = (limit?: number) => {
+  const startSession = (pool: string[], imageIds?: string[], limit?: number) => {
     const rank = (id: string) => {
       const p = progress[id];
       if (p && !p.lastCorrect) return 0;
@@ -367,8 +384,8 @@ function UnitDetail({
       return 3 + p.box;
     };
     const groups = new Map<number, string[]>();
-    for (const id of practisable) groups.set(rank(id), [...(groups.get(rank(id)) ?? []), id]);
-    onStart([...groups.keys()].sort((a, b) => a - b).flatMap((k) => shuffle(groups.get(k)!)).slice(0, limit ?? practisable.length));
+    for (const id of pool) groups.set(rank(id), [...(groups.get(rank(id)) ?? []), id]);
+    onStart([...groups.keys()].sort((a, b) => a - b).flatMap((k) => shuffle(groups.get(k)!)).slice(0, limit ?? pool.length), imageIds);
   };
 
   return (
@@ -422,24 +439,37 @@ function UnitDetail({
                 <Legend className="bg-danger/70">{c.aandacht} fout</Legend>
               </p>
 
-              <Button type="button" className="mt-5 h-12 w-full justify-between px-5 text-[0.95rem] font-semibold" onClick={() => startSession()} disabled={!practisable.length}>
-                <span>{c.nieuw < ids.length ? "Verder oefenen" : "Start met oefenen"}</span>
+              <PlatePicker images={images} picked={picked} countOn={(img) => onPlate([img]).length} onToggle={togglePlate} onAll={() => setPicked(picked.size === images.length ? new Set() : new Set(images.map((img) => img.id)))} />
+
+              <Button
+                type="button"
+                className="mt-4 h-12 w-full justify-between px-5 text-[0.95rem] font-semibold"
+                onClick={() => startSession(scope, scopeImageIds)}
+                disabled={!picked.size || !scope.length}
+              >
+                <span>{picked.size ? (picked.size === images.length ? "Oefen alle platen" : `Oefen ${picked.size === 1 ? "deze plaat" : `deze ${picked.size} platen`}`) : "Kies eerst een plaat"}</span>
                 <span className="flex items-center gap-2 font-medium opacity-80">
-                  {practisable.length} structuren
+                  {picked.size ? `${scope.length} structuren` : null}
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </span>
               </Button>
 
               <ul className="mt-4 divide-y divide-line overflow-hidden rounded-lg border border-line">
-                {practisable.length > SHORT_ROUND ? (
-                  <OptionRow title="Korte ronde" hint="Een snelle ronde, je fouten eerst" count={SHORT_ROUND} onClick={() => startSession(SHORT_ROUND)} />
+                <OptionRow title="Alle platen door elkaar" hint="Meteen alles van dit practicum oefenen" count={practisable.length} disabled={!practisable.length} onClick={() => startSession(practisable)} />
+                {scope.length > SHORT_ROUND ? (
+                  <OptionRow
+                    title="Korte ronde"
+                    hint={picked.size ? "Een snelle ronde uit je gekozen platen, fouten eerst" : "Een snelle ronde, je fouten eerst"}
+                    count={SHORT_ROUND}
+                    onClick={() => startSession(scope, scopeImageIds, SHORT_ROUND)}
+                  />
                 ) : null}
                 <OptionRow
                   title="Herhaal je fouten"
-                  hint={toRepeat.length ? "Alleen wat je de laatste keer fout had" : "Je hebt nu niets fout staan"}
+                  hint={toRepeat.length ? (picked.size ? "Wat je fout had op je gekozen platen" : "Alleen wat je de laatste keer fout had") : "Je hebt nu niets fout staan"}
                   count={toRepeat.length}
                   disabled={!toRepeat.length}
-                  onClick={() => onStart(shuffle(toRepeat))}
+                  onClick={() => onStart(shuffle(toRepeat), scopeImageIds)}
                 />
                 <OptionRow title="Platen bekijken" hint="Zelf rondkijken, met namen en uitleg" count={images.length} disabled={!images.length} onClick={() => onPlates()} />
               </ul>
@@ -452,6 +482,73 @@ function UnitDetail({
           </aside>
         </div>
       )}
+    </div>
+  );
+}
+
+/** The plates of a practicum as selectable thumbnails: tick the ones to practise, or all of them at once. */
+function PlatePicker({
+  images,
+  picked,
+  countOn,
+  onToggle,
+  onAll,
+}: {
+  images: AnatomyImage[];
+  picked: Set<string>;
+  countOn: (img: AnatomyImage) => number;
+  onToggle: (id: string) => void;
+  onAll: () => void;
+}) {
+  if (!images.length) return null;
+  const all = picked.size === images.length;
+  return (
+    <div className="mt-5">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="text-sm font-semibold text-navy">Kies welke platen je wilt oefenen</p>
+        <button type="button" onClick={onAll} className="shrink-0 text-sm font-medium text-blue hover:underline">
+          {all ? "Niets selecteren" : "Alles selecteren"}
+        </button>
+      </div>
+      <ul className="mt-2.5 grid max-h-[22rem] grid-cols-2 gap-2 overflow-y-auto pr-1" aria-label="Platen">
+        {images.map((img, i) => {
+          const on = picked.has(img.id);
+          const n = countOn(img);
+          return (
+            <li key={img.id}>
+              <button
+                type="button"
+                aria-pressed={on}
+                onClick={() => onToggle(img.id)}
+                disabled={!n}
+                className={cn(
+                  "group flex w-full flex-col overflow-hidden rounded-lg border bg-white text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue disabled:cursor-not-allowed disabled:opacity-50",
+                  on ? "border-blue ring-2 ring-blue/25" : "border-line hover:border-[#c3d3e6]",
+                )}
+              >
+                <span className="relative block aspect-[4/3] border-b border-line bg-white">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={img.url} alt="" loading="lazy" className="absolute inset-0 size-full object-contain p-1.5" />
+                  <span
+                    className={cn(
+                      "absolute right-1.5 top-1.5 grid size-5 place-items-center rounded border transition-colors",
+                      on ? "border-blue bg-blue text-white" : "border-line bg-white/90 text-transparent",
+                    )}
+                    aria-hidden="true"
+                  >
+                    <Check className="size-3.5" />
+                  </span>
+                  <span className="absolute left-1.5 top-1.5 rounded bg-navy/80 px-1.5 py-0.5 text-[0.65rem] font-semibold tabular-nums text-white">{i + 1}</span>
+                </span>
+                <span className="block px-2 py-1.5">
+                  <span className={cn("line-clamp-2 text-xs leading-snug", on ? "font-semibold text-blue" : "text-navy")}>{img.title}</span>
+                  <span className="mt-0.5 block text-[0.7rem] tabular-nums text-muted-ink">{n} structuren</span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

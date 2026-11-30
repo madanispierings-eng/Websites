@@ -21,7 +21,7 @@ const calloutTone = {
  * the college. The others run until the next college (level 2) or the next lifted section.
  */
 const panelTone = [
-  { test: /^kern van dit college\s*$/i, icon: Sparkles, head: "bg-sky border-blue/20 text-navy", card: "border-blue/20 bg-sky/30", tight: true },
+  { test: /^kern van (dit|deze|het)\b.*$/i, icon: Sparkles, head: "bg-sky border-blue/20 text-navy", card: "border-blue/20 bg-sky/30", tight: true },
   { test: /^kern\s*&\s*leerdoelen\s*$/i, icon: Sparkles, head: "bg-sky border-blue/20 text-navy", card: "border-blue/20 bg-sky/30", tight: true },
   { test: /^leerdoelen\s*$/i, icon: Target, head: "bg-success-soft border-success/25 text-navy", card: "border-success/25 bg-success-soft/40", tight: true },
   { test: /^tentamenfocus\b/i, icon: ClipboardCheck, head: "bg-[#fdf6ec] border-[#e8c48a]/70 text-navy", card: "border-[#e8c48a]/70 bg-[#fffdf8]", tight: false },
@@ -29,7 +29,7 @@ const panelTone = [
   { test: /^antwoorden\b/i, icon: Lightbulb, head: "bg-success-soft border-success/25 text-navy", card: "border-success/25 bg-success-soft/40", tight: false },
 ] as const;
 /** A heading that ends an open (non-tight) panel: the next college (level 2) or the next lifted section. */
-const sectionBoundary = /^(kern van dit college|kern\s*&\s*leerdoelen|leerdoelen|tentamenfocus|controlevragen|begrippenlijst|antwoorden)\b/i;
+const sectionBoundary = /^(kern van (dit|deze|het)\b|kern\s*&\s*leerdoelen|leerdoelen|tentamenfocus|controlevragen|begrippenlijst|antwoorden)\b/i;
 
 /**
  * Nested list support. Sub-points are encoded by the data as a leading "– " per level (a flat list

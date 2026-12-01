@@ -38,7 +38,7 @@ export default async function ProgressPage({ params }: Props) {
         intro="Hoeveel van de stof je hebt doorgewerkt, en hoe goed het oefenen gaat. Die twee staan bewust los van elkaar."
       />
       <div className={cn(container, "py-8 lg:py-10")}>
-        {!progress ? <AccessNotice signedIn={false} next={`${base}/voortgang`} /> : <Overview progress={progress} base={base} courseSlug={course.slug} />}
+        {!progress ? <AccessNotice course={course} signedIn={false} next={`${base}/voortgang`} /> : <Overview progress={progress} base={base} courseSlug={course.slug} />}
       </div>
     </main>
   );

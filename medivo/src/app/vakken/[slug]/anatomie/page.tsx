@@ -44,9 +44,9 @@ export default async function AnatomiePage({ params, searchParams }: Props) {
             De anatomie-oefenmodus wordt voorbereid.
           </EmptyState>
         ) : !viewer ? (
-          <AccessNotice signedIn={false} next={`/vakken/${course.slug}/anatomie`} />
+          <AccessNotice course={course} signedIn={false} next={`/vakken/${course.slug}/anatomie`} />
         ) : !overview.hasAccess ? (
-          <AccessNotice signedIn next={`/vakken/${course.slug}/anatomie`} />
+          <AccessNotice course={course} signedIn next={`/vakken/${course.slug}/anatomie`} />
         ) : (
           <AnatomyStudio units={anatomy.units} structures={anatomy.structures} images={anatomy.images} initialProgress={progress} initialUnit={practicum ?? null} />
         )}

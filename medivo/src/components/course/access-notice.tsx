@@ -1,63 +1,95 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Check, Lock } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { getCourseOverview } from "@/lib/data/learning";
 import { coursePrice, pricing } from "@/lib/site";
+import { cn } from "@/lib/utils";
+import { courseCards, sectionPitch } from "./course-sections";
 
-/** Shown when content exists but the viewer has no entitlement (or is signed out): buy this course. */
-export function AccessNotice({ signedIn, next }: { signedIn: boolean; next: string }) {
-  const buyHref = signedIn ? "/dashboard" : "/registreren";
+/**
+ * Shown when a part of a course exists but the viewer has not bought the course (or is signed out).
+ * It tells what this part contains, shows everything this particular course offers, and the price.
+ */
+export async function AccessNotice({
+  course,
+  signedIn,
+  next,
+}: {
+  course: { id: string; title: string; slug: string };
+  signedIn: boolean;
+  next: string;
+}) {
+  const overview = await getCourseOverview(course.id);
+  const cards = courseCards(overview);
+  const sectionKey = next.split("/").filter(Boolean).pop() ?? "samenvatting";
+  const current = cards.find((c) => c.key === sectionKey);
   const price = coursePrice();
-  const perks = [
-    "De volledige samenvatting en alle leerdoelen van dit vak",
-    "Flashcards, oefenvragen en oefententamens met uitleg",
-    "Je voortgang per onderwerp bijgehouden",
-  ];
+  const buyHref = signedIn ? "/dashboard" : "/registreren";
+
   return (
-    <div className="mx-auto max-w-xl overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]">
-      <div className="border-b border-line bg-sky/60 px-6 py-8 text-center sm:px-10">
-        <span className="mx-auto grid size-12 place-items-center rounded-full bg-white text-blue shadow-[var(--shadow-card)]">
-          <Lock className="size-5" aria-hidden="true" />
-        </span>
-        <h2 className="mt-4 text-xl font-semibold text-navy">Deze inhoud hoort bij het betaalde vak</h2>
-        <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-ink">
-          Koop dit vak eenmalig en je hebt toegang tot alle onderdelen.
-        </p>
+    <section
+      aria-labelledby="koop-titel"
+      className="mx-auto grid max-w-6xl grid-cols-1 overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-card)] lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]"
+    >
+      <div className="p-6 pb-0 sm:p-8 sm:pb-0 lg:col-start-1 lg:row-start-1 lg:p-10 lg:pb-0">
+        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-ink">Onderdeel van {course.title}</p>
+        <h2 id="koop-titel" className="mt-2 text-2xl font-bold tracking-[-0.02em] text-navy sm:text-[1.75rem]">
+          {current?.title ?? "Dit onderdeel"} is beschikbaar na aankoop van het vak
+        </h2>
+        <p className="mt-3 max-w-2xl leading-relaxed text-muted-ink">{sectionPitch(sectionKey)}</p>
       </div>
 
-      <div className="p-6 sm:p-8">
-        <div className="relative rounded-xl border-2 border-accent-blue bg-white p-5">
-          {price.original ? (
-            <span className="absolute -top-2.5 left-5 rounded-full bg-accent-blue px-2.5 py-0.5 text-xs font-semibold text-white">
-              Lanceerkorting {price.percent}%
-            </span>
-          ) : null}
-          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <h3 className="font-semibold text-navy">Dit vak</h3>
-            <p className="text-navy">
-              {price.original ? <span className="mr-2 text-sm text-muted-ink line-through">{price.original}</span> : null}
-              <span className="text-2xl font-bold">{price.price}</span>{" "}
-              <span className="text-sm text-muted-ink">{pricing.singleCourseTerms}</span>
-            </p>
-          </div>
-          <ul className="mt-3 space-y-1.5">
-            {perks.map((p) => (
-              <li key={p} className="flex items-start gap-2 text-sm text-navy/90">
-                <Check className="mt-0.5 size-4 shrink-0 text-success" strokeWidth={2.5} aria-hidden="true" />{p}
-              </li>
-            ))}
-          </ul>
-          <Button asChild size="lg" className="mt-4 w-full font-semibold">
-            <Link href={buyHref}>Koop dit vak</Link>
-          </Button>
-        </div>
-
-        <p className="mt-4 text-center text-xs text-muted-ink">
-          {pricing.availability}
-          {!signedIn ? (
-            <> · Al een account? <Link href={`/inloggen?volgende=${encodeURIComponent(next)}`} className="font-medium text-blue hover:underline">Inloggen</Link></>
-          ) : null}
-        </p>
+      <div className="order-last p-6 pt-8 sm:p-8 lg:order-none lg:col-start-1 lg:row-start-2 lg:p-10 lg:pt-8">
+        <h3 className="text-sm font-semibold text-navy">Alles wat je krijgt bij {course.title}</h3>
+        <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
+          {cards.map((c) => (
+            <li key={c.key}>
+              <Link
+                href={`/vakken/${course.slug}/${c.key}`}
+                aria-current={c.key === sectionKey ? "page" : undefined}
+                className={cn(
+                  "flex items-center gap-3 rounded-xl border p-2.5 pr-3 transition-colors",
+                  c.key === sectionKey ? "border-accent-blue/50 bg-sky/50" : "border-line hover:bg-canvas",
+                )}
+              >
+                <span className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-sky">
+                  <Image src={c.image} alt="" fill sizes="48px" className="object-cover" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[0.95rem] font-semibold leading-snug text-navy">{c.title}</span>
+                  <span className="block text-xs text-muted-ink">{c.n > 0 ? c.countLabel(c.n) : "Wordt aangevuld"}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
-    </div>
+
+      <aside className="mx-6 mt-6 flex flex-col rounded-xl border border-line bg-canvas p-6 sm:mx-8 sm:p-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:m-0 lg:rounded-none lg:border-0 lg:border-l lg:p-10">
+        <p className="text-sm font-medium text-muted-ink">{course.title}</p>
+        {price.original ? (
+          <p className="mt-3 inline-flex w-fit rounded-full bg-navy px-2.5 py-0.5 text-xs font-semibold text-white">Lanceerkorting {price.percent}%</p>
+        ) : null}
+        <p className="mt-2 flex items-baseline gap-2 text-navy">
+          <span className="text-4xl font-bold tracking-[-0.02em]">{price.price}</span>
+          {price.original ? <span className="text-base text-muted-ink line-through">{price.original}</span> : null}
+        </p>
+        <p className="mt-1 text-sm text-muted-ink">Eenmalig, toegang tot alle onderdelen van dit vak.</p>
+        <Link
+          href={buyHref}
+          className="mt-6 inline-flex h-12 items-center justify-center rounded-lg bg-navy px-6 font-semibold text-white transition-colors hover:bg-navy/90"
+        >
+          Koop {course.title}
+        </Link>
+        <p className="mt-4 text-xs leading-relaxed text-muted-ink">{pricing.availability}</p>
+        {!signedIn ? (
+          <p className="mt-auto pt-6 text-sm text-muted-ink">
+            Heb je dit vak al gekocht?{" "}
+            <Link href={`/inloggen?volgende=${encodeURIComponent(next)}`} className="font-semibold text-blue hover:underline">
+              Inloggen
+            </Link>
+          </p>
+        ) : null}
+      </aside>
+    </section>
   );
 }

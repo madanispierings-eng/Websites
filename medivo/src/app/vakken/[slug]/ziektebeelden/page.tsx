@@ -43,9 +43,9 @@ export default async function ZiektebeeldenPage({ params }: Props) {
             De ziektebeeldenlijst wordt voorbereid.
           </EmptyState>
         ) : !viewer ? (
-          <AccessNotice signedIn={false} next={`/vakken/${course.slug}/ziektebeelden`} />
+          <AccessNotice course={course} signedIn={false} next={`/vakken/${course.slug}/ziektebeelden`} />
         ) : !themes.length ? (
-          <AccessNotice signedIn next={`/vakken/${course.slug}/ziektebeelden`} />
+          <AccessNotice course={course} signedIn next={`/vakken/${course.slug}/ziektebeelden`} />
         ) : (
           <DisorderStudio themes={themes} scheme={scheme} />
         )}

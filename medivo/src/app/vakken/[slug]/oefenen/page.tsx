@@ -57,7 +57,7 @@ export default async function PracticePage({ params, searchParams }: Props) {
             Vragen worden per onderwerp gepubliceerd zodra ze inhoudelijk zijn gecontroleerd en de rechten zijn geregeld.
           </EmptyState>
         ) : !viewer ? (
-          <AccessNotice signedIn={false} next={`/vakken/${course.slug}/oefenen`} />
+          <AccessNotice course={course} signedIn={false} next={`/vakken/${course.slug}/oefenen`} />
         ) : (
           <PracticeWorkspace
             courseTitle={course.title}

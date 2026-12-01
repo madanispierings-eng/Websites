@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight, FileText, GraduationCap, Landmark, Lock } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { courseSections } from "@/components/course/course-sections";
+import { courseCards } from "@/components/course/course-sections";
 import { StudyProgress } from "@/components/course/study-progress";
 import { VisitBeacon } from "@/components/course/visit-beacon";
 import { EmptyState } from "@/components/empty-state";
@@ -44,40 +44,7 @@ export default async function CoursePage({ params }: Props) {
   const image = courseImage(course.slug);
   const locked = !overview.hasAccess;
   const price = coursePrice();
-  // The five standard sections, plus the kernmedicatielijst as a card when the course has one.
-  const cards = [
-    ...courseSections.map((s) => ({ key: s.key as string, title: s.title, body: s.body, image: s.image, n: s.count(overview), countLabel: s.countLabel })),
-    ...(overview.coreMeds > 0
-      ? [{
-          key: "kernmedicatie",
-          title: "Kernmedicatielijst",
-          body: "De kernmedicatie van dit vak, als flashcards of met uitleg.",
-          image: "/images/onderdelen/kernmedicatie.webp",
-          n: overview.coreMeds,
-          countLabel: (x: number) => `${x} ${x === 1 ? "middel" : "middelen"}`,
-        }]
-      : []),
-    ...(overview.disorders > 0
-      ? [{
-          key: "ziektebeelden",
-          title: "Ziektebeelden",
-          body: "Alle ziektebeelden van het vak, met uitleg op het niveau dat je moet kennen, flashcards en oefencasussen.",
-          image: "/images/onderdelen/ziektebeelden.webp",
-          n: overview.disorders,
-          countLabel: (x: number) => `${x} ${x === 1 ? "ziektebeeld" : "ziektebeelden"}`,
-        }]
-      : []),
-    ...(overview.anatomyUnits > 0
-      ? [{
-          key: "anatomie",
-          title: "Anatomie",
-          body: "Per practicum: wat je moet kennen, en oefenen op anatomische platen.",
-          image: "/images/onderdelen/anatomie.webp",
-          n: overview.anatomyUnits,
-          countLabel: (x: number) => `${x} ${x === 1 ? "practicum" : "practica"}`,
-        }]
-      : []),
-  ];
+  const cards = courseCards(overview);
 
   return (
     <main id="inhoud" className={cn(container, "flex-1 pb-16 pt-6")}>

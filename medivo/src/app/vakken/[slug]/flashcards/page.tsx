@@ -50,9 +50,9 @@ export default async function FlashcardsPage({ params, searchParams }: Props) {
             Flashcards worden per onderwerp gepubliceerd zodra ze inhoudelijk zijn gecontroleerd.
           </EmptyState>
         ) : !viewer ? (
-          <AccessNotice signedIn={false} next={`/vakken/${course.slug}/flashcards`} />
+          <AccessNotice course={course} signedIn={false} next={`/vakken/${course.slug}/flashcards`} />
         ) : !cards.length ? (
-          <AccessNotice signedIn next={`/vakken/${course.slug}/flashcards`} />
+          <AccessNotice course={course} signedIn next={`/vakken/${course.slug}/flashcards`} />
         ) : (
           <FlashcardStudio
             topics={deckTopics}

@@ -16,6 +16,8 @@ export const site = {
 
 export const photoCredits = [
   { file: "leiden-universiteit.webp", what: "Universiteitsgebouw in Leiden", author: "Job Vermeulen", url: "https://unsplash.com/photos/1uGA4uP_c2E" },
+  { file: "lumc.webp", what: "LUMC in Leiden", author: "Vysotsky", url: "https://commons.wikimedia.org/wiki/File:LUMC2.JPG", license: "CC BY-SA 3.0, Wikimedia Commons" },
+  { file: "lumc-poortgebouw.webp", what: "Poortgebouw van het LUMC", author: "Tubantia", url: "https://commons.wikimedia.org/wiki/File:Poortgebouw_LUMC_Leiden.jpg", license: "CC BY-SA 3.0, Wikimedia Commons" },
   { file: "medicatie.webp", what: "Medicatie", author: "freestocks", url: "https://unsplash.com/photos/nss2eRzQwgw" },
   { file: "microscoop.webp", what: "Microscoop", author: "Logan Gutierrez", url: "https://unsplash.com/photos/Rl9bIWKCVF0" },
   { file: "hartmodel.webp", what: "Anatomisch hartmodel", author: "Ali Hajiluyi", url: "https://unsplash.com/photos/MhFJNz_D8t4" },

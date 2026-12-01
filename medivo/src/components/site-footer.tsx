@@ -50,11 +50,12 @@ export function SiteFooter() {
         <div className={cn(container, "space-y-2 py-6 text-xs leading-relaxed text-muted-ink")}>
           <p>{site.disclaimer}</p>
           <p className="max-w-4xl">
-            Foto&apos;s via Unsplash:{" "}
+            Foto&apos;s via Unsplash en Wikimedia Commons:{" "}
             {photoCredits.map((c, i) => (
               <span key={c.file}>
                 <a href={c.url} className="underline-offset-2 hover:underline" rel="noopener noreferrer" target="_blank">
                   {lowerFirst(c.what)} door {c.author}
+                  {"license" in c ? ` (${c.license})` : ""}
                 </a>
                 {i < photoCredits.length - 1 ? ", " : "."}
               </span>

@@ -12,6 +12,7 @@ const sections = [
       "Studiegegevens die je zelf invult, zoals je studiejaar.",
       "Voortgang: gegeven antwoorden, afgevinkte leerdoelen, gemarkeerde vragen en bezochte vakken.",
       "Abonnementsstatus. Betaalgegevens worden verwerkt door Stripe; MijnMedivo ontvangt geen kaart- of rekeninggegevens.",
+      "Berichten via het contactformulier: je naam, e-mailadres, onderwerp en bericht.",
     ],
   },
   {
@@ -20,6 +21,7 @@ const sections = [
       "Om je toegang te geven tot het platform en de inhoud waarvoor je hebt betaald.",
       "Om je voortgang te tonen en oefensessies zoals 'fout beantwoorde vragen' mogelijk te maken.",
       "Om de dienst veilig te houden, bijvoorbeeld tegen misbruik van accounts.",
+      "Om je vraag via het contactformulier te beantwoorden.",
     ],
   },
   {
@@ -32,6 +34,7 @@ const sections = [
     title: "Bewaren en verwijderen",
     items: [
       "Je profiel en voortgang bewaren we zolang je account bestaat.",
+      "Berichten via het contactformulier bewaren we niet langer dan nodig is om je vraag af te handelen.",
       "Verwijder je je account, dan worden je profiel en voortgang verwijderd. Gegevens die we wettelijk moeten bewaren, zoals facturen, bewaren we niet langer dan de wettelijke termijn.",
     ],
   },

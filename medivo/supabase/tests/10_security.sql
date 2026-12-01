@@ -684,5 +684,37 @@ end $$;
 reset request.jwt.claim.sub;
 reset role;
 
+-- ---- contact form: anyone can send, nobody but admins can read; per-address rate limit ----
+set local role anon;
+do $$
+declare n int;
+begin
+  perform public.submit_contact_message('Test Persoon', 'Test@Example.com', 'Vraag', 'Dit is een testbericht.');
+  select count(*) into n from public.contact_messages;
+  if n <> 0 then raise exception 'FAIL: anon can read contact messages'; end if;
+  begin
+    insert into public.contact_messages (name, email, subject, message) values ('Xx', 'x@y.nl', 'Xx', 'direct insert');
+    raise exception 'FAIL: anon inserted into contact_messages directly';
+  exception when insufficient_privilege then null; end;
+  perform public.submit_contact_message('Test Persoon', 'test@example.com', 'Vraag', 'Tweede testbericht.');
+  perform public.submit_contact_message('Test Persoon', 'test@example.com', 'Vraag', 'Derde testbericht.');
+  begin
+    perform public.submit_contact_message('Test Persoon', 'test@example.com', 'Vraag', 'Vierde testbericht.');
+    raise exception 'FAIL: contact rate limit not enforced';
+  exception when raise_exception then
+    if sqlerrm <> 'too many messages' then raise; end if;
+  end;
+  begin
+    perform public.submit_contact_message('T', 'nope', 'V', 'kort');
+    raise exception 'FAIL: invalid contact message accepted';
+  exception when check_violation then null; end;
+end $$;
+reset role;
+do $$ begin
+  if (select count(*) from public.contact_messages where email = 'test@example.com') <> 3 then
+    raise exception 'FAIL: contact messages not stored';
+  end if;
+end $$;
+
 rollback;
 \echo 'All database security checks passed.'

@@ -84,7 +84,7 @@ const pitches: Record<string, string> = {
   ziektebeelden:
     "Alle ziektebeelden van de lijst, uitgewerkt op het niveau dat je voor het tentamen moet kennen. Met flashcards en tentamencasussen om mee te oefenen.",
   anatomie:
-    "Per practicum de structuren die je moet kennen, en oefenen op anatomische platen met vragen in de vorm van het tentamen. Wat je fout hebt, komt vaker terug.",
+    "Per practicum de structuren die je moet kennen, en oefenen op anatomische platen. Wat je fout hebt, komt vaker terug.",
   voortgang: "Je voortgang per onderwerp: hoeveel van de stof je hebt doorgewerkt en hoe goed het oefenen gaat.",
 };
 

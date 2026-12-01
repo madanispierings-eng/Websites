@@ -35,7 +35,7 @@ export default async function ContactPage() {
               <div className="flex gap-3">
                 <MessageCircleQuestion className="mt-0.5 size-5 shrink-0 text-blue" aria-hidden="true" />
                 <p className="leading-relaxed text-muted-ink">
-                  Veel antwoorden over toegang, abonnementen en je account staan al bij de{" "}
+                  Veel antwoorden over toegang, prijzen en je account staan al bij de{" "}
                   <Link href="/veelgestelde-vragen" className="font-semibold text-navy underline-offset-2 hover:underline">veelgestelde vragen</Link>.
                 </p>
               </div>

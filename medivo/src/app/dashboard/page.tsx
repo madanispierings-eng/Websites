@@ -36,7 +36,7 @@ export default async function DashboardPage() {
   return (
     <main id="inhoud" className={cn(container, "flex-1 py-10 lg:py-12")}>
       <h1 className="text-3xl font-bold tracking-[-0.02em] text-navy">{firstName ? `Welkom, ${firstName}` : "Mijn dashboard"}</h1>
-      <p className="mt-2 text-muted-ink">Je voortgang, opgeslagen vragen en abonnement op één plek.</p>
+      <p className="mt-2 text-muted-ink">Je voortgang, opgeslagen vragen en aankopen op één plek.</p>
 
       <dl className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {[
@@ -104,12 +104,12 @@ export default async function DashboardPage() {
           )}
         </Panel>
 
-        <Panel title="Abonnement" icon={CreditCard}>
+        <Panel title="Mijn aankopen" icon={CreditCard}>
           {data.subscriptions.length ? (
             <ul className="divide-y divide-line text-sm">
               {data.subscriptions.map((s) => (
                 <li key={s.id} className="py-3">
-                  <p className="font-medium text-navy">{s.product ?? "Abonnement"}</p>
+                  <p className="font-medium text-navy">{s.product ?? "Aankoop"}</p>
                   <p className="text-muted-ink">
                     Status: {s.status}
                     {s.currentPeriodEnd ? ` · ${s.cancelAtPeriodEnd ? "loopt af op" : "verlengt op"} ${date(s.currentPeriodEnd)}` : ""}
@@ -118,7 +118,7 @@ export default async function DashboardPage() {
               ))}
             </ul>
           ) : (
-            <EmptyState title="Geen actief abonnement" className="py-8">
+            <EmptyState title="Nog geen vakken gekocht" className="py-8">
               Je kunt de vakken bekijken en gratis inhoud gebruiken. <Link href="/vakken" className="font-medium text-blue hover:underline">Naar de vakken</Link>
             </EmptyState>
           )}

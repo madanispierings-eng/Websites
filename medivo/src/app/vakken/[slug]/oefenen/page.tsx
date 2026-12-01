@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/empty-state";
 import { PracticeWorkspace, type WorkspaceMode } from "@/components/practice/practice-workspace";
 import { examTitle, getCourse, getExams, getQuestionCounts, getTopicTree } from "@/lib/data/catalog";
 import { getTopicStats } from "@/lib/data/learning";
+import { contentImageUrl } from "@/lib/content/images";
 import { getViewer } from "@/lib/supabase/server";
 import { resumableSession } from "@/lib/practice/server";
 import { finishSession, resumeSession, revealAnswer, selfGrade, startSession, submitAnswer, toggleBookmark } from "./actions";
@@ -66,7 +67,7 @@ export default async function PracticePage({ params, searchParams }: Props) {
             stats={stats}
             initialMode={initialMode}
             initialTopicId={initialTopicId}
-            exams={exams.map((e) => ({ id: e.id, label: examTitle(e), questionCount: e.questionCount, structure: e.structure }))}
+            exams={exams.map((e) => ({ id: e.id, label: examTitle(e), questionCount: e.questionCount, structure: e.structure, appendixUrl: e.appendixPath ? contentImageUrl(e.appendixPath) : null }))}
             initialExamId={initialExamId}
             resumable={resumable}
             api={{ startSession: startSession.bind(null, course.id), submitAnswer, revealAnswer, selfGrade, finishSession, toggleBookmark, resumeSession }}

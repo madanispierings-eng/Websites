@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ClipboardList } from "lucide-react";
 import { CourseSubheader } from "@/components/course/course-subheader";
 import { EmptyState } from "@/components/empty-state";
+import { contentImageUrl } from "@/lib/content/images";
 import { Button } from "@/components/ui/button";
 import { getCourse, getExams } from "@/lib/data/catalog";
 import { getCourseProgress } from "@/lib/data/learning";
@@ -127,6 +128,15 @@ export default async function ExamsPage({ params }: Props) {
                 <p className="mt-4 text-xs leading-relaxed text-muted-ink">
                   Je kunt tussendoor stoppen; je antwoorden blijven bewaard en je gaat later verder waar je was.
                 </p>
+                {shared.appendixPath ? (
+                  <p className="mt-3 text-xs leading-relaxed text-muted-ink">
+                    Tijdens het tentamen kun je de{" "}
+                    <a href={contentImageUrl(shared.appendixPath)} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue hover:underline">
+                      tentamenbijlage
+                    </a>{" "}
+                    openen, net als bij het echte tentamen: formules, referentiewaarden en ECG-criteria.
+                  </p>
+                ) : null}
               </aside>
             ) : null}
           </div>

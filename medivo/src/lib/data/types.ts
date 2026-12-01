@@ -35,5 +35,7 @@ export type Exam = {
   /** Opbouw volgens de toetsmatrijs (onderdelen met punten); leeg als onbekend. */
   structure: ExamPart[];
   hasExplanations: boolean;
+  /** Storage path of the exam appendix (formulas, reference values) students may consult during the exam. */
+  appendixPath: string | null;
   source: string;
 };

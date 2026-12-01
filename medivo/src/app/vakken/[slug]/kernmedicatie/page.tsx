@@ -42,9 +42,9 @@ export default async function KernmedicatiePage({ params }: Props) {
             De kernmedicatielijst wordt voorbereid.
           </EmptyState>
         ) : !viewer ? (
-          <AccessNotice signedIn={false} next={`/vakken/${course.slug}/kernmedicatie`} />
+          <AccessNotice course={course} signedIn={false} next={`/vakken/${course.slug}/kernmedicatie`} />
         ) : !meds.length ? (
-          <AccessNotice signedIn next={`/vakken/${course.slug}/kernmedicatie`} />
+          <AccessNotice course={course} signedIn next={`/vakken/${course.slug}/kernmedicatie`} />
         ) : (
           <MedicationStudio groups={groupMedications(meds)} total={meds.length} />
         )}

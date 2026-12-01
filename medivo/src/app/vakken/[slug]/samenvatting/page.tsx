@@ -50,7 +50,7 @@ export default async function SummaryPage({ params }: Props) {
         {chapters.length ? (
           <SummaryReader chapters={chapters} course={{ title: course.title, href: `/vakken/${course.slug}` }} watermark={watermark ?? undefined} />
         ) : overview.summaries > 0 ? (
-          <AccessNotice signedIn={Boolean(viewer)} next={`/vakken/${course.slug}/samenvatting`} />
+          <AccessNotice course={course} signedIn={Boolean(viewer)} next={`/vakken/${course.slug}/samenvatting`} />
         ) : (
           <EmptyState icon={FileText} title="De samenvatting wordt voorbereid">
             Hoofdstukken verschijnen hier zodra ze inhoudelijk zijn gecontroleerd en gepubliceerd.

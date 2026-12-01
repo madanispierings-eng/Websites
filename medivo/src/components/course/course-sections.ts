@@ -59,3 +59,47 @@ export const courseSections: CourseSection[] = [
     countLabel: (n) => (n === 1 ? "1 oefenvraag" : `${n} oefenvragen`),
   },
 ];
+
+/** One part of a course as shown on the course page and on the paywall. */
+export type CourseCard = {
+  key: string;
+  title: string;
+  body: string;
+  /** A fuller description, shown on the paywall of that part. */
+  pitch: string;
+  image: string;
+  n: number;
+  countLabel: (n: number) => string;
+};
+
+const pitches: Record<string, string> = {
+  samenvatting:
+    "Alle colleges uitgewerkt tot één samenhangende samenvatting, met figuren, formules en rekenvoorbeelden. De moeilijke onderwerpen worden stap voor stap uitgelegd en elk college sluit af met de kern en controlevragen.",
+  leerdoelen: "Alle officiële leerdoelen van het vak per onderwerp, met uitleg waar dat helpt. Vink af wat je beheerst, zodat je ziet wat nog openstaat.",
+  tentamens:
+    "Oefententamens en oude tentamens in de vorm van het echte tentamen, met dezelfde vraagtypen en tijdsdruk. Bij elke vraag lees je waarom het goede antwoord klopt.",
+  flashcards: "De kennis die je paraat moet hebben als flashcards per onderwerp. Kaarten die je nog niet zeker weet, komen vaker terug.",
+  oefenen: "Tentamenvragen per onderwerp, met uitleg bij elk antwoord. Zo oefen je gericht op de onderwerpen waar je nog punten laat liggen.",
+  kernmedicatie: "De kernmedicatielijst van het vak, per middel uitgewerkt: werking, indicaties en belangrijkste bijwerkingen. Te oefenen als flashcards.",
+  ziektebeelden:
+    "Alle ziektebeelden van de lijst, uitgewerkt op het niveau dat je voor het tentamen moet kennen. Met flashcards en tentamencasussen om mee te oefenen.",
+  anatomie:
+    "Per practicum de structuren die je moet kennen, en oefenen op anatomische platen met vragen in de vorm van het tentamen. Wat je fout hebt, komt vaker terug.",
+  voortgang: "Je voortgang per onderwerp: hoeveel van de stof je hebt doorgewerkt en hoe goed het oefenen gaat.",
+};
+
+/** The parts of a course: the five standard ones, plus the extra modes this course has content for. */
+export function courseCards(o: CourseOverview): CourseCard[] {
+  const extra = (key: string, title: string, body: string, image: string, n: number, one: string, many: string): CourseCard[] =>
+    n > 0 ? [{ key, title, body, pitch: pitches[key], image, n, countLabel: (x) => `${x} ${x === 1 ? one : many}` }] : [];
+  return [
+    ...courseSections.map((s) => ({ key: s.key as string, title: s.title, body: s.body, pitch: pitches[s.key], image: s.image, n: s.count(o), countLabel: s.countLabel })),
+    ...extra("kernmedicatie", "Kernmedicatielijst", "De kernmedicatie van dit vak, als flashcards of met uitleg.", "/images/onderdelen/kernmedicatie.webp", o.coreMeds, "middel", "middelen"),
+    ...extra("ziektebeelden", "Ziektebeelden", "Alle ziektebeelden van het vak, met uitleg op het niveau dat je moet kennen, flashcards en oefencasussen.", "/images/onderdelen/ziektebeelden.webp", o.disorders, "ziektebeeld", "ziektebeelden"),
+    ...extra("anatomie", "Anatomie", "Per practicum: wat je moet kennen, en oefenen op anatomische platen.", "/images/onderdelen/anatomie.webp", o.anatomyUnits, "practicum", "practica"),
+  ];
+}
+
+export function sectionPitch(key: string) {
+  return pitches[key] ?? pitches.samenvatting;
+}

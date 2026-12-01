@@ -7,7 +7,9 @@ export const site = {
     { href: "/vakken", label: "Vakken" },
     { href: "/over-ons", label: "Over ons" },
     { href: "/veelgestelde-vragen", label: "Veelgestelde vragen" },
+    { href: "/contact", label: "Contact" },
   ],
+  email: "info@mijnmedivo.nl",
   disclaimer:
     "MijnMedivo is een onafhankelijk studieplatform en is niet verbonden aan of goedgekeurd door de Universiteit Leiden of het LUMC.",
 } as const;

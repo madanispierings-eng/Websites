@@ -25,6 +25,10 @@ export default async function AdminPage() {
       return { label, count: count ?? 0 };
     }),
   );
+  const { count: openMessages } = await supabase
+    .from("contact_messages")
+    .select("id", { count: "exact", head: true })
+    .is("handled_at", null);
   const { data: courses } = await supabase
     .from("courses")
     .select("id, title, slug, study_year, ec, status, topics(count), questions(count)")
@@ -39,6 +43,17 @@ export default async function AdminPage() {
       <p className="mt-2 max-w-2xl text-muted-ink">
         Kies een vak om onderwerpen, samenvattingen, leerdoelen, tentamens en oefenvragen toe te voegen.
       </p>
+
+      <Link
+        href="/admin/berichten"
+        className="mt-6 inline-flex items-center gap-3 rounded-xl border border-line bg-white px-5 py-3 font-medium text-navy hover:bg-canvas"
+      >
+        Berichten via het contactformulier
+        <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums", openMessages ? "bg-blue text-white" : "bg-canvas text-muted-ink")}>
+          {openMessages ?? 0} open
+        </span>
+        <ChevronRight className="size-4 text-navy/50" aria-hidden="true" />
+      </Link>
 
       <dl className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {counts.map((c) => (

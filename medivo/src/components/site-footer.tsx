@@ -17,6 +17,7 @@ const columns = [
     links: [
       { href: "/over-ons", label: "Over ons" },
       { href: "/veelgestelde-vragen", label: "Veelgestelde vragen" },
+      { href: "/contact", label: "Contact" },
       { href: "/privacy", label: "Privacy" },
     ],
   },

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArrowRight, Check, MessageCircleQuestion } from "lucide-react";
 import { CourseCard } from "@/components/course-card";
 import { FaqList } from "@/components/faq-list";
-import { HomeFeatures } from "@/components/home-features";
 import { HeroReviews } from "@/components/hero-reviews";
 import { Reveal } from "@/components/reveal";
 import { Button } from "@/components/ui/button";
@@ -102,9 +101,6 @@ export default async function HomePage() {
         ))}
       </section>
 
-      {/* Learning experience */}
-      <HomeFeatures />
-
       {/* FAQ */}
       <section className="border-t border-line bg-white" aria-labelledby="faq-titel">
         <div className={cn(container, "grid gap-10 py-16 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:py-24")}>
@@ -116,23 +112,6 @@ export default async function HomePage() {
             </Link>
           </div>
           <FaqList items={faq.flatMap((g) => g.items).slice(0, 5)} />
-        </div>
-      </section>
-
-      {/* Closing CTA */}
-      <section className={cn(container, "py-16")}>
-        <div className="relative overflow-hidden rounded-2xl bg-navy px-6 py-12 text-white sm:px-12">
-          <div className="absolute -right-24 -top-24 size-72 rounded-full bg-blue/40 blur-3xl" aria-hidden="true" />
-          <h2 className="relative max-w-xl text-3xl font-bold tracking-[-0.02em]">Begin bij het vak waar je nu mee bezig bent</h2>
-          <p className="relative mt-3 max-w-xl text-white/75">Maak een gratis account om je voortgang bij te houden.</p>
-          <div className="relative mt-8 flex flex-wrap gap-3">
-            <Button asChild size="lg" className="h-12 bg-white px-6 font-semibold text-navy hover:bg-white/90">
-              <Link href="/vakken">Bekijk alle vakken</Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="h-12 border-white/30 bg-transparent px-6 font-semibold text-white hover:bg-white/10 hover:text-white">
-              <Link href="/registreren">Account aanmaken</Link>
-            </Button>
-          </div>
         </div>
       </section>
     </main>

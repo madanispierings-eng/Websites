@@ -17,7 +17,7 @@ export function Field({
   const errorId = `${name}-fout`;
   const hintId = `${name}-hint`;
   return (
-    <div className="grid gap-1.5">
+    <div className="grid content-start gap-1.5">
       <Label htmlFor={name} className="text-sm font-medium text-navy">
         {label}
       </Label>

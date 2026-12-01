@@ -736,15 +736,17 @@ function ExamIntroScreen({ intro, starting, onBegin, onCancel, hasAppendix = fal
       </div>
       {label ? <p className="mt-1.5 text-sm text-muted-ink">{label}</p> : null}
 
-      <dl className="mt-5 grid grid-cols-3 gap-3">
+      <dl className={cn("mt-5 grid gap-3", minutes ? "grid-cols-3" : "grid-cols-2")}>
         <div className="rounded-lg border border-line bg-canvas px-3 py-2">
           <dt className="text-xs text-muted-ink">Vragen</dt>
           <dd className="text-base font-semibold text-navy">{count ? count : "—"}</dd>
         </div>
-        <div className="rounded-lg border border-line bg-canvas px-3 py-2">
-          <dt className="text-xs text-muted-ink">Tijd</dt>
-          <dd className="text-base font-semibold text-navy">{minutes ? `${minutes} min` : "Geen limiet"}</dd>
-        </div>
+        {minutes ? (
+          <div className="rounded-lg border border-line bg-canvas px-3 py-2">
+            <dt className="text-xs text-muted-ink">Tijd</dt>
+            <dd className="text-base font-semibold text-navy">{minutes} min</dd>
+          </div>
+        ) : null}
         <div className="rounded-lg border border-line bg-canvas px-3 py-2">
           <dt className="text-xs text-muted-ink">Punten</dt>
           <dd className="text-base font-semibold text-navy">{totalPoints ? `${fmtPoints(totalPoints)} totaal` : "—"}</dd>
@@ -771,8 +773,10 @@ function ExamIntroScreen({ intro, starting, onBegin, onCancel, hasAppendix = fal
 
       <h3 className="mt-6 text-sm font-semibold text-navy">Lees dit voordat je begint</h3>
       <ul className="mt-2.5 space-y-2.5 text-sm leading-relaxed text-navy/90">
-        <Point>Maak het tentamen <strong>zelfstandig en zonder hulpmiddelen</strong> — dus zonder de samenvatting of andere theorie ernaast.{hasAppendix ? " Alleen de tentamenbijlage mag je erbij pakken, net als bij het echte tentamen." : ""} Zo oefen je onder echte tentamenomstandigheden.</Point>
-        <Point>De <strong>tijd wordt bijgehouden</strong> en staat bovenin beeld zodra je begint. Je kunt pauzeren, maar houd dat beperkt voor een eerlijke uitslag. Is de tijd om, dan wordt het tentamen automatisch ingeleverd.</Point>
+        <Point>Maak het tentamen <strong>zelfstandig en zonder hulpmiddelen</strong>, dus zonder de samenvatting of andere theorie ernaast.{hasAppendix ? " Alleen de tentamenbijlage mag je erbij pakken, net als bij het echte tentamen." : ""} Zo oefen je onder echte tentamenomstandigheden.</Point>
+        {minutes ? (
+          <Point>De <strong>tijd wordt bijgehouden</strong> en staat bovenin beeld zodra je begint. Je kunt pauzeren, maar houd dat beperkt voor een eerlijke uitslag. Is de tijd om, dan wordt het tentamen automatisch ingeleverd.</Point>
+        ) : null}
         <Point>Je krijgt <strong>tijdens het tentamen geen feedback</strong>. Je kunt vrij tussen de vragen navigeren, een vraag markeren om er later op terug te komen, en je antwoorden worden automatisch bewaard.</Point>
         <Point>Lees elke vraag rustig en volledig; bij meerkeuze is er <strong>één beste antwoord</strong>, tenzij anders vermeld.</Point>
         <Point>Na het inleveren worden je antwoorden <strong>geanalyseerd</strong>: je ziet per vraag of het goed was, het juiste antwoord met uitleg, en je krijgt een <strong>cijfer volgens de normering</strong> (Cohen-Schotanus-methode met gokcorrectie, zoals aan Leiden/het LUMC gebruikelijk). Het is een indicatief cijfer: de officiële cesuur wordt op de hele groep bepaald. Open vragen kijk je zelf na met het antwoordmodel; die punten tellen mee.</Point>

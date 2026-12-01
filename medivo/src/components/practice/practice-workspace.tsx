@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useReducer, useRef, useState, useTransition } from "react";
 import { ChevronDown, Clock, History, Layers, ListChecks, Loader2, Pause, Play, RotateCcw, Shuffle, Timer, X } from "lucide-react";
 import { QuestionView } from "@/components/practice/question-view";
@@ -80,6 +80,7 @@ export function PracticeWorkspace({
   api: PracticeApi;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [mode, setMode] = useState<WorkspaceMode>(initialMode);
   const [topicIds, setTopicIds] = useState<string[]>(initialTopicId ? [initialTopicId] : []);
   const [mixedTopics, setMixedTopics] = useState<string[]>([]);
@@ -294,7 +295,8 @@ export function PracticeWorkspace({
   // Same loader while an in-progress session is being resumed automatically after a refresh.
   const autoResuming = canAutoResume && !engine && !startingNew && !resumeError;
   // The exam intro (instructions) also runs full-width, without the topic sidebar.
-  const focusView = examSession || Boolean(examIntro && !engine);
+  // A chosen exam (?tentamen=…) is focused from the very first render, also while it is loading.
+  const focusView = examSession || Boolean(examIntro && !engine) || (Boolean(initialExamId) && !engine && (autoStarting || autoResuming));
   const appendixUrl = exams.find((e) => e.id === (examIntro && !engine ? examIntro.opts.examId : examSession ? activeExamId : null))?.appendixUrl ?? null;
 
   return (
@@ -390,7 +392,11 @@ export function PracticeWorkspace({
             intro={examIntro}
             starting={starting}
             onBegin={() => { const o = examIntro.opts; setExamIntro(null); startSessionWith(o); }}
-            onCancel={() => { setExamIntro(null); setAutoStart(false); autoStarted.current = false; }}
+            onCancel={() => {
+              // Opened from "Oude tentamens": cancelling goes back there, not to the practice picker.
+              if (initialExamId) return router.push(pathname.replace(/\/oefenen$/, "/tentamens"));
+              setExamIntro(null); setAutoStart(false); autoStarted.current = false;
+            }}
           />
         ) : autoStarting || autoResuming ? (
           <section className="grid place-items-center rounded-xl border border-line bg-white p-12 text-center shadow-[var(--shadow-card)]">

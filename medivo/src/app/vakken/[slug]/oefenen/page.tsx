@@ -16,9 +16,12 @@ type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ modus?
 
 const MODES: WorkspaceMode[] = ["topic", "mixed", "incorrect"];
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const course = await getCourse((await params).slug);
-  return course ? { title: `Oefenen ${course.title}`, robots: { index: false, follow: true } } : {};
+  if (!course) return {};
+  const { tentamen } = await searchParams;
+  const exam = tentamen ? (await getExams(course.id)).find((e) => e.id === tentamen) : null;
+  return { title: exam ? `${examTitle(exam)} ${course.title}` : `Oefenen ${course.title}`, robots: { index: false, follow: true } };
 }
 
 export default async function PracticePage({ params, searchParams }: Props) {
@@ -35,7 +38,8 @@ export default async function PracticePage({ params, searchParams }: Props) {
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   const topicIds = new Set(topics.flatMap((t) => [t.id, ...t.children.map((c) => c.id)]));
   const initialTopicId = onderwerp && topicIds.has(onderwerp) ? onderwerp : null;
-  const initialExamId = exams.some((e) => e.id === tentamen) ? tentamen! : null;
+  const exam = exams.find((e) => e.id === tentamen) ?? null;
+  const initialExamId = exam ? exam.id : null;
   // Op de gewone oefenpagina alleen een onafgeronde oefensessie aanbieden; een onafgerond
   // tentamen hervat je via het tabblad Tentamens. Via de "?tentamen=…"-deeplink hervatten we
   // juist het betreffende tentamen.
@@ -44,12 +48,17 @@ export default async function PracticePage({ params, searchParams }: Props) {
 
   return (
     <main id="inhoud" className="flex-1">
-      <CourseSubheader
-        course={course}
-        active="oefenen"
-        title="Oefenen"
-        intro="Kies een onderwerp en test je kennis. Na elk antwoord lees je waarom het klopt of niet. Oude tentamens vind je op het tabblad Tentamens."
-      />
+      {exam ? (
+        // A chosen exam opens here too, but it is a tentamen: show it under "Oude tentamens", not as practice.
+        <CourseSubheader course={course} active="tentamens" title={examTitle(exam)} />
+      ) : (
+        <CourseSubheader
+          course={course}
+          active="oefenen"
+          title="Oefenen"
+          intro="Kies een onderwerp en test je kennis. Na elk antwoord lees je waarom het klopt of niet. Oude tentamens vind je op het tabblad Tentamens."
+        />
+      )}
       {/* Wider than the default container so the "lees de theorie" panel next to a question has room. */}
       <div className="mx-auto w-full max-w-[1520px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
         {/* A course with only an exam (no practice questions yet) must still open that exam via ?tentamen=…. */}

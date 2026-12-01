@@ -86,7 +86,14 @@ export type SessionReview = {
 
 export type ActionResult<T> = { ok: true; data: T } | { ok: false; error: string; code?: string };
 
-export type PracticeExam = { id: string; label: string; questionCount: number | null; structure: { label: string; points: number }[] };
+export type PracticeExam = {
+  id: string;
+  label: string;
+  questionCount: number | null;
+  structure: { label: string; points: number }[];
+  /** Address of the exam appendix (PDF) the student may consult during this exam, if any. */
+  appendixUrl?: string | null;
+};
 
 /** One recorded answer in an unfinished session, normalised for the engine to rehydrate. */
 export type ResumeAnswer = {

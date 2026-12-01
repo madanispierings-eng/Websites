@@ -3361,6 +3361,11 @@ $$;
 revoke all on function public.submit_contact_message(text, text, text, text) from public;
 grant execute on function public.submit_contact_message(text, text, text, text) to anon, authenticated;
 
+-- ===== supabase/migrations/20261201150000_exam_appendix.sql =====
+-- Tentamenbijlage (formules, referentiewaarden, ECG-criteria) die studenten tijdens het tentamen mogen raadplegen.
+-- Pad in de bucket course-content; de site serveert het via /inhoud/… met de RLS van de bezoeker.
+alter table public.exams add column appendix_path text;
+
 -- ===== supabase/seed.sql =====
 -- Initial catalogue: bachelor Geneeskunde, Universiteit Leiden.
 -- Course titles and EC values as supplied by the Medivo team. Use NULL for an EC value that has not been verified;

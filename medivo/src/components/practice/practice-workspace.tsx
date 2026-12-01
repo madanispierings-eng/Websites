@@ -8,6 +8,7 @@ import { QuestionView } from "@/components/practice/question-view";
 import { TopicSidebar, type TopicStats } from "@/components/practice/topic-sidebar";
 import { Button } from "@/components/ui/button";
 import { answeredCount, createEngine, currentQuestion, engineReducer, isPartial, resumeEngine, type EngineAction, type EngineState } from "@/lib/practice/engine";
+import { ExamAppendix } from "./exam-appendix";
 import type { PracticeApi, PracticeExam, PracticeMode, QuestionResponse, ResumableSession } from "@/lib/practice/types";
 import type { TopicNode } from "@/lib/data/types";
 import { cn } from "@/lib/utils";
@@ -95,6 +96,8 @@ export function PracticeWorkspace({
   const [startingNew, setStartingNew] = useState(false);
   const [resumeError, setResumeError] = useState<string | null>(null);
   const autoResumed = useRef(false);
+  // The exam of the running (or about to start) session, for its appendix.
+  const [activeExamId, setActiveExamId] = useState<string | null>(null);
 
   const topicTitle = (id: string | null) => topics.flatMap((t) => [t, ...t.children]).find((t) => t.id === id)?.title ?? null;
   const totalQuestions = Object.values(counts).reduce((a, b) => a + b, 0);
@@ -124,6 +127,7 @@ export function PracticeWorkspace({
           return setStartError(res.error);
         }
         dispatch({ type: "init", state: createEngine(res.data.sessionId, opts.sessionMode, res.data.questions, res.data.bookmarkedIds) });
+        setActiveExamId(opts.examId);
         setTimer(res.data.timeLimitSeconds ? { startedAt: Date.parse(res.data.startedAt), limit: res.data.timeLimitSeconds } : null);
         setShowTopics(false);
       });
@@ -178,6 +182,7 @@ export function PracticeWorkspace({
     if (!res.ok) return setResumeError(res.error);
     const { sessionId, mode: sessionMode, questions, startedAt, timeLimitSeconds, bookmarkedIds, answers } = res.data;
     dispatch({ type: "init", state: resumeEngine(sessionId, sessionMode, questions, answers, bookmarkedIds) });
+    setActiveExamId(resumable.examId);
     setTimer(timeLimitSeconds ? { startedAt: Date.parse(startedAt), limit: timeLimitSeconds } : null);
     setShowTopics(false);
   }, [api, resumable, resuming]);
@@ -290,6 +295,7 @@ export function PracticeWorkspace({
   const autoResuming = canAutoResume && !engine && !startingNew && !resumeError;
   // The exam intro (instructions) also runs full-width, without the topic sidebar.
   const focusView = examSession || Boolean(examIntro && !engine);
+  const appendixUrl = exams.find((e) => e.id === (examIntro && !engine ? examIntro.opts.examId : examSession ? activeExamId : null))?.appendixUrl ?? null;
 
   return (
     <div className={cn("grid gap-6", !focusView && "lg:grid-cols-[19rem_minmax(0,1fr)]")}>
@@ -327,6 +333,12 @@ export function PracticeWorkspace({
       )}
 
       <div className="min-w-0">
+        {appendixUrl ? (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-white px-4 py-2.5 shadow-[var(--shadow-card)]">
+            <p className="text-sm text-muted-ink">Bij dit tentamen mag je de tentamenbijlage gebruiken: formules, referentiewaarden en ECG-criteria.</p>
+            <ExamAppendix url={appendixUrl} />
+          </div>
+        ) : null}
         {remaining !== null ? (
           <div
             className={cn(
@@ -374,6 +386,7 @@ export function PracticeWorkspace({
           />
         ) : examIntro ? (
           <ExamIntroScreen
+            hasAppendix={Boolean(appendixUrl)}
             intro={examIntro}
             starting={starting}
             onBegin={() => { const o = examIntro.opts; setExamIntro(null); startSessionWith(o); }}
@@ -691,8 +704,9 @@ function ResultsBanner({ state, onRestart }: { state: EngineState; onRestart: ()
   );
 }
 
-function ExamIntroScreen({ intro, starting, onBegin, onCancel }: {
+function ExamIntroScreen({ intro, starting, onBegin, onCancel, hasAppendix = false }: {
   intro: ExamIntro;
+  hasAppendix?: boolean;
   starting: boolean;
   onBegin: () => void;
   onCancel: () => void;
@@ -751,7 +765,7 @@ function ExamIntroScreen({ intro, starting, onBegin, onCancel }: {
 
       <h3 className="mt-6 text-sm font-semibold text-navy">Lees dit voordat je begint</h3>
       <ul className="mt-2.5 space-y-2.5 text-sm leading-relaxed text-navy/90">
-        <Point>Maak het tentamen <strong>zelfstandig en zonder hulpmiddelen</strong> — dus zonder de samenvatting of andere theorie ernaast. Zo oefen je onder echte tentamenomstandigheden.</Point>
+        <Point>Maak het tentamen <strong>zelfstandig en zonder hulpmiddelen</strong> — dus zonder de samenvatting of andere theorie ernaast.{hasAppendix ? " Alleen de tentamenbijlage mag je erbij pakken, net als bij het echte tentamen." : ""} Zo oefen je onder echte tentamenomstandigheden.</Point>
         <Point>De <strong>tijd wordt bijgehouden</strong> en staat bovenin beeld zodra je begint. Je kunt pauzeren, maar houd dat beperkt voor een eerlijke uitslag. Is de tijd om, dan wordt het tentamen automatisch ingeleverd.</Point>
         <Point>Je krijgt <strong>tijdens het tentamen geen feedback</strong>. Je kunt vrij tussen de vragen navigeren, een vraag markeren om er later op terug te komen, en je antwoorden worden automatisch bewaard.</Point>
         <Point>Lees elke vraag rustig en volledig; bij meerkeuze is er <strong>één beste antwoord</strong>, tenzij anders vermeld.</Point>

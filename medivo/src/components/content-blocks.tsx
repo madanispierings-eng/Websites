@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { Brain, ClipboardCheck, HelpCircle, Info, Lightbulb, Sparkles, Stethoscope, Target, TriangleAlert } from "lucide-react";
+import { Brain, ClipboardCheck, FileCheck2, HelpCircle, Info, Lightbulb, Sparkles, Stethoscope, Target, TriangleAlert } from "lucide-react";
 import type { ContentBlock } from "@/lib/content/blocks";
 import { slugify } from "@/lib/content/text";
 import { parseSpans } from "@/lib/content/markup";
@@ -50,6 +50,27 @@ function Spans({ spans }: { spans: { text: string; marks?: ("bold" | "italic" | 
         );
       })}
     </>
+  );
+}
+
+/**
+ * A formula's caption. Labels that say whether the formula is on the exam appendix ("tentamenbijlage")
+ * become a coloured chip, so students see at a glance what they must know by heart.
+ */
+function FormulaLabel({ label }: { label: string }) {
+  if (!/tentamenbijlage/i.test(label)) return <figcaption className="mt-1 text-xs text-muted-ink">{label}</figcaption>;
+  const tone = /^staat op|^laplace staat op/i.test(label)
+    ? { cls: "border-success/30 bg-success-soft text-success-ink", Icon: FileCheck2 }
+    : /niet te kennen/i.test(label)
+      ? { cls: "border-line bg-white text-muted-ink", Icon: Info }
+      : { cls: "border-[#e8c48a] bg-[#fdf6ec] text-[#7a4f12]", Icon: Brain };
+  return (
+    <figcaption className="mt-2 flex justify-center">
+      <span className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium", tone.cls)}>
+        <tone.Icon className="size-3.5 shrink-0" aria-hidden="true" />
+        {label}
+      </span>
+    </figcaption>
   );
 }
 
@@ -205,7 +226,7 @@ function renderBlock(block: ContentBlock, id: string, idPrefix: string, imageUrl
       return (
         <figure key={id} id={id} className="rounded-lg border border-line bg-canvas px-4 py-3">
           <Formula expression={block.expression} />
-          {block.label ? <figcaption className="mt-1 text-xs text-muted-ink">{block.label}</figcaption> : null}
+          {block.label ? <FormulaLabel label={block.label} /> : null}
         </figure>
       );
     case "references":

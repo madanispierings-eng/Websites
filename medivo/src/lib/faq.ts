@@ -1,3 +1,4 @@
+import { euro, pricing } from "@/lib/site";
 export type FaqGroup = { title: string; items: { q: string; a: string }[] };
 
 // Answers describe how the platform works today. Prices and plans are configured in Stripe and shown at checkout,
@@ -46,19 +47,19 @@ export const faq: FaqGroup[] = [
     ],
   },
   {
-    title: "Abonnementen en betalen",
+    title: "Prijzen en betalen",
     items: [
       {
         q: "Wat kost MijnMedivo?",
-        a: "De actuele prijzen en de opties (per vak of voor de hele bachelor) zie je op het moment dat je toegang koopt. Je betaalt nooit automatisch zonder dat je zelf een abonnement hebt afgesloten.",
+        a: `Je koopt toegang per vak, eenmalig, voor ${euro(pricing.singleCourse)}. Er is nog geen abonnement voor alle vakken: dat volgt zodra alle vakken gevuld zijn. Je betaalt nooit automatisch.`,
       },
       {
         q: "Hoe betaal ik?",
         a: "Betalingen lopen via Stripe, een gespecialiseerde betaalprovider. MijnMedivo ziet en bewaart je betaalgegevens niet.",
       },
       {
-        q: "Kan ik mijn abonnement opzeggen?",
-        a: "Ja, je beheert je abonnement zelf vanuit je dashboard. Na opzeggen houd je toegang tot het einde van de betaalde periode.",
+        q: "Komt er ook een abonnement?",
+        a: "Ja, zodra alle vakken gevuld zijn, komt er een abonnement voor je hele studiejaar. Tot die tijd koop je de vakken los.",
       },
     ],
   },
@@ -67,7 +68,7 @@ export const faq: FaqGroup[] = [
     items: [
       {
         q: "Welke gegevens bewaren jullie?",
-        a: "Alleen wat nodig is om het platform te laten werken: je naam, e-mailadres, je studievoortgang en je abonnementsstatus. We verkopen geen gegevens.",
+        a: "Alleen wat nodig is om het platform te laten werken: je naam, e-mailadres, je studievoortgang en welke vakken je hebt gekocht. We verkopen geen gegevens.",
       },
       {
         q: "Kan ik mijn account verwijderen?",

@@ -11,7 +11,7 @@ const sections = [
       "Accountgegevens: naam, e-mailadres en een versleuteld wachtwoord (beheerd door onze authenticatieprovider).",
       "Studiegegevens die je zelf invult, zoals je studiejaar.",
       "Voortgang: gegeven antwoorden, afgevinkte leerdoelen, gemarkeerde vragen en bezochte vakken.",
-      "Abonnementsstatus. Betaalgegevens worden verwerkt door Stripe; MijnMedivo ontvangt geen kaart- of rekeninggegevens.",
+      "Welke vakken je hebt gekocht. Betaalgegevens worden verwerkt door Stripe; MijnMedivo ontvangt geen kaart- of rekeninggegevens.",
       "Berichten via het contactformulier: je naam, e-mailadres, onderwerp en bericht.",
     ],
   },

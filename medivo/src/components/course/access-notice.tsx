@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { Check, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { pricing } from "@/lib/site";
+import { coursePrice, pricing } from "@/lib/site";
 
-/** Shown when content exists but the viewer has no entitlement (or is signed out): a professional paywall. */
+/** Shown when content exists but the viewer has no entitlement (or is signed out): buy this course. */
 export function AccessNotice({ signedIn, next }: { signedIn: boolean; next: string }) {
-  const subHref = signedIn ? "/dashboard" : "/registreren";
+  const buyHref = signedIn ? "/dashboard" : "/registreren";
+  const price = coursePrice();
   const perks = [
-    "Alle vakken van je studiejaar",
-    "Samenvattingen, flashcards, oefenvragen en oude tentamens",
-    "Leerdoelen met uitlegvideo's en je voortgang bijgehouden",
+    "De volledige samenvatting en alle leerdoelen van dit vak",
+    "Flashcards, oefenvragen en oefententamens met uitleg",
+    "Je voortgang per onderwerp bijgehouden",
   ];
   return (
     <div className="mx-auto max-w-xl overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]">
@@ -17,22 +18,27 @@ export function AccessNotice({ signedIn, next }: { signedIn: boolean; next: stri
         <span className="mx-auto grid size-12 place-items-center rounded-full bg-white text-blue shadow-[var(--shadow-card)]">
           <Lock className="size-5" aria-hidden="true" />
         </span>
-        <h2 className="mt-4 text-xl font-semibold text-navy">Deze inhoud zit achter een abonnement</h2>
+        <h2 className="mt-4 text-xl font-semibold text-navy">Deze inhoud hoort bij het betaalde vak</h2>
         <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-ink">
-          Kies een jaarabonnement voor je hele studiejaar, of koop dit vak los.
+          Koop dit vak eenmalig en je hebt toegang tot alle onderdelen.
         </p>
       </div>
 
-      <div className="space-y-4 p-6 sm:p-8">
-        {/* Year subscription — recommended */}
+      <div className="p-6 sm:p-8">
         <div className="relative rounded-xl border-2 border-accent-blue bg-white p-5">
-          <span className="absolute -top-2.5 left-5 rounded-full bg-accent-blue px-2.5 py-0.5 text-xs font-semibold text-white">Voordeligst</span>
+          {price.original ? (
+            <span className="absolute -top-2.5 left-5 rounded-full bg-accent-blue px-2.5 py-0.5 text-xs font-semibold text-white">
+              Lanceerkorting {price.percent}%
+            </span>
+          ) : null}
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <h3 className="font-semibold text-navy">Jaarabonnement</h3>
-            <p className="text-navy"><span className="text-2xl font-bold">{pricing.monthly}</span> <span className="text-sm text-muted-ink">{pricing.per}</span></p>
+            <h3 className="font-semibold text-navy">Dit vak</h3>
+            <p className="text-navy">
+              {price.original ? <span className="mr-2 text-sm text-muted-ink line-through">{price.original}</span> : null}
+              <span className="text-2xl font-bold">{price.price}</span>{" "}
+              <span className="text-sm text-muted-ink">{pricing.singleCourseTerms}</span>
+            </p>
           </div>
-          <p className="mt-0.5 text-sm font-semibold text-success-ink">{pricing.trialLong} · {pricing.terms}</p>
-          <p className="mt-0.5 text-sm text-muted-ink">Of {pricing.yearOnce} ineens voor het hele jaar.</p>
           <ul className="mt-3 space-y-1.5">
             {perks.map((p) => (
               <li key={p} className="flex items-start gap-2 text-sm text-navy/90">
@@ -41,23 +47,11 @@ export function AccessNotice({ signedIn, next }: { signedIn: boolean; next: stri
             ))}
           </ul>
           <Button asChild size="lg" className="mt-4 w-full font-semibold">
-            <Link href={subHref}>{signedIn ? "Abonnement activeren" : "Start je gratis proefperiode"}</Link>
+            <Link href={buyHref}>Koop dit vak</Link>
           </Button>
         </div>
 
-        {/* Single course */}
-        <div className="rounded-xl border border-line bg-canvas p-5">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <h3 className="font-semibold text-navy">Alleen dit vak</h3>
-            <p className="text-navy"><span className="text-xl font-bold">{pricing.singleCourse}</span> <span className="text-sm text-muted-ink">{pricing.singleCourseTerms}</span></p>
-          </div>
-          <p className="mt-1 text-sm text-muted-ink">Het jaarabonnement is veel voordeliger als je meerdere vakken volgt.</p>
-          <Button asChild variant="outline" className="mt-4 w-full font-semibold">
-            <Link href={subHref}>Koop dit vak</Link>
-          </Button>
-        </div>
-
-        <p className="text-center text-xs text-muted-ink">
+        <p className="mt-4 text-center text-xs text-muted-ink">
           {pricing.availability}
           {!signedIn ? (
             <> · Al een account? <Link href={`/inloggen?volgende=${encodeURIComponent(next)}`} className="font-medium text-blue hover:underline">Inloggen</Link></>

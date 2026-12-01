@@ -43,22 +43,44 @@ export const photoCredits = [
   { file: "onderdelen/anatomie.webp", what: "plaat van de a. mesenterica superior (publiek domein)", author: "Carl Toldt, An Atlas of Human Anatomy (1919)", url: "https://archive.org/details/atlasofhumananat56told" },
 ] as const;
 
-/** Subscription pricing, shown in the paywall and on the marketing pages. One place to change it. */
+/**
+ * Pricing, shown on the course pages and the paywall. One place to change it.
+ * For now students buy a single course; a subscription follows once every course is filled.
+ */
 export const pricing = {
-  // Year subscription: access to the courses of your study year (each course opens ~4 weeks before its exam).
-  // Payable per month, or in one go for the whole year.
-  monthly: "€ 34,99",
-  per: "per maand",
-  yearOnce: "€ 419,88",
-  trialShort: "2 weken gratis",
-  trialLong: "Eerste 2 weken gratis",
-  terms: "maandelijks opzegbaar",
-  // One-off purchase of a single course.
-  singleCourse: "€ 99,99",
-  singleCourseTerms: "eenmalig, toegang tot één vak",
+  singleCourse: 39.99,
+  singleCourseTerms: "eenmalig, toegang tot dit vak",
   // Expectation while a course is not yet in its release window.
   availability: "Elk vak komt ongeveer 4 weken vóór het tentamen beschikbaar.",
 } as const;
+
+/**
+ * Launch offer: a discount on every course during the first days after going live.
+ * Set `start` (ISO date, Europe/Amsterdam midnight) on the day the site goes live; null = no offer.
+ */
+export const launchOffer = {
+  start: null as string | null,
+  days: 7,
+  percent: 20,
+};
+
+export function euro(amount: number) {
+  return `€ ${amount.toLocaleString("nl-NL", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+/** The current price of one course, with the launch discount applied while the offer runs. */
+export function coursePrice(now: Date = new Date()) {
+  const base = pricing.singleCourse;
+  if (launchOffer.start) {
+    const start = new Date(`${launchOffer.start}T00:00:00+01:00`);
+    const end = new Date(start.getTime() + launchOffer.days * 86_400_000);
+    if (now >= start && now < end) {
+      const price = Math.floor(base * (100 - launchOffer.percent)) / 100;
+      return { price: euro(price), original: euro(base), percent: launchOffer.percent, until: end };
+    }
+  }
+  return { price: euro(base), original: null, percent: 0, until: null };
+}
 
 export const container = "mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:px-8";
 

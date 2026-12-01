@@ -12,7 +12,7 @@ import { EmptyState } from "@/components/empty-state";
 import { getCourse, getTopicsWithSummary, getTopicTree } from "@/lib/data/catalog";
 import { getCourseOverview, getCourseProgress } from "@/lib/data/learning";
 import { courseImage } from "@/lib/course-visuals";
-import { container, ecLabel, pricing, yearLabel } from "@/lib/site";
+import { container, coursePrice, ecLabel, pricing, yearLabel } from "@/lib/site";
 import { getViewer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
@@ -43,6 +43,7 @@ export default async function CoursePage({ params }: Props) {
   const base = `/vakken/${course.slug}`;
   const image = courseImage(course.slug);
   const locked = !overview.hasAccess;
+  const price = coursePrice();
   // The five standard sections, plus the kernmedicatielijst as a card when the course has one.
   const cards = [
     ...courseSections.map((s) => ({ key: s.key as string, title: s.title, body: s.body, image: s.image, n: s.count(overview), countLabel: s.countLabel })),
@@ -107,10 +108,18 @@ export default async function CoursePage({ params }: Props) {
                 href={viewer ? "/dashboard" : "/registreren"}
                 className="inline-flex items-center justify-center rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-navy transition-colors hover:bg-white/90"
               >
-                {viewer ? "Abonnement activeren" : "Start je gratis proefperiode"}
+                Koop dit vak
               </Link>
               <p className="text-sm text-white/80">
-                {pricing.trialShort}, daarna {pricing.monthly} {pricing.per} · of los vak {pricing.singleCourse}
+                {price.original ? (
+                  <>
+                    <span className="mr-1.5 rounded-full bg-white/15 px-2 py-0.5 text-xs font-semibold text-white">Lanceerkorting {price.percent}%</span>
+                    <span className="line-through opacity-70">{price.original}</span> <span className="font-semibold text-white">{price.price}</span>
+                  </>
+                ) : (
+                  <span className="font-semibold text-white">{price.price}</span>
+                )}{" "}
+                · {pricing.singleCourseTerms}
               </p>
             </div>
           ) : null}
@@ -144,10 +153,10 @@ export default async function CoursePage({ params }: Props) {
               {locked ? (
                 <span
                   className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-white/95 text-navy shadow-[var(--shadow-card)]"
-                  title="Beschikbaar met een abonnement"
+                  title="Beschikbaar na aankoop van dit vak"
                 >
                   <Lock className="size-3.5" aria-hidden="true" />
-                  <span className="sr-only">Beschikbaar met een abonnement</span>
+                  <span className="sr-only">Beschikbaar na aankoop van dit vak</span>
                 </span>
               ) : null}
             </div>

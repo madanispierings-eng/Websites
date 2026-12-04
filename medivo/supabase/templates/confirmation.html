@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Bevestig je e-mailadres</title>
+</head>
+<body style="margin:0;padding:0;background:#f5f7fa;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Nog één stap: bevestig je e-mailadres en begin met studeren op MijnMedivo.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f7fa;">
+  <tr>
+    <td align="center" style="padding:32px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
+        <tr>
+          <td style="padding:0 4px 20px;">
+            <a href="{{ .SiteURL }}" style="text-decoration:none;"><img src="{{ .SiteURL }}/mijnmedivo-logo.png" width="187" height="32" alt="MijnMedivo" style="display:block;border:0;height:32px;width:auto;"></a>
+          </td>
+        </tr>
+        <tr>
+          <td style="background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:36px 32px;font-family:Inter,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0b2345;">
+            <h1 style="margin:0 0 16px;font-size:24px;line-height:1.25;font-weight:700;color:#0b2345;">Welkom bij MijnMedivo{{ if .Data.full_name }}, {{ .Data.full_name }}{{ end }}</h1>
+            <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#334866;">Fijn dat je een account hebt aangemaakt. Bevestig nog even je e-mailadres, dan kun je inloggen en je voortgang per vak bijhouden.</p>
+            <table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px 0;">
+              <tr>
+                <td style="border-radius:10px;background:#0b2345;">
+                  <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:10px;">Bevestig mijn e-mailadres</a>
+                </td>
+              </tr>
+            </table>
+            <p style="margin:0 0 8px;font-size:14px;line-height:1.6;color:#526581;">Werkt de knop niet? Kopieer dan deze link naar je browser:</p>
+            <p style="margin:0 0 24px;font-size:13px;line-height:1.5;word-break:break-all;"><a href="{{ .ConfirmationURL }}" style="color:#1760b5;">{{ .ConfirmationURL }}</a></p>
+            <p style="margin:0;padding-top:20px;border-top:1px solid #e2e8f0;font-size:14px;line-height:1.6;color:#526581;">De link is 1 uur geldig. Heb je geen account aangemaakt bij MijnMedivo? Dan kun je deze mail negeren; er gebeurt niets.</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:20px 4px 0;font-family:Inter,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#7a8aa3;">
+            MijnMedivo · Samenvattingen, leerdoelen en oefententamens voor Geneeskunde in Leiden.<br>
+            Vragen? Mail ons via <a href="mailto:info@mijnmedivo.nl" style="color:#526581;">info@mijnmedivo.nl</a>.
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

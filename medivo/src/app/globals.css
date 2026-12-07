@@ -104,3 +104,9 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Summaries are not printable (see summary-reader.tsx). */
+@media print {
+  .protected-content { display: none !important; }
+  .protected-print-note { display: block !important; }
+}

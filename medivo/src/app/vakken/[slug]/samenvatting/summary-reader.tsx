@@ -134,14 +134,28 @@ export function SummaryReader({ chapters, course, watermark }: {
           </nav>
         </aside>
 
-        <div ref={articleRef} className="min-w-0 space-y-8">
+        {/* The summary text can't be selected, copied, dragged or printed: a threshold against casual
+            copying. The personal watermark remains the real deterrent. */}
+        <div
+          ref={articleRef}
+          className="protected-content min-w-0 space-y-8 select-none [-webkit-touch-callout:none]"
+          onCopy={blockCopy}
+          onCut={blockCopy}
+          onContextMenu={blockCopy}
+          onDragStart={blockCopy}
+        >
           {chapters.map((c, i) => (
             <ChapterView key={c.id} chapter={c} index={i} total={chapters.length} watermark={watermark} />
           ))}
         </div>
+        <p className="protected-print-note hidden">De samenvattingen van MijnMedivo kunnen niet worden afgedrukt.</p>
       </div>
     </>
   );
+}
+
+function blockCopy(e: React.SyntheticEvent) {
+  e.preventDefault();
 }
 
 /** One chapter (a theme or week) in the table of contents; opens to its colleges (the level-2 headings). */

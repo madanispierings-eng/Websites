@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { getViewer } from "@/lib/supabase/server";
 import { companyLine, container, photoCredits, site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -9,7 +10,7 @@ const columns = [
     links: [
       { href: "/vakken", label: "Alle vakken" },
       { href: "/dashboard", label: "Mijn dashboard" },
-      { href: "/registreren", label: "Account aanmaken" },
+      { href: "/registreren", label: "Account aanmaken", guestOnly: true },
     ],
   },
   {
@@ -25,7 +26,8 @@ const columns = [
   },
 ];
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const signedIn = Boolean(await getViewer());
   return (
     <footer className="mt-auto border-t border-line bg-white">
       <div className={cn(container, "grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]")}>
@@ -37,7 +39,7 @@ export function SiteFooter() {
           <nav key={col.title} aria-label={col.title}>
             <h2 className="text-sm font-semibold text-navy">{col.title}</h2>
             <ul className="mt-4 space-y-2.5">
-              {col.links.map((l) => (
+              {col.links.filter((l) => !(signedIn && "guestOnly" in l && l.guestOnly)).map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className="text-sm text-muted-ink hover:text-navy">
                     {l.label}

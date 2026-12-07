@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FileText } from "lucide-react";
@@ -48,7 +49,14 @@ export default async function SummaryPage({ params }: Props) {
       <CourseSubheader course={course} active="samenvatting" title="Volledige samenvatting" />
       <div className="mx-auto w-full max-w-[104rem] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
         {chapters.length ? (
-          <SummaryReader chapters={chapters} course={{ title: course.title, href: `/vakken/${course.slug}` }} watermark={watermark ?? undefined} />
+          <>
+            <SummaryReader chapters={chapters} course={{ title: course.title, href: `/vakken/${course.slug}` }} watermark={watermark ?? undefined} />
+            <p className="mx-auto mt-10 max-w-3xl border-t border-line pt-5 text-center text-xs leading-relaxed text-muted-ink">
+              Deze samenvatting is een studiehulpmiddel en vervangt de colleges en de officiële studiestof niet; bij twijfel is die
+              altijd leidend. Aan de inhoud kunnen geen rechten worden ontleend. Lees de{" "}
+              <Link href="/disclaimer" className="underline underline-offset-2 hover:text-navy">disclaimer</Link>.
+            </p>
+          </>
         ) : overview.summaries > 0 ? (
           <AccessNotice course={course} signedIn={Boolean(viewer)} next={`/vakken/${course.slug}/samenvatting`} />
         ) : (

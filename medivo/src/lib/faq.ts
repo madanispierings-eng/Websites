@@ -41,6 +41,10 @@ export const faq: FaqGroup[] = [
         a: "We tonen alleen tentamenmateriaal waarvoor we toestemming hebben of dat we zelf hebben gemaakt. Bij elk tentamen staat de bron vermeld.",
       },
       {
+        q: "Garandeert MijnMedivo dat ik mijn tentamen haal?",
+        a: "Nee. MijnMedivo is een studiehulpmiddel naast de colleges en de officiële studiestof, en vervangt die niet. We doen ons best om alles juist en volledig te maken, maar fouten of onvolledigheden kunnen voorkomen. Bij twijfel is de officiële studiestof van de opleiding leidend. Zie ook de algemene voorwaarden.",
+      },
+      {
         q: "Ik zie een fout in een vraag of samenvatting. Wat nu?",
         a: "Laat het ons weten. Meldingen over inhoud krijgen voorrang, omdat juiste informatie voor ons het belangrijkst is.",
       },
@@ -51,7 +55,7 @@ export const faq: FaqGroup[] = [
     items: [
       {
         q: "Wat kost MijnMedivo?",
-        a: `Je koopt toegang per vak, eenmalig, voor ${euro(pricing.singleCourse)}. Er is nog geen abonnement voor alle vakken: dat volgt zodra alle vakken gevuld zijn. Je betaalt nooit automatisch.`,
+        a: `Je koopt toegang per vak, eenmalig, voor ${euro(pricing.singleCourse)}. Je houdt ${pricing.accessMonths} maanden toegang vanaf het moment van aankoop, lang genoeg om het vak ook voor de herkansing te gebruiken. Er is nog geen abonnement voor alle vakken: dat volgt zodra alle vakken gevuld zijn. Je betaalt nooit automatisch.`,
       },
       {
         q: "Hoe betaal ik?",

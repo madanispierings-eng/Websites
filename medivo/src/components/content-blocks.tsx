@@ -1,5 +1,4 @@
 import { Fragment } from "react";
-import { Brain, ClipboardCheck, FileCheck2, HelpCircle, Info, Lightbulb, Sparkles, Stethoscope, Target, TriangleAlert } from "lucide-react";
 import type { ContentBlock } from "@/lib/content/blocks";
 import { slugify } from "@/lib/content/text";
 import { parseSpans } from "@/lib/content/markup";
@@ -8,10 +7,10 @@ import { SummaryQuiz } from "@/components/summary-quiz";
 import { cn } from "@/lib/utils";
 
 const calloutTone = {
-  info: { icon: Info, cls: "border-blue/20 bg-sky text-navy", label: "Let op" },
-  clinical: { icon: Stethoscope, cls: "border-success/25 bg-success-soft text-navy", label: "Klinische relevantie" },
-  warning: { icon: TriangleAlert, cls: "border-[#e8c48a] bg-[#fdf6ec] text-navy", label: "Belangrijk" },
-  tip: { icon: Brain, cls: "border-[#c9b6e6] bg-[#f6f1fc] text-navy", label: "Ezelsbruggetje" },
+  info: { cls: "border-blue/20 bg-sky text-navy", label: "Let op" },
+  clinical: { cls: "border-success/25 bg-success-soft text-navy", label: "Klinische relevantie" },
+  warning: { cls: "border-[#e8c48a] bg-[#fdf6ec] text-navy", label: "Belangrijk" },
+  tip: { cls: "border-[#c9b6e6] bg-[#f6f1fc] text-navy", label: "Ezelsbruggetje" },
 };
 
 /**
@@ -21,12 +20,12 @@ const calloutTone = {
  * the college. The others run until the next college (level 2) or the next lifted section.
  */
 const panelTone = [
-  { test: /^kern van (dit|deze|het)\b.*$/i, icon: Sparkles, head: "bg-sky border-blue/20 text-navy", card: "border-blue/20 bg-sky/30", tight: true },
-  { test: /^kern\s*&\s*leerdoelen\s*$/i, icon: Sparkles, head: "bg-sky border-blue/20 text-navy", card: "border-blue/20 bg-sky/30", tight: true },
-  { test: /^leerdoelen\s*$/i, icon: Target, head: "bg-success-soft border-success/25 text-navy", card: "border-success/25 bg-success-soft/40", tight: true },
-  { test: /^tentamenfocus\b/i, icon: ClipboardCheck, head: "bg-[#fdf6ec] border-[#e8c48a]/70 text-navy", card: "border-[#e8c48a]/70 bg-[#fffdf8]", tight: false },
-  { test: /^controlevragen\b/i, icon: HelpCircle, head: "bg-sky border-blue/20 text-navy", card: "border-blue/20 bg-sky/30", tight: false },
-  { test: /^antwoorden\b/i, icon: Lightbulb, head: "bg-success-soft border-success/25 text-navy", card: "border-success/25 bg-success-soft/40", tight: false },
+  { test: /^kern van (dit|deze|het)\b.*$/i, head: "bg-sky border-blue/20 text-navy", card: "border-blue/20 bg-sky/30", tight: true },
+  { test: /^kern\s*&\s*leerdoelen\s*$/i, head: "bg-sky border-blue/20 text-navy", card: "border-blue/20 bg-sky/30", tight: true },
+  { test: /^leerdoelen\s*$/i, head: "bg-success-soft border-success/25 text-navy", card: "border-success/25 bg-success-soft/40", tight: true },
+  { test: /^tentamenfocus\b/i, head: "bg-[#fdf6ec] border-[#e8c48a]/70 text-navy", card: "border-[#e8c48a]/70 bg-[#fffdf8]", tight: false },
+  { test: /^controlevragen\b/i, head: "bg-sky border-blue/20 text-navy", card: "border-blue/20 bg-sky/30", tight: false },
+  { test: /^antwoorden\b/i, head: "bg-success-soft border-success/25 text-navy", card: "border-success/25 bg-success-soft/40", tight: false },
 ] as const;
 /** A heading that ends an open (non-tight) panel: the next college (level 2) or the next lifted section. */
 const sectionBoundary = /^(kern van (dit|deze|het)\b|kern\s*&\s*leerdoelen|leerdoelen|tentamenfocus|controlevragen|begrippenlijst|antwoorden)\b/i;
@@ -60,14 +59,13 @@ function Spans({ spans }: { spans: { text: string; marks?: ("bold" | "italic" | 
 function FormulaLabel({ label }: { label: string }) {
   if (!/tentamenbijlage/i.test(label)) return <figcaption className="mt-1 text-xs text-muted-ink">{label}</figcaption>;
   const tone = /^staat op|^laplace staat op/i.test(label)
-    ? { cls: "border-success/30 bg-success-soft text-success-ink", Icon: FileCheck2 }
+    ? { cls: "border-success/30 bg-success-soft text-success-ink" }
     : /niet te kennen/i.test(label)
-      ? { cls: "border-line bg-white text-muted-ink", Icon: Info }
-      : { cls: "border-[#e8c48a] bg-[#fdf6ec] text-[#7a4f12]", Icon: Brain };
+      ? { cls: "border-line bg-white text-muted-ink" }
+      : { cls: "border-[#e8c48a] bg-[#fdf6ec] text-[#7a4f12]" };
   return (
     <figcaption className="mt-2 flex justify-center">
-      <span className={cn("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium", tone.cls)}>
-        <tone.Icon className="size-3.5 shrink-0" aria-hidden="true" />
+      <span className={cn("inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium", tone.cls)}>
         {label}
       </span>
     </figcaption>
@@ -213,8 +211,7 @@ function renderBlock(block: ContentBlock, id: string, idPrefix: string, imageUrl
     case "callout": {
       const tone = calloutTone[block.tone];
       return (
-        <aside key={id} id={id} className={cn("flex gap-3 rounded-lg border p-4 text-[0.97rem]", tone.cls)}>
-          <tone.icon className="mt-1 size-5 shrink-0" aria-hidden="true" />
+        <aside key={id} id={id} className={cn("rounded-lg border p-4 text-[0.97rem]", tone.cls)}>
           <div>
             <p className="font-semibold">{block.title ?? tone.label}</p>
             <p className="mt-1"><Spans spans={parseSpans(block.text)} /></p>
@@ -292,11 +289,9 @@ export function ContentBlocks({
     <div className={cn("space-y-4 text-[1.02rem] leading-[1.6] text-navy/90", className)}>
       {group(blocks).map((item, k) => {
         if (item.kind === "panel") {
-          const Icon = item.tone.icon;
           return (
             <section key={`panel-${k}`} className={cn("not-prose space-y-3 rounded-2xl border p-5 sm:p-6", item.tone.card)}>
-              <h4 className={cn("-mx-5 -mt-5! mb-1 flex items-center gap-2 rounded-t-2xl border-b px-5 py-3 text-lg font-semibold sm:-mx-6 sm:px-6", item.tone.head)}>
-                <Icon className="size-5 shrink-0" aria-hidden="true" />
+              <h4 className={cn("-mx-5 -mt-5! mb-1 rounded-t-2xl border-b px-5 py-3 text-lg font-semibold sm:-mx-6 sm:px-6", item.tone.head)}>
                 {item.title}
               </h4>
               {item.children.map(({ block, index }) => renderBlock(block, `${idPrefix}-b${index}`, idPrefix, imageUrls, watermark))}

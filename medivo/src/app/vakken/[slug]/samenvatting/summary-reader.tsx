@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ChevronRight, ClipboardCheck, Download, Search, Stethoscope } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronRight, ClipboardCheck, Search, Stethoscope } from "lucide-react";
 import { ContentBlocks } from "@/components/content-blocks";
 import { blockText, slugify } from "@/lib/content/text";
 import type { Summary } from "@/lib/data/learning";
@@ -231,11 +231,6 @@ function ChapterView({ chapter: c, index, total, watermark }: {
               {next ? (
                 <a href={`#${"next"}`} onClick={jumpTo(index + 1)} className="grid size-8 place-items-center rounded-md border border-line text-navy hover:bg-sky" aria-label="Volgende hoofdstuk">
                   <ArrowRight className="size-4" aria-hidden="true" />
-                </a>
-              ) : null}
-              {c.pdfUrl ? (
-                <a href={c.pdfUrl} className="ml-1 inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-1.5 text-sm font-medium text-navy hover:bg-sky">
-                  <Download className="size-4" aria-hidden="true" /> PDF
                 </a>
               ) : null}
             </span>

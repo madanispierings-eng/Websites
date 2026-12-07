@@ -48,7 +48,6 @@ export type Summary = {
   blocks: ContentBlock[];
   /** Image addresses keyed by storage path; /inhoud/… signs a fresh URL on every load. */
   imageUrls: Record<string, string>;
-  pdfUrl: string | null;
   invalid: boolean;
   /** Short points for the reader's sidebar; empty lists when not filled in. */
   aside: { clinical: string[]; exam: string[] };
@@ -56,8 +55,6 @@ export type Summary = {
 
 const asideSchema = z.object({ clinical: z.array(z.string()).default([]), exam: z.array(z.string()).default([]) });
 
-const CONTENT_BUCKET = "course-content";
-const SIGNED_URL_SECONDS = 60 * 60;
 
 /** Summaries the viewer may read (RLS filters out premium content without an entitlement). */
 export const getSummaries = cache(async (courseId: string): Promise<Summary[]> => {
@@ -65,13 +62,13 @@ export const getSummaries = cache(async (courseId: string): Promise<Summary[]> =
   if (!supabase) return [];
   const { data, error } = await supabase
     .from("summaries")
-    .select("id, topic_id, title, content, aside, pdf_path, pdf_download_allowed, topics!inner(course_id, sort_order)")
+    .select("id, topic_id, title, content, aside, topics!inner(course_id, sort_order)")
     .eq("topics.course_id", courseId)
     .eq("status", "published");
   if (error) throw new Error(`Samenvattingen konden niet worden geladen: ${error.message}`);
 
   const rows = data as unknown as {
-    id: string; topic_id: string; title: string; content: unknown; aside: unknown; pdf_path: string | null; pdf_download_allowed: boolean;
+    id: string; topic_id: string; title: string; content: unknown; aside: unknown;
     topics: { sort_order: number };
   }[];
   rows.sort((a, b) => a.topics.sort_order - b.topics.sort_order);
@@ -81,14 +78,9 @@ export const getSummaries = cache(async (courseId: string): Promise<Summary[]> =
       const parsed = blocksSchema.safeParse(row.content);
       const blocks = parsed.success ? parsed.data : [];
       const imageUrls = imageUrlsFor(blocks);
-      let pdfUrl: string | null = null;
-      if (row.pdf_path && row.pdf_download_allowed) {
-        const { data: signed } = await supabase.storage.from(CONTENT_BUCKET).createSignedUrl(row.pdf_path, SIGNED_URL_SECONDS, { download: true });
-        pdfUrl = signed?.signedUrl ?? null;
-      }
       const aside = asideSchema.safeParse(row.aside);
       return {
-        id: row.id, topicId: row.topic_id, title: row.title, blocks, imageUrls, pdfUrl, invalid: !parsed.success,
+        id: row.id, topicId: row.topic_id, title: row.title, blocks, imageUrls, invalid: !parsed.success,
         aside: aside.success ? { clinical: aside.data.clinical, exam: aside.data.exam } : { clinical: [], exam: [] },
       };
     }),

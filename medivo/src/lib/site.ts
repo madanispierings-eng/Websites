@@ -11,8 +11,28 @@ export const site = {
   ],
   email: "info@mijnmedivo.nl",
   disclaimer:
-    "MijnMedivo is een onafhankelijk studieplatform en is niet verbonden aan of goedgekeurd door de Universiteit Leiden of het LUMC.",
+    "MijnMedivo is een onafhankelijk studieplatform en is niet verbonden aan of goedgekeurd door de Universiteit Leiden of het LUMC. De inhoud is een studiehulpmiddel en vervangt de colleges en de officiële studiestof niet; aan de inhoud kunnen geen rechten worden ontleend.",
 } as const;
+
+/** Company details, required on the site by law (art. 3:15d BW). One place to change them. */
+export const company = {
+  name: "MijnMedivo",
+  form: "eenmanszaak",
+  kvk: "42237720",
+  street: "Kloksteeg 2a",
+  postcode: "2311 SL",
+  city: "Leiden",
+  email: "info@mijnmedivo.nl",
+  // Fill in once known; shown wherever company details appear.
+  vatId: null as string | null,
+} as const;
+
+export const companyLine = [
+  `${company.name} (${company.form})`,
+  `KvK ${company.kvk}`,
+  `${company.street}, ${company.postcode} ${company.city}`,
+  company.vatId ? `btw-id ${company.vatId}` : null,
+].filter(Boolean).join(" · ");
 
 export const photoCredits = [
   { file: "leiden-universiteit.webp", what: "Universiteitsgebouw in Leiden", author: "Job Vermeulen", url: "https://unsplash.com/photos/1uGA4uP_c2E" },
@@ -51,7 +71,8 @@ export const photoCredits = [
  */
 export const pricing = {
   singleCourse: 39.99,
-  singleCourseTerms: "eenmalig, toegang tot dit vak",
+  accessMonths: 4,
+  singleCourseTerms: "eenmalig, 4 maanden toegang tot dit vak",
   // Expectation while a course is not yet in its release window.
   availability: "Elk vak komt ongeveer 4 weken vóór het tentamen beschikbaar.",
 } as const;

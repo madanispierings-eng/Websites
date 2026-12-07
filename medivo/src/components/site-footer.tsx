@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
-import { container, photoCredits, site } from "@/lib/site";
+import { companyLine, container, photoCredits, site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const columns = [
@@ -18,7 +18,9 @@ const columns = [
       { href: "/over-ons", label: "Over ons" },
       { href: "/veelgestelde-vragen", label: "Veelgestelde vragen" },
       { href: "/contact", label: "Contact" },
-      { href: "/privacy", label: "Privacy" },
+      { href: "/voorwaarden", label: "Algemene voorwaarden" },
+      { href: "/privacy", label: "Privacyverklaring" },
+      { href: "/disclaimer", label: "Disclaimer" },
     ],
   },
 ];
@@ -61,7 +63,10 @@ export function SiteFooter() {
               </span>
             ))}
           </p>
-          <p>© {new Date().getFullYear()} MijnMedivo</p>
+          <p>
+            © {new Date().getFullYear()} {companyLine} ·{" "}
+            <a href={`mailto:${site.email}`} className="underline-offset-2 hover:underline">{site.email}</a>
+          </p>
         </div>
       </div>
     </footer>

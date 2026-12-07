@@ -4,7 +4,7 @@ import { siteUrl } from "@/lib/env";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const courses = await getCourses();
-  const pages = ["", "/vakken", "/over-ons", "/veelgestelde-vragen", "/contact", "/privacy"];
+  const pages = ["", "/vakken", "/over-ons", "/veelgestelde-vragen", "/contact", "/voorwaarden", "/privacy", "/disclaimer"];
   return [
     ...pages.map((p) => ({ url: `${siteUrl}${p}`, changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.7 })),
     // Public course pages only; summaries and practice are premium and kept out of the index.

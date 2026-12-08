@@ -12,6 +12,11 @@ import { cn } from "@/lib/utils";
 
 const RATING = "8,9";
 const reviews = [
+  {
+    // Kern van een langere review (letterlijk geciteerd); de hele tekst past niet in de hero.
+    text: "De oefententamens kwamen bijna één op één overeen met het echte tentamen. Zo kon ik goed zien welke stof ik al beheerste en welke ik nog een keer moest doornemen.",
+    who: "Student Geneeskunde · jaar 2",
+  },
   { text: "De oefenvragen en oefententamens kwamen echt overeen met de tentamenvragen.", who: "Student Geneeskunde · jaar 2" },
   { text: "Heldere en complete samenvattingen met precies de stof die je voor het tentamen nodig hebt.", who: "Student Geneeskunde · jaar 1" },
   { text: "Bij elke oefenvraag staat uitleg, dus je leert echt van je fouten.", who: "Student Geneeskunde · jaar 2" },
@@ -30,8 +35,6 @@ export function HeroReviews() {
     return () => window.clearInterval(id);
   }, [reduce, paused, n]);
 
-  const r = reviews[index];
-
   return (
     <div
       className="mt-8 max-w-md"
@@ -44,12 +47,21 @@ export function HeroReviews() {
       onBlurCapture={() => setPaused(false)}
     >
       <div className="flex items-start justify-between gap-4">
-        <div key={index} className="min-w-0 animate-in fade-in duration-500" aria-live="polite">
-          <div className="flex gap-0.5 text-[#f5b301]" aria-hidden="true">
-            {Array.from({ length: 5 }).map((_, i) => <Star key={i} className="size-3.5 fill-current" />)}
-          </div>
-          <p className="mt-2 text-[0.95rem] italic leading-relaxed text-navy/90">“{r.text}”</p>
-          <p className="mt-1.5 text-xs font-medium text-muted-ink">{r.who}</p>
+        {/* All reviews share one grid cell, so the box keeps the height of the longest and the page never jumps. */}
+        <div className="grid min-w-0" aria-live="polite">
+          {reviews.map((rv, i) => (
+            <div
+              key={i === index ? `on-${index}` : i}
+              aria-hidden={i !== index}
+              className={cn("[grid-area:1/1]", i === index ? "animate-in fade-in duration-500" : "invisible")}
+            >
+              <div className="flex gap-0.5 text-[#f5b301]" aria-hidden="true">
+                {Array.from({ length: 5 }).map((_, k) => <Star key={k} className="size-3.5 fill-current" />)}
+              </div>
+              <p className="mt-2 text-[0.95rem] italic leading-relaxed text-navy/90">“{rv.text}”</p>
+              <p className="mt-1.5 text-xs font-medium text-muted-ink">{rv.who}</p>
+            </div>
+          ))}
         </div>
         <div className="flex shrink-0 items-center gap-1">
           <button type="button" onClick={() => go(index - 1)} aria-label="Vorige beoordeling"

@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, Bookmark, ChartColumn, CreditCard, History, LayoutGrid } from "lucide-react";
+import { ArrowRight, Bookmark, ChartColumn, CreditCard, History, LayoutGrid, Trash2 } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { getDashboard } from "@/lib/data/dashboard";
 import { container, yearLabel } from "@/lib/site";
 import { getViewer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
+import { DeleteAccountForm } from "./delete-account-form";
 import { ProfileForm } from "./profile-form";
 
 export const metadata: Metadata = { title: "Mijn dashboard", robots: { index: false, follow: false } };
@@ -128,6 +129,9 @@ export default async function DashboardPage() {
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Panel title="Mijn gegevens" icon={LayoutGrid}>
           <ProfileForm fullName={data.profile.fullName} studyYear={data.profile.studyYear} email={viewer.user.email ?? ""} />
+        </Panel>
+        <Panel title="Account verwijderen" icon={Trash2} className="self-start">
+          <DeleteAccountForm />
         </Panel>
       </div>
     </main>

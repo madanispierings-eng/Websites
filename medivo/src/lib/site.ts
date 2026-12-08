@@ -70,7 +70,7 @@ export const photoCredits = [
  * For now students buy a single course; a subscription follows once every course is filled.
  */
 export const pricing = {
-  singleCourse: 39.99,
+  singleCourse: 34.99,
   accessMonths: 4,
   singleCourseTerms: "eenmalig, 4 maanden toegang tot dit vak",
   // Expectation while a course is not yet in its release window.

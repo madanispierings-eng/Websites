@@ -8,7 +8,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ v
   const { volgende, link } = await searchParams;
   return (
     <AuthShell title="Welkom terug" intro="Log in om verder te gaan waar je gebleven was.">
-      <LoginForm next={volgende} notice={link === "ongeldig" ? "Deze link is verlopen of al gebruikt. Vraag een nieuwe aan." : undefined} />
+      <LoginForm next={volgende} notice={link === "ongeldig" ? "Deze link is verlopen of al gebruikt. Heb je je e-mailadres al bevestigd? Log dan gewoon in met je wachtwoord." : undefined} />
     </AuthShell>
   );
 }

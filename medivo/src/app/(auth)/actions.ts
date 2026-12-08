@@ -109,3 +109,18 @@ export async function signOut() {
   await supabase?.auth.signOut();
   redirect("/");
 }
+
+const OTP_TYPES = ["signup", "email", "recovery", "magiclink", "invite", "email_change"] as const;
+
+/** Second step of an e-mail link: only runs when the person presses the button, never on a scanner's GET. */
+export async function confirmEmailLink(formData: FormData) {
+  const tokenHash = String(formData.get("token_hash") ?? "");
+  const type = String(formData.get("type") ?? "");
+  const next = safeNext(formData.get("volgende"));
+  const supabase = await createClient();
+  if (supabase && tokenHash && (OTP_TYPES as readonly string[]).includes(type)) {
+    const { error } = await supabase.auth.verifyOtp({ type: type as (typeof OTP_TYPES)[number], token_hash: tokenHash });
+    if (!error) redirect(next);
+  }
+  redirect("/inloggen?link=ongeldig");
+}

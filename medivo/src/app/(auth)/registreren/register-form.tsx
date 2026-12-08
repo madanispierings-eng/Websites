@@ -5,12 +5,13 @@ import { useFormAction } from "@/components/forms/use-form-action";
 import { Field, FormMessage, SubmitButton } from "@/components/forms/fields";
 import { signUp, type FormState } from "../actions";
 
-export function RegisterForm() {
+export function RegisterForm({ next }: { next?: string }) {
   const [state, onSubmit, pending] = useFormAction<FormState>(signUp, {});
   if (state.success) return <FormMessage success={state.success} />;
   return (
     <form onSubmit={onSubmit} className="grid gap-5" noValidate>
       <FormMessage error={state.error} />
+      <input type="hidden" name="volgende" value={next ?? ""} />
       <Field name="fullName" label="Naam" autoComplete="name" required error={state.fieldErrors?.fullName} />
       <Field name="email" type="email" label="E-mailadres" autoComplete="email" required error={state.fieldErrors?.email} />
       <Field
@@ -42,7 +43,7 @@ export function RegisterForm() {
       <SubmitButton pending={pending}>Account aanmaken</SubmitButton>
       <p className="text-center text-sm text-muted-ink">
         Al een account?{" "}
-        <Link href="/inloggen" className="font-semibold text-blue hover:underline">Inloggen</Link>
+        <Link href={next ? `/inloggen?volgende=${encodeURIComponent(next)}` : "/inloggen"} className="font-semibold text-blue hover:underline">Inloggen</Link>
       </p>
     </form>
   );

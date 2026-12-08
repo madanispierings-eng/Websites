@@ -761,5 +761,47 @@ do $$ begin
   end if;
 end $$;
 
+-- ---- aankopen via Stripe ----
+insert into auth.users (id, email) values ('dddddddd-0000-4000-8000-000000000002', 'koper@example.com');
+do $$
+declare
+  v_course uuid := (select id from public.courses where slug = 'van-mens-tot-cel');
+  r jsonb; r2 jsonb; r3 jsonb; v_until timestamptz;
+begin
+  r := public.fulfill_course_purchase('cs_test_1', 'pi_test_1', 'dddddddd-0000-4000-8000-000000000002', v_course, 3499, 'eur', 'koper@example.com', 4);
+  if not (r ->> 'created')::boolean then raise exception 'FAIL: purchase not created'; end if;
+  r2 := public.fulfill_course_purchase('cs_test_1', 'pi_test_1', 'dddddddd-0000-4000-8000-000000000002', v_course, 3499, 'eur', 'koper@example.com', 4);
+  if (r2 ->> 'created')::boolean or r2 ->> 'purchase_id' <> r ->> 'purchase_id' then raise exception 'FAIL: fulfilment not idempotent %', r2; end if;
+  if (select count(*) from public.entitlements where user_id = 'dddddddd-0000-4000-8000-000000000002') <> 1 then raise exception 'FAIL: entitlement count'; end if;
+  v_until := (r ->> 'access_until')::timestamptz;
+  if v_until < now() + interval '119 days' or v_until > now() + interval '124 days' then raise exception 'FAIL: access period %', v_until; end if;
+  -- Buying again while access runs extends it from the current end date.
+  r3 := public.fulfill_course_purchase('cs_test_2', 'pi_test_2', 'dddddddd-0000-4000-8000-000000000002', v_course, 3499, 'eur', 'koper@example.com', 4);
+  if (r3 ->> 'access_until')::timestamptz < v_until + interval '119 days' then raise exception 'FAIL: extension %', r3; end if;
+  -- A refund ends the access of that purchase only.
+  if not public.refund_course_purchase('pi_test_2') then raise exception 'FAIL: refund not found'; end if;
+  if (select count(*) from public.entitlements where user_id = 'dddddddd-0000-4000-8000-000000000002' and expires_at > now()) <> 1 then raise exception 'FAIL: refund did not end access'; end if;
+end $$;
+set local role authenticated;
+set local request.jwt.claim.sub = 'dddddddd-0000-4000-8000-000000000002';
+do $$ begin
+  if not public.has_course_access((select id from public.courses where slug = 'van-mens-tot-cel')) then raise exception 'FAIL: buyer has no access'; end if;
+  if (select count(*) from public.purchases) <> 2 then raise exception 'FAIL: buyer cannot read own purchases'; end if;
+  begin
+    perform public.fulfill_course_purchase('cs_x', 'pi_x', auth.uid(), (select id from public.courses limit 1), 0, 'eur', null, 4);
+    raise exception 'FAIL: student granted themselves a purchase';
+  exception when insufficient_privilege then null; end;
+end $$;
+set local request.jwt.claim.sub = 'aaaaaaaa-0000-4000-8000-000000000001';
+do $$ begin
+  if (select count(*) from public.purchases) <> 0 then raise exception 'FAIL: student reads other purchases'; end if;
+end $$;
+reset role;
+-- Deleting the account keeps the purchase as a fiscal record, without the user.
+delete from auth.users where id = 'dddddddd-0000-4000-8000-000000000002';
+do $$ begin
+  if (select count(*) from public.purchases where user_id is null and customer_email = 'koper@example.com') <> 2 then raise exception 'FAIL: purchases not kept after account deletion'; end if;
+end $$;
+
 rollback;
 \echo 'All database security checks passed.'

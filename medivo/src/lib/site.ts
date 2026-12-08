@@ -99,10 +99,16 @@ export function coursePrice(now: Date = new Date()) {
     const end = new Date(start.getTime() + launchOffer.days * 86_400_000);
     if (now >= start && now < end) {
       const price = Math.floor(base * (100 - launchOffer.percent)) / 100;
-      return { price: euro(price), original: euro(base), percent: launchOffer.percent, until: end };
+      return { price: euro(price), original: euro(base), percent: launchOffer.percent, until: end, cents: Math.round(price * 100) };
     }
   }
-  return { price: euro(base), original: null, percent: 0, until: null };
+  return { price: euro(base), original: null, percent: 0, until: null, cents: Math.round(base * 100) };
+}
+
+/** Where "Koop dit vak" leads: the checkout page, via registration for someone without an account. */
+export function buyHref(slug: string, signedIn: boolean) {
+  const kopen = `/vakken/${slug}/kopen`;
+  return signedIn ? kopen : `/registreren?volgende=${encodeURIComponent(kopen)}`;
 }
 
 export const container = "mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:px-8";

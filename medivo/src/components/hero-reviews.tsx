@@ -7,33 +7,34 @@ import { cn } from "@/lib/utils";
 
 /**
  * One elegant, auto rotating student review inside the hero. Content is real student feedback reported
- * by the course team; keep it that way. The 8,9 is the average they gave. No invented review counts.
+ * by the course team; keep it that way. The 9,3 is the average they gave. No invented review counts.
  */
 
-const RATING = "8,9";
+const RATING = "9,3";
 const reviews = [
   {
-    // Kern van een langere review (letterlijk geciteerd); de hele tekst past niet in de hero.
-    text: "De oefententamens kwamen bijna één op één overeen met het echte tentamen. Zo kon ik goed zien welke stof ik al beheerste en welke ik nog een keer moest doornemen.",
+    text: "Het systeem werkt erg goed. De oefenvragen sluiten goed aan bij de stof en het is fijn dat je direct uitleg en feedback krijgt. De oefententamens kwamen bijna één op één overeen met het echte tentamen. Zo kon ik goed zien welke stof ik al beheerste en welke ik nog een keer moest doornemen.",
     who: "Student Geneeskunde · jaar 2",
   },
   { text: "De oefenvragen en oefententamens kwamen echt overeen met de tentamenvragen.", who: "Student Geneeskunde · jaar 2" },
   { text: "Heldere en complete samenvattingen met precies de stof die je voor het tentamen nodig hebt.", who: "Student Geneeskunde · jaar 2" },
   { text: "Bij elke oefenvraag staat uitleg, dus je leert echt van je fouten.", who: "Student Geneeskunde · jaar 2" },
-  // De volgende drie zijn ook ingekort tot de kern, letterlijk geciteerd; (…) markeert weggelaten tekst.
   {
-    text: "Anatomie voelde als mijn slechtste onderwerp (…). Toen ik mijn resultaten per thema bekeek, bleek dat juist best goed te gaan.",
+    text: "Anatomie voelde als mijn slechtste onderwerp, dus daar wilde ik nog een hele avond aan besteden. Toen ik mijn resultaten per thema bekeek, bleek dat juist best goed te gaan. Heb die avond uiteindelijk besteed aan de stof waar ik steeds fouten in maakte.",
     who: "Student Geneeskunde · jaar 2",
   },
   {
-    text: "Die lijst met leerdoelen sloeg ik eerst altijd over. Nu ze per stuk zijn uitgewerkt, gebruikte ik ze de avond voor het tentamen juist om mezelf te overhoren.",
+    text: "Die lijst met leerdoelen sloeg ik eerst altijd over. Nu ze per stuk zijn uitgewerkt, gebruikte ik ze de avond voor het tentamen juist om mezelf te overhoren. Bij de meeste kon ik vrij snel door en bij een paar dacht ik echt: geen idee. Daar heb ik toen nog een filmpje bij gekeken.",
     who: "Student Geneeskunde · jaar 2",
   },
   {
-    text: "Normaal open ik drie filmpjes voordat ik er eentje heb die ook echt bij het college past. Nu kon ik gewoon meteen kijken als ik iets niet snapte.",
+    text: "Vooral die YouTube-filmpjes bij de uitgewerkte leerdoelen vond ik chill. Normaal open ik drie filmpjes voordat ik er eentje heb die ook echt bij het college past. Nu kon ik gewoon meteen kijken als ik iets niet snapte.",
     who: "Student Geneeskunde · jaar 2",
   },
 ];
+
+/** Reviews are shown word for word; a long one is set in a smaller size instead of being shortened. */
+const LONG = 160;
 
 export function HeroReviews() {
   const [index, setIndex] = useState(0);
@@ -71,7 +72,7 @@ export function HeroReviews() {
               <div className="flex gap-0.5 text-[#f5b301]" aria-hidden="true">
                 {Array.from({ length: 5 }).map((_, k) => <Star key={k} className="size-3.5 fill-current" />)}
               </div>
-              <p className="mt-2 text-[0.95rem] italic leading-relaxed text-navy/90">“{rv.text}”</p>
+              <p className={cn("mt-2 italic text-navy/90", rv.text.length > LONG ? "text-[0.8rem] leading-snug sm:text-[0.82rem]" : "text-[0.95rem] leading-relaxed")}>“{rv.text}”</p>
               <p className="mt-1.5 text-xs font-medium text-muted-ink">{rv.who}</p>
             </div>
           ))}

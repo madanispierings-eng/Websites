@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { ArrowRight, Bookmark, ChartColumn, CreditCard, History, LayoutGrid, Trash2 } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
 import { getDashboard } from "@/lib/data/dashboard";
-import { container, yearLabel } from "@/lib/site";
+import { container, euro, yearLabel } from "@/lib/site";
 import { getViewer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { DeleteAccountForm } from "./delete-account-form";
@@ -13,7 +13,8 @@ import { ProfileForm } from "./profile-form";
 export const metadata: Metadata = { title: "Mijn dashboard", robots: { index: false, follow: false } };
 
 const modeLabel: Record<string, string> = { topic: "Per onderwerp", mixed: "Gemengd", exam: "Tentamenmodus", incorrect: "Fout beantwoord" };
-const date = (iso: string) => new Date(iso).toLocaleDateString("nl-NL", { day: "numeric", month: "long" });
+const date = (iso: string) => new Date(iso).toLocaleDateString("nl-NL", { day: "numeric", month: "long", timeZone: "Europe/Amsterdam" });
+const fullDate = (iso: string) => new Date(iso).toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Amsterdam" });
 
 function Panel({ title, icon: Icon, children, className }: { title: string; icon: typeof History; children: React.ReactNode; className?: string }) {
   return (
@@ -106,7 +107,26 @@ export default async function DashboardPage() {
         </Panel>
 
         <Panel title="Mijn aankopen" icon={CreditCard}>
-          {data.subscriptions.length ? (
+          {data.purchases.length ? (
+            <ul className="divide-y divide-line text-sm">
+              {data.purchases.map((p) => {
+                const active = !p.refunded && new Date(p.accessUntil) > new Date();
+                return (
+                  <li key={p.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3">
+                    <div className="min-w-0">
+                      <p className="font-medium text-navy">
+                        {p.courseSlug && active ? <Link href={`/vakken/${p.courseSlug}`} className="hover:underline">{p.courseTitle}</Link> : p.courseTitle}
+                      </p>
+                      <p className="text-muted-ink">
+                        {p.refunded ? "Terugbetaald" : active ? `Toegang tot en met ${fullDate(p.accessUntil)}` : `Verlopen op ${fullDate(p.accessUntil)}`}
+                      </p>
+                    </div>
+                    <p className="shrink-0 tabular-nums text-muted-ink">{euro(p.amount)} · {fullDate(p.boughtAt)}</p>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : data.subscriptions.length ? (
             <ul className="divide-y divide-line text-sm">
               {data.subscriptions.map((s) => (
                 <li key={s.id} className="py-3">

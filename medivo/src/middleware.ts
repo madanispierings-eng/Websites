@@ -7,5 +7,5 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   // Skip static files and images; everything else gets a fresh session.
-  matcher: ["/((?!_next/static|_next/image|images/|favicon.ico|icon.svg|robots.txt|sitemap.xml).*)"],
+  matcher: ["/((?!api/stripe|_next/static|_next/image|images/|favicon.ico|icon.svg|robots.txt|sitemap.xml).*)"],
 };

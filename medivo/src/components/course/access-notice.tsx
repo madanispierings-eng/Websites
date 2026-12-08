@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getCourseOverview } from "@/lib/data/learning";
-import { coursePrice, pricing } from "@/lib/site";
+import { buyHref as buyLink, coursePrice, pricing } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { courseCards, sectionPitch } from "./course-sections";
 
@@ -23,7 +23,7 @@ export async function AccessNotice({
   const sectionKey = next.split("/").filter(Boolean).pop() ?? "samenvatting";
   const current = cards.find((c) => c.key === sectionKey);
   const price = coursePrice();
-  const buyHref = signedIn ? "/dashboard" : "/registreren";
+  const buyHref = buyLink(course.slug, signedIn);
 
   return (
     <section

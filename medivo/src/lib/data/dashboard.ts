@@ -6,6 +6,7 @@ export type DashboardData = {
   attempts: { answered: number; correct: number };
   sessions: { id: string; courseTitle: string; mode: string; startedAt: string; finished: boolean; total: number }[];
   bookmarks: { questionId: string; stem: string; courseSlug: string; courseTitle: string }[];
+  purchases: { id: string; courseTitle: string; courseSlug: string | null; amount: number; boughtAt: string; accessUntil: string; refunded: boolean }[];
   subscriptions: { id: string; status: string; currentPeriodEnd: string | null; cancelAtPeriodEnd: boolean; product: string | null }[];
   profile: { fullName: string | null; studyYear: number | null };
 };
@@ -14,7 +15,7 @@ export async function getDashboard(userId: string): Promise<DashboardData | null
   const supabase = await createClient();
   if (!supabase) return null;
 
-  const [visits, answered, correct, sessions, bookmarks, subs, profile] = await Promise.all([
+  const [visits, answered, correct, sessions, bookmarks, subs, profile, purchases] = await Promise.all([
     supabase.from("course_visits").select("last_visited_at, courses(slug, title, study_year)").eq("user_id", userId).order("last_visited_at", { ascending: false }).limit(4),
     supabase.from("question_attempts").select("id", { count: "exact", head: true }).eq("user_id", userId),
     supabase.from("question_attempts").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("is_correct", true),
@@ -22,6 +23,7 @@ export async function getDashboard(userId: string): Promise<DashboardData | null
     supabase.from("bookmarks").select("question_id, created_at, questions(stem, courses(slug, title))").eq("user_id", userId).order("created_at", { ascending: false }).limit(6),
     supabase.from("subscriptions").select("id, status, current_period_end, cancel_at_period_end, products(name)").eq("user_id", userId).order("created_at", { ascending: false }),
     supabase.from("profiles").select("full_name, study_year").eq("id", userId).maybeSingle(),
+    supabase.from("purchases").select("id, course_title, amount_total, created_at, access_until, refunded_at, courses(slug)").eq("user_id", userId).order("created_at", { ascending: false }),
   ]);
 
   type One<T> = T | T[] | null;
@@ -46,6 +48,15 @@ export async function getDashboard(userId: string): Promise<DashboardData | null
       const c = q ? one(q.courses) : null;
       return q && c ? [{ questionId: b.question_id, stem: q.stem, courseSlug: c.slug, courseTitle: c.title }] : [];
     }),
+    purchases: (purchases.data ?? []).map((p) => ({
+      id: p.id,
+      courseTitle: p.course_title,
+      courseSlug: one(p.courses as One<{ slug: string }>)?.slug ?? null,
+      amount: p.amount_total / 100,
+      boughtAt: p.created_at,
+      accessUntil: p.access_until,
+      refunded: Boolean(p.refunded_at),
+    })),
     subscriptions: (subs.data ?? []).map((s) => ({
       id: s.id,
       status: s.status,

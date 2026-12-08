@@ -52,6 +52,7 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
       email,
       password,
       consent: z.literal("on", { message: "Ga akkoord met de privacyverklaring om verder te gaan." }),
+      volgende: z.string().optional(),
     })
     .safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error) };
@@ -64,7 +65,7 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
     password: parsed.data.password,
     options: {
       data: { full_name: parsed.data.fullName },
-      emailRedirectTo: `${siteUrl}/auth/confirm?volgende=/dashboard`,
+      emailRedirectTo: `${siteUrl}/auth/confirm?volgende=${encodeURIComponent(safeNext(parsed.data.volgende))}`,
     },
   });
   if (error) {

@@ -12,7 +12,7 @@ import { EmptyState } from "@/components/empty-state";
 import { getCourse, getTopicsWithSummary, getTopicTree } from "@/lib/data/catalog";
 import { getCourseOverview, getCourseProgress } from "@/lib/data/learning";
 import { courseImage } from "@/lib/course-visuals";
-import { container, coursePrice, ecLabel, pricing, yearLabel } from "@/lib/site";
+import { container, buyHref, coursePrice, ecLabel, pricing, yearLabel } from "@/lib/site";
 import { getViewer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
@@ -72,7 +72,7 @@ export default async function CoursePage({ params }: Props) {
           {locked ? (
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
-                href={viewer ? "/dashboard" : "/registreren"}
+                href={buyHref(course.slug, Boolean(viewer))}
                 className="inline-flex items-center justify-center rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-navy transition-colors hover:bg-white/90"
               >
                 Koop dit vak

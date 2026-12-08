@@ -1,5 +1,7 @@
+import { notFound } from "next/navigation";
 import { MedicationStudio } from "@/components/medications/medication-studio";
 import type { MedicationGroup } from "@/lib/data/core-medications";
+import { isLaunched } from "@/lib/env";
 import { container } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -37,6 +39,7 @@ const groups: MedicationGroup[] = [
 ];
 
 export default function KernmedicatiePreview() {
+  if (isLaunched) notFound();
   const total = groups.reduce((n, g) => n + g.medications.length, 0);
   return (
     <main className={cn(container, "flex-1 py-10")}>

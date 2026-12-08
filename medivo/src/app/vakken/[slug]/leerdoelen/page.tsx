@@ -57,8 +57,8 @@ export default async function ObjectivesPage({ params }: Props) {
         title="Leerdoelen"
         intro={
           hasExplanations
-            ? "Klap een leerdoel open voor de uitgewerkte uitleg, met dia’s en uitlegvideo’s. Vink het af zodra je het beheerst."
-            : "De leerdoelen per hoorcollege. Vink af wat je beheerst; de uitwerking lees je in de samenvatting van dat college."
+            ? "Klap een leerdoel open voor de uitgewerkte uitleg. Vink het af zodra je het beheerst."
+            : "Alle leerdoelen op een rij. Vink af wat je beheerst; met toegang tot het vak lees je bij elk leerdoel de uitgewerkte uitleg."
         }
       />
       <div className={cn(container, "py-8 lg:py-10")}>

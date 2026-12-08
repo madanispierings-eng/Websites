@@ -49,7 +49,7 @@ export default async function CoursePage({ params }: Props) {
   return (
     <main id="inhoud" className={cn(container, "flex-1 pb-16 pt-6")}>
       {viewer ? <VisitBeacon courseId={course.id} /> : null}
-      <Breadcrumbs items={[{ href: "/vakken", label: "Vakken" }, { label: course.title }]} />
+      <Breadcrumbs back items={[{ href: "/vakken", label: "Vakken" }, { label: course.title }]} />
 
       {/* Course hero: the course photograph on the right, the title on solid navy on the left. */}
       <section className="relative mt-5 overflow-hidden rounded-2xl bg-navy text-white">
@@ -89,9 +89,6 @@ export default async function CoursePage({ params }: Props) {
                 · {pricing.singleCourseTerms}
               </p>
             </div>
-          ) : null}
-          {locked ? (
-            <p className="mt-3 text-xs text-white/60">{pricing.availability}</p>
           ) : null}
         </div>
       </section>

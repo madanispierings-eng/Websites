@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Caveat, Fraunces, Inter } from "next/font/google";
+import { NavTracker } from "@/components/back-button";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { siteUrl } from "@/lib/env";
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="nl" className={`${inter.variable} ${caveat.variable} ${fraunces.variable}`}>
       <body className="flex min-h-dvh flex-col font-sans">
+        <NavTracker />
         <SiteHeader />
         {children}
         <SiteFooter />

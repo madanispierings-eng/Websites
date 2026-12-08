@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { ChevronRight, House } from "lucide-react";
+import { BackButton } from "./back-button";
 
-export function Breadcrumbs({ items }: { items: { href?: string; label: string }[] }) {
+export function Breadcrumbs({ items, back = false }: { items: { href?: string; label: string }[]; back?: boolean }) {
+  const fallback = [...items].reverse().find((i) => i.href)?.href ?? "/";
   return (
-    <nav aria-label="Kruimelpad" className="text-xs text-muted-ink">
+    <nav aria-label="Kruimelpad" className="flex items-center gap-3 text-xs text-muted-ink">
+      {back ? <BackButton fallback={fallback} /> : null}
       <ol className="flex flex-wrap items-center gap-1.5">
         <li>
           <Link href="/" className="inline-flex rounded hover:text-navy" aria-label="Home">

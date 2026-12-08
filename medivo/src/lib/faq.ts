@@ -55,7 +55,7 @@ export const faq: FaqGroup[] = [
     items: [
       {
         q: "Wat kost MijnMedivo?",
-        a: `Je koopt toegang per vak, eenmalig, voor ${euro(pricing.singleCourse)}. Je houdt ${pricing.accessMonths} maanden toegang vanaf het moment van aankoop, lang genoeg om het vak ook voor de herkansing te gebruiken. Er is nog geen abonnement voor alle vakken: dat volgt zodra alle vakken gevuld zijn. Je betaalt nooit automatisch.`,
+        a: `Je koopt toegang per vak, eenmalig, voor ${euro(pricing.singleCourse)}. Er is nog geen abonnement voor alle vakken: dat volgt zodra alle vakken gevuld zijn. Je betaalt nooit automatisch.`,
       },
       {
         q: "Hoe betaal ik?",

@@ -55,7 +55,8 @@ const sections: LegalSection[] = [
     items: [
       "Supabase: database en inlogsysteem. Je gegevens staan op servers in Ierland (EU).",
       "Vercel: hosting van de website. Vercel is gevestigd in de Verenigde Staten.",
-      "Resend: het versturen van e-mails die bij je account horen. Resend is gevestigd in de Verenigde Staten.",
+      "Resend: het versturen van e-mails die bij je account horen, en een melding aan ons als je het contactformulier gebruikt. Resend is gevestigd in de Verenigde Staten.",
+      "Apple (iCloud Mail): onze mailbox info@mijnmedivo.nl, waarin e-mails en meldingen van het contactformulier binnenkomen.",
       "Stripe: het afhandelen van betalingen. Stripe verwerkt je betaalgegevens deels als zelfstandig verantwoordelijke, onder zijn eigen privacyverklaring.",
       "YouTube (Google): alleen als je zelf een ingesloten video afspeelt. Daarvoor gebruiken we de privacyvriendelijke variant (youtube-nocookie.com); YouTube laadt pas als je op afspelen klikt.",
       "Met deze partijen hebben we afspraken over de beveiliging en vertrouwelijkheid van je gegevens (verwerkersovereenkomsten). Gaan gegevens naar een land buiten de Europese Economische Ruimte, dan gebeurt dat op basis van de passende waarborgen uit de AVG, zoals het EU-VS Data Privacy Framework of de standaardcontractbepalingen van de Europese Commissie.",

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Mail, MessageCircleQuestion } from "lucide-react";
 import { getViewer } from "@/lib/supabase/server";
-import { company, container, site } from "@/lib/site";
+import { container, site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { ContactForm } from "./contact-form";
 
@@ -40,19 +40,9 @@ export default async function ContactPage() {
                 </p>
               </div>
             </div>
-            <div className="mt-8 rounded-xl border border-line bg-white/70 p-5 text-sm leading-relaxed text-muted-ink">
-              <h2 className="font-semibold text-navy">Bedrijfsgegevens</h2>
-              <p className="mt-2">
-                {company.name} ({company.form})<br />
-                {company.street}<br />
-                {company.postcode} {company.city}<br />
-                KvK {company.kvk}
-                {company.vatId ? <><br />btw-id {company.vatId}</> : null}
-              </p>
-              <p className="mt-3">
-                Denk je dat er inhoud op MijnMedivo staat waarop jij rechten hebt? Mail ons, dan bekijken we je melding binnen vijf werkdagen.
-              </p>
-            </div>
+            <p className="mt-8 text-xs leading-relaxed text-muted-ink">
+              Denk je dat er inhoud op MijnMedivo staat waarop jij rechten hebt? Mail ons, dan bekijken we je melding binnen vijf werkdagen.
+            </p>
           </div>
           <div className="rounded-2xl border border-line bg-white p-6 shadow-[var(--shadow-card)] sm:p-8">
             <h2 className="mb-6 text-xl font-semibold text-navy">Stuur een bericht</h2>

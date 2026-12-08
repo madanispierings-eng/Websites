@@ -726,5 +726,40 @@ do $$ begin
   end if;
 end $$;
 
+-- ---- retentie contactberichten en account verwijderen ----
+update public.contact_messages set handled_at = now() - interval '13 months' where message = 'Dit is een testbericht.';
+do $$ begin
+  if public.purge_old_contact_messages() <> 1 then raise exception 'FAIL: contact retention purge count'; end if;
+  if (select count(*) from public.contact_messages where email = 'test@example.com') <> 2 then
+    raise exception 'FAIL: contact retention purge left the wrong messages';
+  end if;
+end $$;
+insert into auth.users (id, email) values ('dddddddd-0000-4000-8000-000000000001', 'weg@example.com');
+insert into public.bookmarks (user_id, question_id) select 'dddddddd-0000-4000-8000-000000000001', id from public.questions limit 1;
+insert into public.subscriptions (user_id, stripe_subscription_id, status) values ('dddddddd-0000-4000-8000-000000000001', 'sub_test_weg', 'active');
+set local role anon;
+do $$ begin
+  begin perform public.delete_my_account(); raise exception 'FAIL: anon deleted an account';
+  exception when insufficient_privilege then null; end;
+end $$;
+set local role authenticated;
+set local request.jwt.claim.sub = 'dddddddd-0000-4000-8000-000000000001';
+do $$ begin
+  begin perform public.delete_my_account(); raise exception 'FAIL: deleted with a running subscription';
+  exception when invalid_parameter_value then null; end;
+end $$;
+reset role;
+update public.subscriptions set cancel_at_period_end = true where stripe_subscription_id = 'sub_test_weg';
+set local role authenticated;
+do $$ begin perform public.delete_my_account(); end $$;
+reset role;
+do $$ begin
+  if exists (select 1 from auth.users where id = 'dddddddd-0000-4000-8000-000000000001')
+     or exists (select 1 from public.bookmarks where user_id = 'dddddddd-0000-4000-8000-000000000001')
+     or exists (select 1 from public.profiles where id = 'dddddddd-0000-4000-8000-000000000001') then
+    raise exception 'FAIL: account not fully deleted';
+  end if;
+end $$;
+
 rollback;
 \echo 'All database security checks passed.'

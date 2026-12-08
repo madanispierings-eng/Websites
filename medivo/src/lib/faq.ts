@@ -76,7 +76,7 @@ export const faq: FaqGroup[] = [
       },
       {
         q: "Kan ik mijn account verwijderen?",
-        a: "Ja. Als je je account verwijdert, worden je profiel en je voortgang verwijderd. Gegevens die we wettelijk moeten bewaren, zoals factuurgegevens, blijven alleen zo lang als de wet voorschrijft.",
+        a: "Ja. Dat doe je zelf onderaan je dashboard, bij Account verwijderen. Je profiel en je voortgang worden dan direct verwijderd. Gegevens die we wettelijk moeten bewaren, zoals factuurgegevens, blijven alleen zo lang als de wet voorschrijft.",
       },
     ],
   },

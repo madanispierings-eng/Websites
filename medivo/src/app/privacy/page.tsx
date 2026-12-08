@@ -71,7 +71,7 @@ const sections: LegalSection[] = [
   {
     title: "Hoe lang we gegevens bewaren",
     items: [
-      "Je account, studiegegevens en voortgang bewaren we zolang je account bestaat. Verwijder je je account, dan verwijderen we deze gegevens binnen 30 dagen.",
+      "Je account, studiegegevens en voortgang bewaren we zolang je account bestaat. Je kunt je account zelf verwijderen via je dashboard; deze gegevens worden dan direct verwijderd. Vraag je het ons per e-mail, dan doen we het binnen 30 dagen.",
       "Gegevens over aankopen en betalingen bewaren we 7 jaar, omdat de wet (fiscale bewaarplicht) dat verplicht.",
       "Berichten via het contactformulier of per e-mail bewaren we tot uiterlijk 12 maanden nadat je vraag is afgehandeld.",
       "Logbestanden met technische gegevens worden door onze leveranciers na korte tijd automatisch verwijderd.",
@@ -114,7 +114,7 @@ export default function PrivacyPage() {
   return (
     <LegalDoc
       title="Privacyverklaring"
-      updated="7 december 2026"
+      updated="8 december 2026"
       intro={<p>MijnMedivo gaat zorgvuldig om met je gegevens en verzamelt niet meer dan nodig is om het platform te laten werken. Hieronder lees je precies wat we verwerken, waarom en welke rechten je hebt.</p>}
       sections={sections}
     />

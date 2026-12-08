@@ -9,7 +9,7 @@ import { TopicSidebar, type TopicStats } from "@/components/practice/topic-sideb
 import { Button } from "@/components/ui/button";
 import { answeredCount, createEngine, currentQuestion, engineReducer, isPartial, resumeEngine, type EngineAction, type EngineState } from "@/lib/practice/engine";
 import { ExamAppendix } from "./exam-appendix";
-import type { PracticeApi, PracticeExam, PracticeMode, QuestionResponse, ResumableSession } from "@/lib/practice/types";
+import type { FinishedSession, PracticeApi, PracticeExam, PracticeMode, QuestionResponse, ResumableSession } from "@/lib/practice/types";
 import type { TopicNode } from "@/lib/data/types";
 import { cn } from "@/lib/utils";
 
@@ -66,6 +66,7 @@ export function PracticeWorkspace({
   exams = [],
   initialExamId = null,
   resumable = null,
+  initialReview = null,
   api,
 }: {
   courseTitle: string;
@@ -77,6 +78,8 @@ export function PracticeWorkspace({
   exams?: PracticeExam[];
   initialExamId?: string | null;
   resumable?: ResumableSession | null;
+  /** A finished session opened for review ("inzien" from the progress page): starts on its results. */
+  initialReview?: FinishedSession | null;
   api: PracticeApi;
 }) {
   const router = useRouter();
@@ -84,7 +87,9 @@ export function PracticeWorkspace({
   const [mode, setMode] = useState<WorkspaceMode>(initialMode);
   const [topicIds, setTopicIds] = useState<string[]>(initialTopicId ? [initialTopicId] : []);
   const [mixedTopics, setMixedTopics] = useState<string[]>([]);
-  const [engine, dispatch] = useReducer(holderReducer, null);
+  const [engine, dispatch] = useReducer(holderReducer, initialReview, (r) =>
+    r ? engineReducer(createEngine(r.sessionId, r.mode, r.questions, r.bookmarkedIds), { type: "finished", review: r.review }) : null,
+  );
   const [timer, setTimer] = useState<{ startedAt: number; limit: number } | null>(null);
   const [startError, setStartError] = useState<string | null>(null);
   const [allAnswered, setAllAnswered] = useState(false);
@@ -98,7 +103,7 @@ export function PracticeWorkspace({
   const [resumeError, setResumeError] = useState<string | null>(null);
   const autoResumed = useRef(false);
   // The exam of the running (or about to start) session, for its appendix.
-  const [activeExamId, setActiveExamId] = useState<string | null>(null);
+  const [activeExamId, setActiveExamId] = useState<string | null>(initialReview?.examId ?? null);
 
   const topicTitle = (id: string | null) => topics.flatMap((t) => [t, ...t.children]).find((t) => t.id === id)?.title ?? null;
   const totalQuestions = Object.values(counts).reduce((a, b) => a + b, 0);
@@ -279,6 +284,8 @@ export function PracticeWorkspace({
   }
 
   function newSession() {
+    // A review opened from the progress page goes back there, not to the practice picker.
+    if (initialReview) return router.push(pathname.replace(/\/oefenen$/, "/voortgang"));
     setStartingNew(true); // the current session stays unfinished; don't auto-resume back into it
     setAutoStart(false); // show the mode picker after an auto-started exam, don't re-launch it
     dispatch({ type: "reset" });
@@ -363,7 +370,7 @@ export function PracticeWorkspace({
         ) : null}
 
         {engine?.finished ? (
-          <ResultsBanner state={engine} onRestart={newSession} />
+          <ResultsBanner state={engine} onRestart={newSession} reviewing={Boolean(initialReview)} />
         ) : null}
 
         {engine ? (
@@ -383,6 +390,7 @@ export function PracticeWorkspace({
                 finishing={finishing}
                 onFinish={finish}
                 onRestart={newSession}
+                reviewing={Boolean(initialReview)}
               />
             }
           />
@@ -589,12 +597,13 @@ function useCountdown(timer: { startedAt: number; limit: number } | null, onExpi
   return { remaining, paused, toggle };
 }
 
-function SessionFooter({ state, dispatch, finishing, onFinish, onRestart }: {
+function SessionFooter({ state, dispatch, finishing, onFinish, onRestart, reviewing }: {
   state: EngineState;
   dispatch: (a: EngineAction) => void;
   finishing: boolean;
   onFinish: () => void;
   onRestart: () => void;
+  reviewing: boolean;
 }) {
   const isExam = state.mode === "exam";
   // After finishing, every question carries review feedback, so count from the review instead of the engine.
@@ -640,7 +649,7 @@ function SessionFooter({ state, dispatch, finishing, onFinish, onRestart }: {
         <span className="text-muted-ink">{done} van {total} beantwoord</span>
         <div className="ml-auto flex gap-2">
           {state.finished ? (
-            <Button type="button" variant="outline" onClick={onRestart}>Terug naar oefenen</Button>
+            <Button type="button" variant="outline" onClick={onRestart}>{reviewing ? "Terug naar voortgang" : "Terug naar oefenen"}</Button>
           ) : (
             <>
               <Button
@@ -673,7 +682,7 @@ function SessionFooter({ state, dispatch, finishing, onFinish, onRestart }: {
   );
 }
 
-function ResultsBanner({ state, onRestart }: { state: EngineState; onRestart: () => void }) {
+function ResultsBanner({ state, onRestart, reviewing }: { state: EngineState; onRestart: () => void; reviewing: boolean }) {
   const r = state.finished!;
   const pct = r.points ? Math.round((r.scored / r.points) * 100) : 0;
   const toGrade = Object.values(state.answers).filter((a) => a.feedback && a.response !== null && a.feedback.score === null).length;
@@ -703,7 +712,7 @@ function ResultsBanner({ state, onRestart }: { state: EngineState; onRestart: ()
         </p>
       </div>
       <div className="flex gap-2">
-        <Button variant="default" onClick={onRestart}>Terug naar oefenen</Button>
+        <Button variant="default" onClick={onRestart}>{reviewing ? "Terug naar voortgang" : "Terug naar oefenen"}</Button>
         <Button asChild variant="ghost"><Link href="/dashboard">Naar dashboard</Link></Button>
       </div>
     </section>

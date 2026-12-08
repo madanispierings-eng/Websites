@@ -216,6 +216,16 @@ begin
   perform public.self_grade(v_session, q_open, 4);
   select count(*) into n from public.question_attempts where session_id = v_session and score is null;
   if n <> 0 then raise exception 'FAIL: ungraded after self-grade'; end if;
+  -- Inzien achteraf: dezelfde review, nu met de zelf nagekeken score, zonder iets te wijzigen.
+  v_res := public.practice_session_review(v_session);
+  if v_res ->> 'mode' <> 'exam' or (v_res ->> 'scored')::numeric <> 7 or jsonb_array_length(v_res -> 'review') <> (v_res ->> 'total')::int
+    then raise exception 'FAIL: session review %', v_res; end if;
+  v_session := public.start_practice_session(v_course, 'mixed', '{}', 200, null, v_exam);
+  begin
+    perform public.practice_session_review(v_session);
+    raise exception 'FAIL: reviewed an unfinished session';
+  exception when invalid_parameter_value then null;
+  end;
 
   -- Deelscore bij "meerdere antwoorden" is niet te gamen: één juist én één fout heffen elkaar op.
   v_session := public.start_practice_session(v_course, 'mixed', '{}', 200, null, v_exam);

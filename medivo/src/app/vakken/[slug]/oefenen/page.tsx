@@ -9,10 +9,10 @@ import { examTitle, getCourse, getExams, getQuestionCounts, getTopicTree } from 
 import { getTopicStats } from "@/lib/data/learning";
 import { contentImageUrl } from "@/lib/content/images";
 import { getViewer } from "@/lib/supabase/server";
-import { resumableSession } from "@/lib/practice/server";
+import { finishedSession, resumableSession } from "@/lib/practice/server";
 import { finishSession, resumeSession, revealAnswer, selfGrade, startSession, submitAnswer, toggleBookmark } from "./actions";
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ modus?: string; onderwerp?: string; tentamen?: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ modus?: string; onderwerp?: string; tentamen?: string; inzien?: string }> };
 
 const MODES: WorkspaceMode[] = ["topic", "mixed", "incorrect"];
 
@@ -27,7 +27,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 export default async function PracticePage({ params, searchParams }: Props) {
   const course = await getCourse((await params).slug);
   if (!course) notFound();
-  const { modus, onderwerp, tentamen } = await searchParams;
+  const { modus, onderwerp, tentamen, inzien } = await searchParams;
   const [topics, counts, stats, viewer, exams] = await Promise.all([
     getTopicTree(course.id),
     getQuestionCounts(course.id),
@@ -44,11 +44,15 @@ export default async function PracticePage({ params, searchParams }: Props) {
   // tentamen hervat je via het tabblad Tentamens. Via de "?tentamen=…"-deeplink hervatten we
   // juist het betreffende tentamen.
   const resumable = await resumableSession(course.id, initialExamId ? "exam" : "practice");
+  // "Inzien" from the progress page: a finished session of this student, opened on its results.
+  const review = inzien && viewer ? await finishedSession(inzien) : null;
   const initialMode: WorkspaceMode = MODES.includes(modus as WorkspaceMode) ? (modus as WorkspaceMode) : "topic";
 
   return (
     <main id="inhoud" className="flex-1">
-      {exam ? (
+      {review ? (
+        <CourseSubheader course={course} active="voortgang" title={review.mode === "exam" ? "Tentamen inzien" : "Sessie inzien"} />
+      ) : exam ? (
         // A chosen exam opens here too, but it is a tentamen: show it under "Oude tentamens", not as practice.
         <CourseSubheader course={course} active="tentamens" title={examTitle(exam)} />
       ) : (
@@ -62,7 +66,7 @@ export default async function PracticePage({ params, searchParams }: Props) {
       {/* Wider than the default container so the "lees de theorie" panel next to a question has room. */}
       <div className="mx-auto w-full max-w-[1520px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
         {/* A course with only an exam (no practice questions yet) must still open that exam via ?tentamen=…. */}
-        {total === 0 && !initialExamId ? (
+        {total === 0 && !initialExamId && !review ? (
           <EmptyState icon={ListChecks} title="Nog geen oefenvragen voor dit vak">
             Vragen worden per onderwerp gepubliceerd zodra ze inhoudelijk zijn gecontroleerd en de rechten zijn geregeld.
           </EmptyState>
@@ -78,7 +82,9 @@ export default async function PracticePage({ params, searchParams }: Props) {
             initialTopicId={initialTopicId}
             exams={exams.map((e) => ({ id: e.id, label: examTitle(e), questionCount: e.questionCount, structure: e.structure, appendixUrl: e.appendixPath ? contentImageUrl(e.appendixPath) : null }))}
             initialExamId={initialExamId}
-            resumable={resumable}
+            resumable={review ? null : resumable}
+            initialReview={review}
+            key={review?.sessionId ?? "oefenen"}
             api={{ startSession: startSession.bind(null, course.id), submitAnswer, revealAnswer, selfGrade, finishSession, toggleBookmark, resumeSession }}
           />
         )}

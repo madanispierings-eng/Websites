@@ -18,8 +18,21 @@ const reviews = [
     who: "Student Geneeskunde · jaar 2",
   },
   { text: "De oefenvragen en oefententamens kwamen echt overeen met de tentamenvragen.", who: "Student Geneeskunde · jaar 2" },
-  { text: "Heldere en complete samenvattingen met precies de stof die je voor het tentamen nodig hebt.", who: "Student Geneeskunde · jaar 1" },
+  { text: "Heldere en complete samenvattingen met precies de stof die je voor het tentamen nodig hebt.", who: "Student Geneeskunde · jaar 2" },
   { text: "Bij elke oefenvraag staat uitleg, dus je leert echt van je fouten.", who: "Student Geneeskunde · jaar 2" },
+  // De volgende drie zijn ook ingekort tot de kern, letterlijk geciteerd; (…) markeert weggelaten tekst.
+  {
+    text: "Anatomie voelde als mijn slechtste onderwerp (…). Toen ik mijn resultaten per thema bekeek, bleek dat juist best goed te gaan.",
+    who: "Student Geneeskunde · jaar 2",
+  },
+  {
+    text: "Die lijst met leerdoelen sloeg ik eerst altijd over. Nu ze per stuk zijn uitgewerkt, gebruikte ik ze de avond voor het tentamen juist om mezelf te overhoren.",
+    who: "Student Geneeskunde · jaar 2",
+  },
+  {
+    text: "Normaal open ik drie filmpjes voordat ik er eentje heb die ook echt bij het college past. Nu kon ik gewoon meteen kijken als ik iets niet snapte.",
+    who: "Student Geneeskunde · jaar 2",
+  },
 ];
 
 export function HeroReviews() {

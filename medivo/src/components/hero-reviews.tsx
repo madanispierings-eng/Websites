@@ -20,10 +20,6 @@ const reviews = [
   { text: "Heldere en complete samenvattingen met precies de stof die je voor het tentamen nodig hebt.", who: "Student Geneeskunde · jaar 2" },
   { text: "Bij elke oefenvraag staat uitleg, dus je leert echt van je fouten.", who: "Student Geneeskunde · jaar 2" },
   {
-    text: "Anatomie voelde als mijn slechtste onderwerp, dus daar wilde ik nog een hele avond aan besteden. Toen ik mijn resultaten per thema bekeek, bleek dat juist best goed te gaan. Heb die avond uiteindelijk besteed aan de stof waar ik steeds fouten in maakte.",
-    who: "Student Geneeskunde · jaar 2",
-  },
-  {
     text: "Die lijst met leerdoelen sloeg ik eerst altijd over. Nu ze per stuk zijn uitgewerkt, gebruikte ik ze de avond voor het tentamen juist om mezelf te overhoren. Bij de meeste kon ik vrij snel door en bij een paar dacht ik echt: geen idee. Daar heb ik toen nog een filmpje bij gekeken.",
     who: "Student Geneeskunde · jaar 2",
   },

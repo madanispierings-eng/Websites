@@ -75,8 +75,8 @@ const sections: LegalSection[] = [
     title: "Herroepingsrecht",
     items: [
       "Bij aankopen op afstand heb je normaal 14 dagen bedenktijd. Bij digitale inhoud die direct beschikbaar komt, vervalt dat recht als je daar vooraf uitdrukkelijk mee instemt.",
-      "Bij het afrekenen vragen we je daarom te bevestigen dat je wilt dat je toegang direct ingaat en dat je weet dat je daarmee je herroepingsrecht verliest. Die bevestiging sturen we je na de aankoop ook per e-mail.",
-      "Geef je die toestemming niet, dan kun je de aankoop niet afronden. Je wettelijke rechten bij een gebrekkige dienst (artikel 10) blijven altijd gelden.",
+      "Bij de afrekenknop staat daarom dat je direct toegang krijgt en dat je herroepingsrecht daarmee vervalt. Door af te rekenen stem je daarmee in en verklaar je dat je weet dat je je herroepingsrecht verliest. Die bevestiging staat ook op het betaalbewijs dat je per e-mail ontvangt.",
+      "Wil je die toestemming niet geven, rond de aankoop dan niet af. Je wettelijke rechten bij een gebrekkige dienst (artikel 10) blijven altijd gelden.",
     ],
   },
   {
@@ -170,7 +170,7 @@ export default function VoorwaardenPage() {
   return (
     <LegalDoc
       title="Algemene voorwaarden"
-      updated="7 december 2026"
+      updated="8 december 2026"
       intro={<p>Hierin staat wat je van MijnMedivo mag verwachten en welke afspraken gelden als je het platform gebruikt of toegang tot een vak koopt.</p>}
       sections={sections}
     />

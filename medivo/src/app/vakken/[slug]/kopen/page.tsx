@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { CheckCircle2, Clock } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { CourseSubheader } from "@/components/course/course-subheader";
 import { courseCards } from "@/components/course/course-sections";
 import { Button } from "@/components/ui/button";
 import { getCourse } from "@/lib/data/catalog";
 import { getCourseOverview } from "@/lib/data/learning";
 import { fulfillCheckoutSession, getStripe } from "@/lib/payments/stripe";
-import { container, coursePrice, pricing } from "@/lib/site";
+import { container, coursePrice } from "@/lib/site";
 import { createClient, getViewer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { CheckoutForm } from "./checkout-form";
@@ -77,10 +77,6 @@ export default async function BuyPage({ params, searchParams }: Props) {
                 </li>
               ))}
             </ul>
-            <p className="mt-6 flex items-start gap-3 text-sm text-muted-ink">
-              <Clock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              Je hebt {pricing.accessMonths} maanden toegang vanaf het moment van betalen, lang genoeg om het vak ook voor de herkansing te gebruiken. Je betaalt eenmalig; er wordt nooit automatisch iets afgeschreven.
-            </p>
           </section>
 
           <aside aria-labelledby="betalen-titel" className="rounded-2xl border border-line bg-white p-6 shadow-[var(--shadow-card)] sm:p-8">
@@ -114,7 +110,7 @@ export default async function BuyPage({ params, searchParams }: Props) {
                     <span className="text-4xl font-bold tracking-[-0.02em]">{price.price}</span>
                     {price.original ? <span className="text-base text-muted-ink line-through">{price.original}</span> : null}
                   </p>
-                  <p className="mt-1 text-sm text-muted-ink">Eenmalig, inclusief btw, {pricing.accessMonths} maanden toegang.</p>
+                  <p className="mt-1 text-sm text-muted-ink">Eenmalig, inclusief btw.</p>
                 </div>
                 {status === "geannuleerd" ? (
                   <p role="status" className="rounded-lg border border-line bg-canvas px-4 py-3 text-sm text-muted-ink">Je hebt het betalen afgebroken. Er is niets afgeschreven.</p>

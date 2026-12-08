@@ -60,7 +60,9 @@ export default async function BuyPage({ params, searchParams }: Props) {
   const overview = await getCourseOverview(course.id);
   const until = overview.hasAccess ? await accessUntil(course.id) : null;
   const price = coursePrice();
-  const cards = courseCards(overview).filter((c) => c.n > 0);
+  const allCards = courseCards(overview);
+  const cards = allCards.filter((c) => c.n > 0);
+  const comingSoon = cards.length < allCards.length;
 
   return (
     <main id="inhoud" className="flex-1">
@@ -77,6 +79,11 @@ export default async function BuyPage({ params, searchParams }: Props) {
                 </li>
               ))}
             </ul>
+            {comingSoon ? (
+              <p className="mt-5 text-xs leading-relaxed text-muted-ink">
+                Onderdelen die nog worden voorbereid, komen zonder extra kosten voor je beschikbaar zodra ze klaar zijn.
+              </p>
+            ) : null}
           </section>
 
           <aside aria-labelledby="betalen-titel" className="rounded-2xl border border-line bg-white p-6 shadow-[var(--shadow-card)] sm:p-8">

@@ -4,7 +4,7 @@ import { blocksSchema, type ContentBlock } from "@/lib/content/blocks";
 import { contentImageUrl } from "@/lib/content/images";
 import { sectionUnder } from "@/lib/content/sections";
 import { createClient, getViewer } from "@/lib/supabase/server";
-import type { ActionResult, AnswerFeedback, AnswerKey, DropdownGrid, DropdownItem, PracticeMode, PracticeQuestion, QuestionResponse, QuestionType, ResumableSession, ResumeAnswer, ResumeData, RetryInfo, SessionReview } from "./types";
+import type { ActionResult, AnswerFeedback, AnswerKey, DropdownGrid, DropdownItem, FinishedSession, PracticeMode, PracticeQuestion, QuestionResponse, QuestionType, ResumableSession, ResumeAnswer, ResumeData, RetryInfo, SessionReview } from "./types";
 
 const uuid = z.string().uuid();
 
@@ -335,27 +335,38 @@ export async function finishSession(input: unknown) {
 
   const { data, error } = await ctx.supabase.rpc("finish_practice_session", { p_session_id: parsed.data.sessionId });
   if (error) return fail<SessionReview>(error.message);
-  const r = data as {
-    total: number; answered: number; correct: number; with_hint?: number; points: number | string; scored: number | string;
-    review: (RawFeedback & { question_id: string; response: QuestionResponse | null })[];
-  };
-  return {
-    ok: true as const,
-    data: {
-      total: r.total,
-      answered: r.answered,
-      correct: r.correct,
-      withHint: r.with_hint ?? 0,
-      points: Number(r.points),
-      scored: Number(r.scored),
-      review: r.review.map((x) => ({
-        ...toFeedback(x),
-        questionId: x.question_id,
-        // An unanswered question has no attempt; the database reports its response as null.
-        response: x.response && Object.keys(x.response).length ? x.response : null,
-      })),
-    },
-  };
+  return { ok: true as const, data: toReview(data as RawReview) };
+}
+
+type RawReview = {
+  total: number; answered: number; correct: number; with_hint?: number; points: number | string; scored: number | string;
+  review: (RawFeedback & { question_id: string; response: QuestionResponse | null })[];
+};
+const toReview = (r: RawReview): SessionReview => ({
+  total: r.total,
+  answered: r.answered,
+  correct: r.correct,
+  withHint: r.with_hint ?? 0,
+  points: Number(r.points),
+  scored: Number(r.scored),
+  review: r.review.map((x) => ({
+    ...toFeedback(x),
+    questionId: x.question_id,
+    // An unanswered question has no attempt; the database reports its response as null.
+    response: x.response && Object.keys(x.response).length ? x.response : null,
+  })),
+});
+
+/** A finished session of this student, read back for "inzien" on the progress page. Null when it is not theirs or not finished. */
+export async function finishedSession(sessionId: string): Promise<FinishedSession | null> {
+  if (!uuid.safeParse(sessionId).success) return null;
+  const ctx = await context();
+  if (!ctx) return null;
+  const { data, error } = await ctx.supabase.rpc("practice_session_review", { p_session_id: sessionId });
+  if (error || !data) return null;
+  const r = data as RawReview & { mode: PracticeMode; exam_id: string | null; question_ids: string[] };
+  const { questions, bookmarkedIds } = await loadQuestions(ctx.supabase, r.question_ids);
+  return { sessionId, mode: r.mode, examId: r.exam_id, questions, bookmarkedIds, review: toReview(r) };
 }
 
 export async function toggleBookmark(input: unknown) {

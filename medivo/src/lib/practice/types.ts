@@ -84,6 +84,11 @@ export type SessionReview = {
   review: (AnswerFeedback & { questionId: string; response: QuestionResponse | null })[];
 };
 
+/** A finished session read back for review ("inzien") later on. */
+export type FinishedSession = {
+  sessionId: string; mode: PracticeMode; examId: string | null; questions: PracticeQuestion[]; bookmarkedIds: string[]; review: SessionReview;
+};
+
 export type ActionResult<T> = { ok: true; data: T } | { ok: false; error: string; code?: string };
 
 export type PracticeExam = {

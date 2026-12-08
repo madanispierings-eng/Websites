@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Layers, ListChecks, RotateCcw } from "lucide-react";
+import { ArrowRight, Eye, Layers, ListChecks, RotateCcw } from "lucide-react";
 import { AccessNotice } from "@/components/course/access-notice";
 import { CourseSubheader } from "@/components/course/course-subheader";
 import { levelBadge, rateText, rateTone } from "@/components/course/study-progress";
@@ -244,6 +244,13 @@ function Overview({ progress, base, courseSlug }: { progress: NonNullable<Awaite
                       <Bar value={r} tone={rateTone(r)} label={`Score ${date(e.finishedAt)}`} className="flex-1" />
                       <span className="w-24 shrink-0 text-right text-xs tabular-nums text-muted-ink">{nl(e.scored)} / {nl(e.points)} pt</span>
                     </span>
+                    <Link
+                      href={`${base}/oefenen?inzien=${e.id}`}
+                      className="mt-1.5 inline-flex items-center gap-1.5 rounded text-xs font-medium text-blue underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue"
+                    >
+                      <Eye className="size-3.5" aria-hidden="true" />
+                      Tentamen inzien<span className="sr-only"> ({e.examTitle ?? `${e.questions} vragen`}, {date(e.finishedAt)})</span>
+                    </Link>
                   </li>
                 );
               })}

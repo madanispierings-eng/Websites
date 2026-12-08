@@ -1,7 +1,9 @@
 "use server";
 
 import { z } from "zod";
+import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { notifyContactMessage } from "@/lib/email/notify";
 
 export type ContactState = { error?: string; fieldErrors?: Record<string, string>; success?: string };
 
@@ -36,5 +38,7 @@ export async function sendContactMessage(_: ContactState, formData: FormData): P
     if (error.message === "too many messages") return { error: "Je hebt net al een paar berichten gestuurd. Probeer het over een uur opnieuw." };
     return { error: "Je bericht kon niet worden verstuurd. Probeer het later opnieuw of mail ons via info@mijnmedivo.nl." };
   }
+  const { data: auth } = await supabase.auth.getUser();
+  after(() => notifyContactMessage({ ...parsed.data, signedIn: Boolean(auth.user) }));
   return { success: "Bedankt, je bericht is verstuurd. We reageren zo snel mogelijk op het e-mailadres dat je hebt opgegeven." };
 }

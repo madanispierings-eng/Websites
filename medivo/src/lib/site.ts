@@ -24,7 +24,7 @@ export const company = {
   city: "Leiden",
   email: "info@mijnmedivo.nl",
   // Fill in once known; shown wherever company details appear.
-  vatId: null as string | null,
+  vatId: "NL005609062B31" as string | null,
 } as const;
 
 export const companyLine = [

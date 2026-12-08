@@ -72,9 +72,7 @@ export const photoCredits = [
 export const pricing = {
   singleCourse: 34.99,
   accessMonths: 4,
-  singleCourseTerms: "eenmalig, 4 maanden toegang tot dit vak",
-  // Expectation while a course is not yet in its release window.
-  availability: "Elk vak komt ongeveer 4 weken vóór het tentamen beschikbaar.",
+  singleCourseTerms: "eenmalig",
 } as const;
 
 /**

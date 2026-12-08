@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getCourseOverview } from "@/lib/data/learning";
-import { buyHref as buyLink, coursePrice, pricing } from "@/lib/site";
+import { buyHref as buyLink, coursePrice } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { courseCards, sectionPitch } from "./course-sections";
 
@@ -80,7 +80,6 @@ export async function AccessNotice({
         >
           Koop {course.title}
         </Link>
-        <p className="mt-4 text-xs leading-relaxed text-muted-ink">{pricing.availability}</p>
         {!signedIn ? (
           <p className="mt-auto pt-6 text-sm text-muted-ink">
             Heb je dit vak al gekocht?{" "}

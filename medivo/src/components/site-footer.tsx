@@ -53,7 +53,7 @@ export async function SiteFooter() {
       <div className="border-t border-line">
         <div className={cn(container, "space-y-2 py-6 text-xs leading-relaxed text-muted-ink")}>
           <p>{site.disclaimer}</p>
-          <p className="max-w-4xl">
+          <p>
             Foto&apos;s via Unsplash en Wikimedia Commons:{" "}
             {photoCredits.map((c, i) => (
               <span key={c.file}>

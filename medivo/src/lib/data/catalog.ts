@@ -80,6 +80,7 @@ export const getLearningObjectives = cache(async (courseId: string): Promise<Lea
     .from("learning_objectives")
     .select("id, topic_id, body, source, topics!inner(course_id, sort_order)")
     .eq("topics.course_id", courseId)
+    .eq("status", "published")
     .order("sort_order");
   if (error) throw new Error(`Leerdoelen konden niet worden geladen: ${error.message}`);
   return data.map((o) => ({ id: o.id, topicId: o.topic_id, body: o.body, source: o.source }));

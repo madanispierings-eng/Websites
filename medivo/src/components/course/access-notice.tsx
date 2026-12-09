@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getCourseOverview } from "@/lib/data/learning";
 import { buyHref as buyLink, coursePrice } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import { courseCards, sectionPitch } from "./course-sections";
+import { courseCards, isForSale, sectionPitch } from "./course-sections";
 
 /**
  * Shown when a part of a course exists but the viewer has not bought the course (or is signed out).
@@ -74,12 +74,16 @@ export async function AccessNotice({
           {price.original ? <span className="text-base text-muted-ink line-through">{price.original}</span> : null}
         </p>
         <p className="mt-1 text-sm text-muted-ink">Eenmalig, toegang tot alle onderdelen van dit vak.</p>
-        <Link
-          href={buyHref}
-          className="mt-6 inline-flex h-12 items-center justify-center rounded-lg bg-navy px-6 font-semibold text-white transition-colors hover:bg-navy/90"
-        >
-          Koop {course.title}
-        </Link>
+        {isForSale(overview) ? (
+          <Link
+            href={buyHref}
+            className="mt-6 inline-flex h-12 items-center justify-center rounded-lg bg-navy px-6 font-semibold text-white transition-colors hover:bg-navy/90"
+          >
+            Koop {course.title}
+          </Link>
+        ) : (
+          <p className="mt-6 rounded-lg border border-line bg-white px-4 py-3 text-sm font-semibold text-navy">Binnenkort te koop</p>
+        )}
         {!signedIn ? (
           <p className="mt-auto pt-6 text-sm text-muted-ink">
             Heb je dit vak al gekocht?{" "}

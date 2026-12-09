@@ -103,6 +103,11 @@ export function courseCards(o: CourseOverview): CourseCard[] {
   ];
 }
 
+/** A course is for sale once it has real study material; learning objectives alone are not enough. */
+export function isForSale(o: CourseOverview) {
+  return courseCards(o).some((c) => c.key !== "leerdoelen" && c.n > 0);
+}
+
 export function sectionPitch(key: string) {
   return pitches[key] ?? pitches.samenvatting;
 }

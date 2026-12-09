@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
 import { CourseSubheader } from "@/components/course/course-subheader";
-import { courseCards } from "@/components/course/course-sections";
+import { courseCards, isForSale } from "@/components/course/course-sections";
 import { Button } from "@/components/ui/button";
 import { getCourse } from "@/lib/data/catalog";
 import { getCourseOverview } from "@/lib/data/learning";
@@ -58,6 +58,7 @@ export default async function BuyPage({ params, searchParams }: Props) {
   }
 
   const overview = await getCourseOverview(course.id);
+  if (!overview.hasAccess && !isForSale(overview)) redirect(`/vakken/${course.slug}`);
   const until = overview.hasAccess ? await accessUntil(course.id) : null;
   const price = coursePrice(course.slug);
   const allCards = courseCards(overview);

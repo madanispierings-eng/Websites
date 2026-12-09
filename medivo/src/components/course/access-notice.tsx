@@ -22,7 +22,7 @@ export async function AccessNotice({
   const cards = courseCards(overview);
   const sectionKey = next.split("/").filter(Boolean).pop() ?? "samenvatting";
   const current = cards.find((c) => c.key === sectionKey);
-  const price = coursePrice();
+  const price = coursePrice(course.slug);
   const buyHref = buyLink(course.slug, signedIn);
 
   return (
@@ -67,7 +67,7 @@ export async function AccessNotice({
       <aside className="mx-6 mt-6 flex flex-col rounded-xl border border-line bg-canvas p-6 sm:mx-8 sm:p-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:m-0 lg:rounded-none lg:border-0 lg:border-l lg:p-10">
         <p className="text-sm font-medium text-muted-ink">{course.title}</p>
         {price.original ? (
-          <p className="mt-3 inline-flex w-fit rounded-full bg-navy px-2.5 py-0.5 text-xs font-semibold text-white">Lanceerkorting {price.percent}%</p>
+          <p className="mt-3 inline-flex w-fit rounded-full bg-navy px-2.5 py-0.5 text-xs font-semibold text-white">Lanceerkorting {price.percent}%{price.untilLabel ? ` t/m ${price.untilLabel}` : ""}</p>
         ) : null}
         <p className="mt-2 flex items-baseline gap-2 text-navy">
           <span className="text-4xl font-bold tracking-[-0.02em]">{price.price}</span>

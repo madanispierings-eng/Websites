@@ -20,7 +20,7 @@ export async function startCheckout(slug: string): Promise<CheckoutState> {
   const stripe = getStripe();
   if (!stripe) return { error: "Betalen is op dit moment nog niet mogelijk. Probeer het later opnieuw." };
 
-  const price = coursePrice();
+  const price = coursePrice(course.slug);
   const name = `MijnMedivo: ${course.title}`;
   const consent = "Directe toegang na betaling; het herroepingsrecht vervalt daarmee.";
   let url: string | null = null;

@@ -1,8 +1,8 @@
-import { euro, pricing } from "@/lib/site";
+import { pricing, site } from "@/lib/site";
 export type FaqGroup = { title: string; items: { q: string; a: string }[] };
 
-// Answers describe how the platform works today. Prices and plans are configured in Stripe and shown at checkout,
-// so they are deliberately not repeated here.
+// Answers describe how the platform works today. Prices differ per course and can carry a temporary discount,
+// so they are shown on the course page and at checkout, not repeated here.
 export const faq: FaqGroup[] = [
   {
     title: "Toegang en account",
@@ -13,7 +13,7 @@ export const faq: FaqGroup[] = [
       },
       {
         q: "Heb ik een account nodig?",
-        a: "Het overzicht van vakken kun je zonder account bekijken. Voor oefenvragen, het bijhouden van je voortgang en het opslaan van vragen heb je een gratis account nodig.",
+        a: "Welke vakken er zijn en wat er per vak in zit, bekijk je zonder account. Om een vak te kopen maak je een account aan. Daarin wordt ook je voortgang bewaard: welke leerdoelen je hebt afgevinkt, welke vragen je hebt gemaakt en hoe het gaat met je flashcards.",
       },
       {
         q: "Werkt MijnMedivo op mijn telefoon?",
@@ -30,15 +30,23 @@ export const faq: FaqGroup[] = [
     items: [
       {
         q: "Wat vind ik per vak?",
-        a: "Elk vak heeft vier onderdelen: een volledige samenvatting per onderwerp, de leerdoelen, een overzicht van oude tentamens en oefenvragen per onderwerp. Inhoud wordt per vak gepubliceerd zodra die is gecontroleerd.",
+        a: "Per vak precies wat je nodig hebt om het tentamen te halen, en dat verschilt dus per vak. Bij elk vak hoort een volledige samenvatting van de colleges, de leerdoelen, oefententamens in de vorm van het echte tentamen, flashcards en oefenvragen per onderwerp, steeds met uitleg. Vraagt een vak meer, dan komt dat erbij, zoals de kernmedicatielijst, de ziektebeelden, anatomie op platen of de micro-organismen met beeldherkenning. Op de pagina van elk vak zie je precies wat erin zit.",
+      },
+      {
+        q: "Sluit de inhoud aan op mijn tentamen?",
+        a: "Ja, daar is alles op gericht. We werken vanuit het lesmateriaal en de leerdoelen van het huidige studiejaar, en de oefententamens hebben dezelfde opbouw en vraagtypen als het echte tentamen. Bij elke vraag lees je waarom het goede antwoord klopt.",
+      },
+      {
+        q: "Is een vak al compleet als ik het koop?",
+        a: "Op de pagina van het vak zie je wat er nu in zit. Komt er na je aankoop nog iets bij, dan krijg je dat zonder extra kosten. We publiceren alleen inhoud die is gecontroleerd.",
       },
       {
         q: "Hoe wordt de inhoud gecontroleerd?",
         a: "Niets wordt gepubliceerd zonder inhoudelijke controle. Ook materiaal dat met hulp van software is opgesteld, wordt eerst nagekeken voordat het online komt.",
       },
       {
-        q: "Mogen jullie oude tentamens publiceren?",
-        a: "We tonen alleen tentamenmateriaal waarvoor we toestemming hebben of dat we zelf hebben gemaakt. Bij elk tentamen staat de bron vermeld.",
+        q: "Zijn de oefententamens echte tentamens van de opleiding?",
+        a: "De oefententamens zijn opgebouwd zoals het echte tentamen: dezelfde onderwerpen, verdeling en vraagtypen. Vragen van de opleiding zelf gebruiken we alleen als we daar toestemming voor hebben; de rest maken we zelf op basis van de stof.",
       },
       {
         q: "Garandeert MijnMedivo dat ik mijn tentamen haal?",
@@ -46,7 +54,7 @@ export const faq: FaqGroup[] = [
       },
       {
         q: "Ik zie een fout in een vraag of samenvatting. Wat nu?",
-        a: "Laat het ons weten. Meldingen over inhoud krijgen voorrang, omdat juiste informatie voor ons het belangrijkst is.",
+        a: `Mail het naar ${site.email} of gebruik het contactformulier, en noem het vak en de vraag of het hoofdstuk. Meldingen over inhoud krijgen voorrang, omdat juiste informatie voor ons het belangrijkst is.`,
       },
     ],
   },
@@ -55,15 +63,23 @@ export const faq: FaqGroup[] = [
     items: [
       {
         q: "Wat kost MijnMedivo?",
-        a: `Je koopt toegang per vak, eenmalig, voor ${euro(pricing.singleCourse)}. Er is nog geen abonnement voor alle vakken: dat volgt zodra alle vakken gevuld zijn. Je betaalt nooit automatisch.`,
+        a: `Je koopt een vak los, met een eenmalige betaling. De prijs staat bij het vak. Daarmee heb je ${pricing.accessMonths} maanden toegang, genoeg voor het vak en het tentamen. Daarna stopt de toegang vanzelf: er is geen abonnement en je betaalt nooit automatisch.`,
+      },
+      {
+        q: "Zijn er kortingen?",
+        a: "Soms, bijvoorbeeld een lanceerkorting in de eerste week dat een vak te koop is. De korting en tot wanneer die geldt, staan dan bij het vak.",
       },
       {
         q: "Hoe betaal ik?",
-        a: "Betalingen lopen via Stripe, een gespecialiseerde betaalprovider. MijnMedivo ziet en bewaart je betaalgegevens niet.",
+        a: "Betalingen lopen via Stripe, een gespecialiseerde betaalprovider. MijnMedivo ziet en bewaart je betaalgegevens niet. Na de betaling heb je direct toegang en krijg je een betaalbewijs per e-mail.",
+      },
+      {
+        q: "Kan ik mijn geld terugkrijgen?",
+        a: "Omdat je direct na de betaling toegang krijgt, vervalt het wettelijke herroepingsrecht; daar stem je mee in bij het afrekenen. Werkt er iets niet of klopt er iets niet, mail ons dan, dan lossen we het op. Zie ook de algemene voorwaarden.",
       },
       {
         q: "Komt er ook een abonnement?",
-        a: "Ja, zodra alle vakken gevuld zijn, komt er een abonnement voor je hele studiejaar. Tot die tijd koop je de vakken los.",
+        a: "Dat is het plan, zodra alle vakken gevuld zijn. Tot die tijd koop je de vakken los.",
       },
     ],
   },

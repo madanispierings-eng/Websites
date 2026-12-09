@@ -3693,6 +3693,11 @@ language sql stable security definer set search_path = public as $$
   where exists (select 1 from public.courses where id = p_course_id and status = 'published');
 $$;
 
+-- ===== supabase/migrations/20261209170000_microorganism_quiz_summary.sql =====
+-- Short explanation (2-3 sentences) shown in the image recognition mode after each answer:
+-- how the organism causes disease and which picture it gives.
+alter table public.microorganisms add column if not exists quiz_summary text not null default '';
+
 -- ===== supabase/seed.sql =====
 -- Initial catalogue: bachelor Geneeskunde, Universiteit Leiden.
 -- Course titles and EC values as supplied by the Medivo team. Use NULL for an EC value that has not been verified;

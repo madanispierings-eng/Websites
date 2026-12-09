@@ -32,6 +32,11 @@ export function MicrobeStudio({ microbes }: { microbes: Microbe[] }) {
   const table = useMemo(() => microbes.filter((m) => m.inTable), [microbes]);
   const categories = useMemo(() => [...new Set(table.map((m) => m.category))], [table]);
   const quizCount = useMemo(() => microbes.filter((m) => m.images.some((i) => i.quiz)).length, [microbes]);
+  // A round in progress (kept in this browser) is offered to continue, also after leaving the page.
+  const [saved, setSaved] = useState<SavedRound | null>(null);
+  useEffect(() => {
+    if (mode === "kies") setSaved(loadRound());
+  }, [mode]);
 
   if (mode === "flashcards") return <Flashcards all={table} categories={categories} onBack={() => setMode("kies")} />;
   if (mode === "overzicht") return <Overzicht all={table} categories={categories} onBack={() => setMode("kies")} />;
@@ -59,7 +64,7 @@ export function MicrobeStudio({ microbes }: { microbes: Microbe[] }) {
             image="/images/onderdelen/micro-organismen-herkenning.webp"
             title="Microorganism Image Recognition"
             body="Je ziet een microscopisch of klinisch beeld en typt welk micro-organisme het is. Wat je fout hebt, komt aan het eind terug."
-            action="Start beeldherkenning"
+            action={saved && saved.i < saved.deck.length ? `Ga verder (beeld ${saved.i + 1} van ${saved.deck.length})` : "Start beeldherkenning"}
             onClick={() => setMode("herkenning")}
           />
         ) : null}
@@ -454,17 +459,51 @@ function isCorrect(typed: string, accepted: string[]) {
   return accepted.some((c) => t === c || (c.length > 4 && distance(t, c) <= Math.max(1, Math.floor(c.length / 8))));
 }
 
+/** A round of image recognition, kept in localStorage so a student can leave and continue later. */
+type SavedRound = { v: 1; filter: string; deck: string[]; i: number; wrong: string[]; score: number; typed: string; result: null | "goed" | "fout" };
+const ROUND_KEY = "medivo:microbe-herkenning";
+
+function loadRound(): SavedRound | null {
+  try {
+    const r = JSON.parse(localStorage.getItem(ROUND_KEY) ?? "null") as SavedRound | null;
+    return r && r.v === 1 && Array.isArray(r.deck) && r.deck.length ? r : null;
+  } catch {
+    return null;
+  }
+}
+function saveRound(r: SavedRound) {
+  try {
+    localStorage.setItem(ROUND_KEY, JSON.stringify(r));
+  } catch {
+    // Private mode or full storage: the round simply is not remembered.
+  }
+}
+
 function Herkenning({ microbes, onBack }: { microbes: Microbe[]; onBack: () => void }) {
   const items = useMemo(() => quizItems(microbes), [microbes]);
   const categories = useMemo(() => [...new Set(items.map((x) => x.microbe.category))], [items]);
-  const [filter, setFilter] = useState("all");
+  // Continue the saved round when all its images still exist; otherwise start fresh.
+  const [initial] = useState(() => {
+    const r = loadRound();
+    if (!r) return null;
+    const byKey = new Map(items.map((x) => [x.key, x]));
+    const deck = r.deck.map((k) => byKey.get(k));
+    const wrong = r.wrong.map((k) => byKey.get(k));
+    if (deck.some((x) => !x) || wrong.some((x) => !x)) return null;
+    return { ...r, deck: deck as QuizItem[], wrong: wrong as QuizItem[] };
+  });
+  const [filter, setFilter] = useState(initial?.filter ?? "all");
   const pool = useMemo(() => (filter === "all" ? items : items.filter((x) => x.microbe.category === filter)), [items, filter]);
-  const [deck, setDeck] = useState<QuizItem[]>(() => shuffle(pool));
-  const [i, setI] = useState(0);
-  const [typed, setTyped] = useState("");
-  const [result, setResult] = useState<null | "goed" | "fout">(null);
-  const [wrong, setWrong] = useState<QuizItem[]>([]);
-  const [score, setScore] = useState(0);
+  const [deck, setDeck] = useState<QuizItem[]>(() => initial?.deck ?? shuffle(pool));
+  const [i, setI] = useState(initial ? Math.min(initial.i, initial.deck.length) : 0);
+  const [typed, setTyped] = useState(initial?.typed ?? "");
+  const [result, setResult] = useState<null | "goed" | "fout">(initial?.result ?? null);
+  const [wrong, setWrong] = useState<QuizItem[]>(initial?.wrong ?? []);
+  const [score, setScore] = useState(initial?.score ?? 0);
+
+  useEffect(() => {
+    saveRound({ v: 1, filter, deck: deck.map((x) => x.key), i, wrong: wrong.map((x) => x.key), score, typed: result ? typed : "", result });
+  }, [filter, deck, i, wrong, score, typed, result]);
   const input = useRef<HTMLInputElement>(null);
   const next = useRef<HTMLButtonElement>(null);
 
@@ -528,7 +567,14 @@ function Herkenning({ microbes, onBack }: { microbes: Microbe[]; onBack: () => v
         <>
           <div className="mb-3 flex items-center justify-between gap-3 text-sm text-muted-ink">
             <span className="tabular-nums">Beeld {i + 1} van {deck.length}</span>
-            <span className="tabular-nums">{score} goed</span>
+            <span className="flex items-center gap-3">
+              <span className="tabular-nums">{score} goed</span>
+              {i > 0 ? (
+                <button type="button" onClick={() => restart()} className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 font-medium text-accent-blue hover:bg-sky">
+                  <RotateCcw className="size-3.5" aria-hidden="true" /> Opnieuw beginnen
+                </button>
+              ) : null}
+            </span>
           </div>
           <div className="h-1.5 overflow-hidden rounded-full bg-sky" aria-hidden="true">
             <div className="h-full rounded-full bg-success transition-[width] duration-300" style={{ width: `${(i / deck.length) * 100}%` }} />
@@ -580,6 +626,9 @@ function Herkenning({ microbes, onBack }: { microbes: Microbe[]; onBack: () => v
                   </p>
                   {item.img.caption ? <p className="mt-1 text-sm leading-relaxed text-navy">{item.img.caption}</p> : null}
                   {item.microbe.characteristics ? <p className="mt-1 text-sm text-muted-ink">{item.microbe.characteristics}</p> : null}
+                  {item.microbe.quizSummary ? (
+                    <RichText text={item.microbe.quizSummary} className="mt-3 border-t border-navy/10 pt-3 text-sm leading-relaxed text-navy" />
+                  ) : null}
                 </div>
               ) : null}
             </div>

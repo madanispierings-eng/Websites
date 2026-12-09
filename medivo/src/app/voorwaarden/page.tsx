@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalDoc, type LegalSection } from "@/components/legal-doc";
-import { company, euro, pricing } from "@/lib/site";
+import { company, pricing } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Algemene voorwaarden",
@@ -55,7 +55,7 @@ const sections: LegalSection[] = [
     title: "Aanbod, prijs en betaling",
     items: [
       <>
-        Je koopt toegang per vak. De prijs staat bij het vak vermeld; op dit moment is dat {euro(pricing.singleCourse)} per vak. Alle
+        Je koopt toegang per vak. De prijs staat bij het vak vermeld. Alle
         prijzen zijn in euro&apos;s en het bedrag dat je bij het afrekenen ziet, is het bedrag dat je betaalt.
       </>,
       "Het is een eenmalige betaling. Er is geen abonnement en er wordt nooit automatisch iets afgeschreven.",

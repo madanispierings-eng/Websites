@@ -43,7 +43,7 @@ export default async function CoursePage({ params }: Props) {
   const base = `/vakken/${course.slug}`;
   const image = courseImage(course.slug);
   const locked = !overview.hasAccess;
-  const price = coursePrice();
+  const price = coursePrice(course.slug);
   const cards = courseCards(overview);
 
   return (
@@ -80,7 +80,7 @@ export default async function CoursePage({ params }: Props) {
               <p className="text-sm text-white/80">
                 {price.original ? (
                   <>
-                    <span className="mr-1.5 rounded-full bg-white/15 px-2 py-0.5 text-xs font-semibold text-white">Lanceerkorting {price.percent}%</span>
+                    <span className="mr-1.5 rounded-full bg-white/15 px-2 py-0.5 text-xs font-semibold text-white">Lanceerkorting {price.percent}%{price.untilLabel ? ` t/m ${price.untilLabel}` : ""}</span>
                     <span className="line-through opacity-70">{price.original}</span> <span className="font-semibold text-white">{price.price}</span>
                   </>
                 ) : (

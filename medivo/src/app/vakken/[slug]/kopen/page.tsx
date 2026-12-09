@@ -59,7 +59,7 @@ export default async function BuyPage({ params, searchParams }: Props) {
 
   const overview = await getCourseOverview(course.id);
   const until = overview.hasAccess ? await accessUntil(course.id) : null;
-  const price = coursePrice();
+  const price = coursePrice(course.slug);
   const allCards = courseCards(overview);
   const cards = allCards.filter((c) => c.n > 0);
   const comingSoon = cards.length < allCards.length;
@@ -111,7 +111,7 @@ export default async function BuyPage({ params, searchParams }: Props) {
                 <div>
                   <h2 id="betalen-titel" className="text-sm font-semibold uppercase tracking-[0.12em] text-muted-ink">{course.title}</h2>
                   {price.original ? (
-                    <p className="mt-3 inline-flex w-fit rounded-full bg-navy px-2.5 py-0.5 text-xs font-semibold text-white">Lanceerkorting {price.percent}%</p>
+                    <p className="mt-3 inline-flex w-fit rounded-full bg-navy px-2.5 py-0.5 text-xs font-semibold text-white">Lanceerkorting {price.percent}%{price.untilLabel ? ` t/m ${price.untilLabel}` : ""}</p>
                   ) : null}
                   <p className="mt-2 flex items-baseline gap-2 text-navy">
                     <span className="text-4xl font-bold tracking-[-0.02em]">{price.price}</span>

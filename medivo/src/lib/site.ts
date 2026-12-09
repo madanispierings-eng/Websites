@@ -74,36 +74,39 @@ export const photoCredits = [
  */
 export const pricing = {
   singleCourse: 34.99,
+  /** Courses with their own regular price (slug → euro). */
+  perCourse: { "mechanisms-of-disease-1": 31.24 } as Record<string, number>,
   accessMonths: 4,
   singleCourseTerms: "eenmalig",
 } as const;
 
 /**
- * Launch offer: a discount on every course during the first days after going live.
- * Set `start` (ISO date, Europe/Amsterdam midnight) on the day the site goes live; null = no offer.
+ * Launch offers: a discount on a course during its first days on sale (slug → offer).
+ * `start` is an ISO date, from midnight Amsterdam time; the offer runs for `days` days.
  */
-export const launchOffer = {
-  start: null as string | null,
-  days: 7,
-  percent: 20,
+export const launchOffers: Record<string, { start: string; days: number; percent: number }> = {
+  "mechanisms-of-disease-1": { start: "2026-12-10", days: 7, percent: 20 },
 };
 
 export function euro(amount: number) {
-  return `€ ${amount.toLocaleString("nl-NL", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `€\u00a0${amount.toLocaleString("nl-NL", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-/** The current price of one course, with the launch discount applied while the offer runs. */
-export function coursePrice(now: Date = new Date()) {
-  const base = pricing.singleCourse;
-  if (launchOffer.start) {
-    const start = new Date(`${launchOffer.start}T00:00:00+01:00`);
-    const end = new Date(start.getTime() + launchOffer.days * 86_400_000);
+/** The current price of one course, with its launch discount applied while the offer runs. */
+export function coursePrice(slug: string, now: Date = new Date()) {
+  const base = pricing.perCourse[slug] ?? pricing.singleCourse;
+  const baseCents = Math.round(base * 100);
+  const offer = launchOffers[slug];
+  if (offer) {
+    const start = new Date(`${offer.start}T00:00:00+01:00`);
+    const end = new Date(start.getTime() + offer.days * 86_400_000);
     if (now >= start && now < end) {
-      const price = Math.floor(base * (100 - launchOffer.percent)) / 100;
-      return { price: euro(price), original: euro(base), percent: launchOffer.percent, until: end, cents: Math.round(price * 100) };
+      const cents = Math.floor((baseCents * (100 - offer.percent)) / 100);
+      const untilLabel = new Date(end.getTime() - 1).toLocaleDateString("nl-NL", { day: "numeric", month: "long", timeZone: "Europe/Amsterdam" });
+      return { price: euro(cents / 100), original: euro(base), percent: offer.percent, until: end, untilLabel, cents };
     }
   }
-  return { price: euro(base), original: null, percent: 0, until: null, cents: Math.round(base * 100) };
+  return { price: euro(base), original: null, percent: 0, until: null, untilLabel: null, cents: baseCents };
 }
 
 /** Where "Koop dit vak" leads: the checkout page, via registration for someone without an account. */

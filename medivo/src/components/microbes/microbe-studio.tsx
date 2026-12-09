@@ -535,9 +535,9 @@ function Herkenning({ microbes, onBack }: { microbes: Microbe[]; onBack: () => v
           </div>
 
           <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]">
-            <a href={item.img.src} target="_blank" rel="noreferrer" className="block bg-[#0d1b2a]" title="Open het beeld groot">
+            <a href={item.img.src} target="_blank" rel="noreferrer" className="block border-b border-line bg-canvas p-3 sm:p-5" title="Open het beeld groot">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img key={item.key} src={item.img.src} alt="Welk micro-organisme zie je?" className="mx-auto max-h-[26rem] w-auto object-contain" />
+              <img key={item.key} src={item.img.src} alt="Welk micro-organisme zie je?" className="mx-auto max-h-[26rem] w-auto rounded-lg object-contain shadow-[var(--shadow-card)]" />
             </a>
             <div className="p-5 sm:p-6">
               <form

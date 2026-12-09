@@ -284,7 +284,7 @@ function Flashcards({ all, categories, onBack }: { all: Microbe[]; categories: s
             <Button type="button" variant="ghost" disabled={i === 0} onClick={() => { setFlipped(false); setI((n) => Math.max(n - 1, 0)); }}>
               <ArrowLeft aria-hidden="true" /> Vorige
             </Button>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
               {!flipped ? (
                 <Button type="button" variant="outline" onClick={() => setFlipped(true)} className="border-line text-navy">
                   <Eye aria-hidden="true" /> Toon antwoord

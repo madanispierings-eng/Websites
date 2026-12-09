@@ -29,6 +29,8 @@ export type Microbe = {
   diagnostics: string;
   treatment: string;
   explanation: string;
+  /** 2-3 sentences shown after each answer in the image recognition mode. */
+  quizSummary: string;
   images: MicrobeImage[];
   /** False for an organism that only appears in the image recognition mode. */
   inTable: boolean;
@@ -47,7 +49,7 @@ export const getMicroorganisms = cache(async (courseId: string): Promise<Microbe
   if (!supabase) return [];
   const { data } = await supabase
     .from("microorganisms")
-    .select("id, slug, category, name, aliases, characteristics, clinical, pathogenesis, host_defense, diagnostics, treatment, explanation, images, in_table")
+    .select("id, slug, category, name, aliases, characteristics, clinical, pathogenesis, host_defense, diagnostics, treatment, explanation, quiz_summary, images, in_table")
     .eq("course_id", courseId)
     .eq("status", "published")
     .order("category_sort", { ascending: true })
@@ -65,6 +67,7 @@ export const getMicroorganisms = cache(async (courseId: string): Promise<Microbe
     diagnostics: r.diagnostics as string,
     treatment: r.treatment as string,
     explanation: (r.explanation as string) ?? "",
+    quizSummary: (r.quiz_summary as string) ?? "",
     images: ((r.images as RawImage[] | null) ?? [])
       .filter((i) => typeof i.path === "string" && i.path)
       .map((i) => ({

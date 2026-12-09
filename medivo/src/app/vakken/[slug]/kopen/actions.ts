@@ -27,6 +27,8 @@ export async function startCheckout(slug: string): Promise<CheckoutState> {
   try {
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
+      // Always charge in euros, the price shown on the site (no local-currency conversion).
+      adaptive_pricing: { enabled: false },
       locale: "nl",
       line_items: [{
         quantity: 1,

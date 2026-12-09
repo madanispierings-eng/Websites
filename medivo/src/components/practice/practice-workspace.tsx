@@ -107,7 +107,10 @@ export function PracticeWorkspace({
 
   const topicTitle = (id: string | null) => topics.flatMap((t) => [t, ...t.children]).find((t) => t.id === id)?.title ?? null;
   const totalQuestions = Object.values(counts).reduce((a, b) => a + b, 0);
-  const topicQuestionCount = topicIds.reduce((a, id) => a + (counts[id] ?? 0), 0);
+  // A chosen theme also covers its subtopics (the server selects those too), so count them once.
+  const topicQuestionCount = [
+    ...new Set(topicIds.flatMap((id) => [id, ...(topics.find((t) => t.id === id)?.children.map((c) => c.id) ?? [])])),
+  ].reduce((a, id) => a + (counts[id] ?? 0), 0);
   const toggleTopic = (id: string) => {
     setMode("topic");
     setTopicIds((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));

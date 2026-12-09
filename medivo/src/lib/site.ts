@@ -75,7 +75,7 @@ export const photoCredits = [
 export const pricing = {
   singleCourse: 34.99,
   /** Courses with their own regular price (slug → euro). */
-  perCourse: { "mechanisms-of-disease-1": 31.24 } as Record<string, number>,
+  perCourse: {} as Record<string, number>,
   accessMonths: 4,
   singleCourseTerms: "eenmalig",
 } as const;

@@ -1,0 +1,593 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Eye, RotateCcw, Search, Shuffle, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { RichText } from "@/components/medications/medication-studio";
+import type { Microbe, MicrobeImage } from "@/lib/data/microorganisms";
+import { cn } from "@/lib/utils";
+
+type Mode = "kies" | "flashcards" | "overzicht" | "herkenning";
+
+/** The five things the student must know of every organism, in the order of the self-study table. */
+const FIELDS = [
+  { key: "clinical", label: "Infection and clinical presentation" },
+  { key: "pathogenesis", label: "Pathogenesis and main virulence factors" },
+  { key: "hostDefense", label: "Host defense disorder" },
+  { key: "diagnostics", label: "Diagnostic tests" },
+  { key: "treatment", label: "Treatment" },
+] as const;
+
+const shuffle = <T,>(arr: T[]): T[] => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+export function MicrobeStudio({ microbes }: { microbes: Microbe[] }) {
+  const [mode, setMode] = useState<Mode>("kies");
+  const table = useMemo(() => microbes.filter((m) => m.inTable), [microbes]);
+  const categories = useMemo(() => [...new Set(table.map((m) => m.category))], [table]);
+  const quizCount = useMemo(() => microbes.filter((m) => m.images.some((i) => i.quiz)).length, [microbes]);
+
+  if (mode === "flashcards") return <Flashcards all={table} categories={categories} onBack={() => setMode("kies")} />;
+  if (mode === "overzicht") return <Overzicht all={table} categories={categories} onBack={() => setMode("kies")} />;
+  if (mode === "herkenning") return <Herkenning microbes={microbes} onBack={() => setMode("kies")} />;
+
+  return (
+    <div>
+      <div className="grid gap-5 md:grid-cols-3">
+        <ModeCard
+          image="/images/onderdelen/flashcards.webp"
+          title="Flashcards"
+          body="Voorop het micro-organisme en wat je ervan moet kennen, achterop de antwoorden met beelden. Oefen tot je ze allemaal kent."
+          action="Start flashcards"
+          onClick={() => setMode("flashcards")}
+        />
+        <ModeCard
+          image="/images/onderdelen/micro-organismen-overzicht.webp"
+          title="Uitleg per micro-organisme"
+          body="Klap een organisme open voor de uitleg, de vijf kolommen van de tabel en de beelden die je moet herkennen."
+          action="Bekijk de uitleg"
+          onClick={() => setMode("overzicht")}
+        />
+        {quizCount > 0 ? (
+          <ModeCard
+            image="/images/onderdelen/micro-organismen-herkenning.webp"
+            title="Microorganism Image Recognition"
+            body="Je ziet een microscopisch of klinisch beeld en typt welk micro-organisme het is. Wat je fout hebt, komt aan het eind terug."
+            action="Start beeldherkenning"
+            onClick={() => setMode("herkenning")}
+          />
+        ) : null}
+      </div>
+      <p className="mt-4 text-sm text-muted-ink">
+        {table.length} micro-organismen in {categories.length} groepen
+        {quizCount > 0 ? `, ${quizCount} met beelden om te herkennen` : ""}.
+      </p>
+    </div>
+  );
+}
+
+function ModeCard({ image, title, body, action, onClick }: { image: string; title: string; body: string; action: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="group flex flex-col overflow-hidden rounded-xl border border-line bg-white text-left shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-lift)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue"
+    >
+      <div className="relative aspect-[16/7] overflow-hidden bg-sky">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={image}
+          alt=""
+          className="absolute inset-0 size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+        />
+      </div>
+      <div className="flex flex-1 flex-col p-6">
+        <h2 className="text-lg font-semibold text-navy">{title}</h2>
+        <p className="mt-1.5 flex-1 text-sm leading-relaxed text-muted-ink">{body}</p>
+        <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-blue">
+          {action}
+          <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
+        </span>
+      </div>
+    </button>
+  );
+}
+
+function BackBar({ onBack, children }: { onBack: () => void; children?: React.ReactNode }) {
+  return (
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <Button type="button" variant="ghost" onClick={onBack} className="text-navy">
+        <ArrowLeft aria-hidden="true" /> Andere modus
+      </Button>
+      {children}
+    </div>
+  );
+}
+
+function GroupSelect({ value, onChange, categories }: { value: string; onChange: (v: string) => void; categories: string[] }) {
+  return (
+    <label className="flex items-center gap-2 text-sm font-medium text-navy">
+      Groep
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-9 rounded-lg border border-input bg-white px-3 text-sm text-navy"
+      >
+        <option value="all">Alle groepen</option>
+        {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+      </select>
+    </label>
+  );
+}
+
+/** A stored image with its caption; opens full size in a new tab, since details in a smear matter. */
+function Figure({ img, className, showCaption = true }: { img: MicrobeImage; className?: string; showCaption?: boolean }) {
+  return (
+    <figure className={cn("overflow-hidden rounded-lg border border-line bg-white", className)}>
+      <a href={img.src} target="_blank" rel="noreferrer" className="block bg-canvas" title="Open het beeld groot">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={img.src} alt={img.caption || "Beeld van het micro-organisme"} loading="lazy" className="mx-auto max-h-72 w-auto object-contain" />
+      </a>
+      {showCaption && (img.caption || img.source) ? (
+        <figcaption className="border-t border-line px-3 py-2 text-xs leading-relaxed text-muted-ink">
+          {img.caption}
+          {img.source ? <span className="block text-[0.7rem] opacity-80">Bron: {img.source}</span> : null}
+        </figcaption>
+      ) : null}
+    </figure>
+  );
+}
+
+function Facts({ m, className }: { m: Microbe; className?: string }) {
+  return (
+    <dl className={cn("space-y-4 text-left", className)}>
+      {FIELDS.map((f) => (
+        <div key={f.key}>
+          <dt className="text-xs font-semibold uppercase tracking-[0.06em] text-blue">{f.label}</dt>
+          <dd className="mt-1 text-[0.95rem] leading-relaxed text-navy"><RichText text={m[f.key]} /></dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+// ---------- flashcards ----------
+
+function Flashcards({ all, categories, onBack }: { all: Microbe[]; categories: string[]; onBack: () => void }) {
+  const [filter, setFilter] = useState<string>("all");
+  const pool = useMemo(() => (filter === "all" ? all : all.filter((m) => m.category === filter)), [all, filter]);
+  const [deck, setDeck] = useState<Microbe[]>(() => shuffle(pool));
+  const [i, setI] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const [known, setKnown] = useState<Set<string>>(new Set());
+
+  const filterRef = useRef(filter);
+  useEffect(() => {
+    if (filterRef.current !== filter) {
+      filterRef.current = filter;
+      setDeck(shuffle(pool));
+      setI(0);
+      setFlipped(false);
+      setKnown(new Set());
+    }
+  }, [filter, pool]);
+
+  const card = deck[i] ?? null;
+  const restart = (cards: Microbe[] = pool) => { setDeck(shuffle(cards)); setI(0); setFlipped(false); setKnown(new Set()); };
+  const advance = (markKnown: boolean) => {
+    if (!card) return;
+    if (markKnown) setKnown((k) => new Set(k).add(card.id));
+    setFlipped(false);
+    setI((n) => n + 1);
+  };
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const t = e.target as HTMLElement;
+      if (t.closest("select, input, textarea, button, a")) return;
+      if (e.key === " " || e.key === "Enter") { e.preventDefault(); setFlipped((f) => !f); }
+      else if (e.key === "ArrowRight") { setFlipped(false); setI((n) => Math.min(n + 1, deck.length)); }
+      else if (e.key === "ArrowLeft") { setFlipped(false); setI((n) => Math.max(n - 1, 0)); }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [deck.length]);
+
+  const done = i >= deck.length;
+  const unknown = deck.filter((m) => !known.has(m.id));
+  const front = card?.images[0];
+
+  return (
+    <div>
+      <BackBar onBack={onBack}>
+        <GroupSelect value={filter} onChange={setFilter} categories={categories} />
+      </BackBar>
+
+      {done ? (
+        <section className="rounded-xl border border-line bg-white p-8 text-center shadow-[var(--shadow-card)]">
+          <span className="mx-auto grid size-12 place-items-center rounded-full bg-success-soft text-success-ink">
+            <Check className="size-6" aria-hidden="true" />
+          </span>
+          <h2 className="mt-3 text-lg font-semibold text-navy">Ronde klaar</h2>
+          <p className="mt-1 text-sm text-muted-ink">Je markeerde {known.size} van {deck.length} als gekend.</p>
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
+            {unknown.length ? (
+              <Button type="button" onClick={() => restart(unknown)} className="font-semibold">
+                <RotateCcw aria-hidden="true" /> Oefen de {unknown.length} overige
+              </Button>
+            ) : null}
+            <Button type="button" variant={unknown.length ? "outline" : "default"} onClick={() => restart()} className="font-semibold">
+              <Shuffle aria-hidden="true" /> Opnieuw, alles
+            </Button>
+          </div>
+        </section>
+      ) : card ? (
+        <>
+          <div className="mb-3 flex items-center justify-between gap-3 text-sm text-muted-ink">
+            <span className="tabular-nums">Kaart {i + 1} van {deck.length}</span>
+            <span className="tabular-nums">{known.size} gekend</span>
+          </div>
+          <div className="h-1.5 overflow-hidden rounded-full bg-sky" aria-hidden="true">
+            <div className="h-full rounded-full bg-success transition-[width] duration-300" style={{ width: `${(i / deck.length) * 100}%` }} />
+          </div>
+
+          <div className="mt-4 rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]">
+            {!flipped ? (
+              <button
+                type="button"
+                onClick={() => setFlipped(true)}
+                className="flex w-full flex-col items-center px-5 py-7 text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue sm:px-8"
+              >
+                <p className="text-xs font-semibold uppercase tracking-[0.06em] text-muted-ink">{card.category}</p>
+                <p className="mt-1 text-2xl font-bold italic text-navy sm:text-3xl">{card.name}</p>
+                {front ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={front.src} alt={front.caption || card.name} className="mt-5 max-h-56 w-auto rounded-lg border border-line object-contain" />
+                ) : null}
+                <p className="mt-6 text-sm font-semibold text-navy">Wat moet je hiervan kennen?</p>
+                <ul className="mt-2 grid w-full max-w-xl gap-1.5 text-left text-sm text-navy sm:grid-cols-2">
+                  {FIELDS.map((f) => (
+                    <li key={f.key} className="rounded-lg border border-dashed border-[#c3d3e6] bg-canvas px-3 py-2">{f.label}</li>
+                  ))}
+                </ul>
+                <p className="mt-5 text-sm text-muted-ink">Tik of druk op spatie om om te draaien</p>
+              </button>
+            ) : (
+              <div className="px-5 py-6 sm:px-8">
+                <button
+                  type="button"
+                  onClick={() => setFlipped(false)}
+                  className="w-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue"
+                >
+                  <p className="text-lg font-semibold italic text-navy">{card.name}</p>
+                  {card.characteristics ? <p className="mt-0.5 text-sm text-muted-ink">{card.characteristics}</p> : null}
+                </button>
+                <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
+                  <Facts m={card} />
+                  {card.images.length ? (
+                    <div className="space-y-3">
+                      {card.images.map((img) => <Figure key={img.src} img={img} />)}
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+            <Button type="button" variant="ghost" disabled={i === 0} onClick={() => { setFlipped(false); setI((n) => Math.max(n - 1, 0)); }}>
+              <ArrowLeft aria-hidden="true" /> Vorige
+            </Button>
+            <div className="flex flex-wrap justify-end gap-2">
+              {!flipped ? (
+                <Button type="button" variant="outline" onClick={() => setFlipped(true)} className="border-line text-navy">
+                  <Eye aria-hidden="true" /> Toon antwoord
+                </Button>
+              ) : null}
+              <Button type="button" variant="outline" onClick={() => advance(false)} className="border-line text-navy">Nog oefenen</Button>
+              <Button type="button" onClick={() => advance(true)} className="font-semibold">
+                <Check aria-hidden="true" /> Ik ken dit
+              </Button>
+            </div>
+          </div>
+        </>
+      ) : (
+        <p className="text-sm text-muted-ink">Geen micro-organismen in deze groep.</p>
+      )}
+    </div>
+  );
+}
+
+// ---------- overview ----------
+
+function Overzicht({ all, categories, onBack }: { all: Microbe[]; categories: string[]; onBack: () => void }) {
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  const needle = q.trim().toLowerCase();
+  const groups = useMemo(
+    () =>
+      categories
+        .map((c) => ({
+          category: c,
+          microbes: all.filter(
+            (m) =>
+              m.category === c &&
+              (!needle ||
+                [m.name, ...m.aliases, m.characteristics, m.clinical, m.pathogenesis, m.hostDefense, m.diagnostics, m.treatment, m.explanation]
+                  .join(" ").toLowerCase().includes(needle)),
+          ),
+        }))
+        .filter((g) => g.microbes.length > 0),
+    [all, categories, needle],
+  );
+
+  const allIds = useMemo(() => groups.flatMap((g) => g.microbes.map((m) => m.id)), [groups]);
+  const allOpen = allIds.length > 0 && allIds.every((id) => open.has(id));
+  const toggle = (id: string) => setOpen((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const isOpen = (id: string) => (needle ? true : open.has(id));
+
+  return (
+    <div>
+      <BackBar onBack={onBack}>
+        <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
+          <label className="relative min-w-0 flex-1 sm:max-w-xs">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-ink" aria-hidden="true" />
+            <span className="sr-only">Zoek een micro-organisme</span>
+            <input
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Zoek op naam, ziekte of middel…"
+              className="h-10 w-full rounded-lg border border-input bg-white pl-9 pr-3 text-sm text-navy"
+            />
+          </label>
+          {!needle ? (
+            <Button type="button" variant="outline" onClick={() => setOpen(allOpen ? new Set() : new Set(allIds))} className="h-10 shrink-0 border-line text-navy">
+              {allOpen ? "Alles inklappen" : "Alles uitklappen"}
+            </Button>
+          ) : null}
+        </div>
+      </BackBar>
+
+      {groups.length === 0 ? (
+        <p className="text-sm text-muted-ink">Geen micro-organismen gevonden voor “{q}”.</p>
+      ) : (
+        <div className="space-y-7">
+          {groups.map((g) => (
+            <section key={g.category} aria-label={g.category}>
+              <h2 className="text-sm font-semibold uppercase tracking-[0.06em] text-muted-ink">{g.category}</h2>
+              <ul className="mt-3 space-y-2">
+                {g.microbes.map((m) => {
+                  const expanded = isOpen(m.id);
+                  return (
+                    <li key={m.id} className="overflow-hidden rounded-xl border border-line bg-white shadow-[var(--shadow-card)]">
+                      <button
+                        type="button"
+                        onClick={() => toggle(m.id)}
+                        aria-expanded={expanded}
+                        className="flex w-full items-center gap-3 px-4 py-3.5 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent-blue sm:px-5"
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="block font-semibold italic text-navy">{m.name}</span>
+                          {m.characteristics ? <span className="mt-0.5 block text-sm text-muted-ink">{m.characteristics}</span> : null}
+                        </span>
+                        <ChevronDown className={cn("size-5 shrink-0 text-muted-ink transition-transform duration-200", expanded && "rotate-180")} aria-hidden="true" />
+                      </button>
+                      {expanded ? (
+                        <div className="border-t border-line px-4 pb-5 pt-4 sm:px-5">
+                          {m.images.length ? (
+                            <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                              {m.images.map((img) => <Figure key={img.src} img={img} />)}
+                            </div>
+                          ) : null}
+                          {m.explanation ? (
+                            <>
+                              <p className="text-xs font-semibold uppercase tracking-[0.06em] text-muted-ink">Uitleg</p>
+                              <RichText text={m.explanation} className="mt-1 text-base leading-relaxed text-navy" />
+                            </>
+                          ) : null}
+                          <Facts m={m} className="mt-5 rounded-lg border border-line bg-canvas p-4 sm:p-5" />
+                        </div>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------- image recognition ----------
+
+function normalise(s: string) {
+  return s
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[.,;:()'"/-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function distance(a: string, b: string) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+/** Abbreviates the genus ("staphylococcus aureus" also counts as "s aureus"). */
+function variants(name: string): string[] {
+  const n = normalise(name);
+  const parts = n.split(" ");
+  return parts.length === 2 ? [n, `${parts[0][0]} ${parts[1]}`] : [n];
+}
+
+type QuizItem = { key: string; microbe: Microbe; img: MicrobeImage; answer: string; accepted: string[] };
+
+function quizItems(microbes: Microbe[]): QuizItem[] {
+  return microbes.flatMap((m) =>
+    m.images
+      .filter((img) => img.quiz)
+      .map((img) => {
+        const answer = img.answer ?? m.name;
+        // A combined row ("A / B") accepts each part, unless the image names its own species.
+        const names = img.answer ? [img.answer, ...img.answerAliases] : [m.name, ...m.name.split(" / "), ...m.aliases];
+        return { key: `${m.id}:${img.src}`, microbe: m, img, answer, accepted: [...new Set(names.flatMap(variants))] };
+      }),
+  );
+}
+
+function isCorrect(typed: string, accepted: string[]) {
+  const t = normalise(typed);
+  if (!t) return false;
+  return accepted.some((c) => t === c || (c.length > 4 && distance(t, c) <= Math.max(1, Math.floor(c.length / 8))));
+}
+
+function Herkenning({ microbes, onBack }: { microbes: Microbe[]; onBack: () => void }) {
+  const items = useMemo(() => quizItems(microbes), [microbes]);
+  const categories = useMemo(() => [...new Set(items.map((x) => x.microbe.category))], [items]);
+  const [filter, setFilter] = useState("all");
+  const pool = useMemo(() => (filter === "all" ? items : items.filter((x) => x.microbe.category === filter)), [items, filter]);
+  const [deck, setDeck] = useState<QuizItem[]>(() => shuffle(pool));
+  const [i, setI] = useState(0);
+  const [typed, setTyped] = useState("");
+  const [result, setResult] = useState<null | "goed" | "fout">(null);
+  const [wrong, setWrong] = useState<QuizItem[]>([]);
+  const [score, setScore] = useState(0);
+  const input = useRef<HTMLInputElement>(null);
+  const next = useRef<HTMLButtonElement>(null);
+
+  const restart = (list: QuizItem[] = pool) => { setDeck(shuffle(list)); setI(0); setTyped(""); setResult(null); setWrong([]); setScore(0); };
+  const filterRef = useRef(filter);
+  useEffect(() => {
+    if (filterRef.current !== filter) { filterRef.current = filter; restart(); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filter, pool]);
+
+  useEffect(() => {
+    if (result) next.current?.focus({ preventScroll: true });
+    else input.current?.focus({ preventScroll: true });
+  }, [result, i]);
+
+  const item = deck[i] ?? null;
+  const done = i >= deck.length;
+
+  const check = (giveUp = false) => {
+    if (!item || result) return;
+    if (!giveUp && !typed.trim()) return;
+    const ok = !giveUp && isCorrect(typed, item.accepted);
+    setResult(ok ? "goed" : "fout");
+    if (ok) setScore((s) => s + 1);
+    else setWrong((w) => [...w, item]);
+  };
+  const advance = () => { setI((n) => n + 1); setTyped(""); setResult(null); };
+
+  return (
+    <div>
+      <BackBar onBack={onBack}>
+        <GroupSelect value={filter} onChange={setFilter} categories={categories} />
+      </BackBar>
+
+      {done ? (
+        <section className="rounded-xl border border-line bg-white p-8 text-center shadow-[var(--shadow-card)]">
+          <span className="mx-auto grid size-12 place-items-center rounded-full bg-success-soft text-success-ink">
+            <Check className="size-6" aria-hidden="true" />
+          </span>
+          <h2 className="mt-3 text-lg font-semibold text-navy">Ronde klaar</h2>
+          <p className="mt-1 text-sm text-muted-ink">Je herkende {score} van de {deck.length} beelden.</p>
+          {wrong.length ? (
+            <ul className="mx-auto mt-4 max-w-md space-y-1 text-left text-sm text-navy">
+              {[...new Set(wrong.map((w) => w.answer))].map((n) => (
+                <li key={n} className="flex items-center gap-2"><X className="size-4 shrink-0 text-danger" aria-hidden="true" /><span className="italic">{n}</span></li>
+              ))}
+            </ul>
+          ) : null}
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
+            {wrong.length ? (
+              <Button type="button" onClick={() => restart(wrong)} className="font-semibold">
+                <RotateCcw aria-hidden="true" /> Oefen de {wrong.length} foute opnieuw
+              </Button>
+            ) : null}
+            <Button type="button" variant={wrong.length ? "outline" : "default"} onClick={() => restart()} className="font-semibold">
+              <Shuffle aria-hidden="true" /> Nieuwe ronde
+            </Button>
+          </div>
+        </section>
+      ) : item ? (
+        <>
+          <div className="mb-3 flex items-center justify-between gap-3 text-sm text-muted-ink">
+            <span className="tabular-nums">Beeld {i + 1} van {deck.length}</span>
+            <span className="tabular-nums">{score} goed</span>
+          </div>
+          <div className="h-1.5 overflow-hidden rounded-full bg-sky" aria-hidden="true">
+            <div className="h-full rounded-full bg-success transition-[width] duration-300" style={{ width: `${(i / deck.length) * 100}%` }} />
+          </div>
+
+          <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]">
+            <a href={item.img.src} target="_blank" rel="noreferrer" className="block bg-[#0d1b2a]" title="Open het beeld groot">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img key={item.key} src={item.img.src} alt="Welk micro-organisme zie je?" className="mx-auto max-h-[26rem] w-auto object-contain" />
+            </a>
+            <div className="p-5 sm:p-6">
+              <form
+                onSubmit={(e) => { e.preventDefault(); if (result) advance(); else check(); }}
+                className="flex flex-col gap-2 sm:flex-row"
+              >
+                <label className="min-w-0 flex-1">
+                  <span className="sr-only">Welk micro-organisme is dit?</span>
+                  <input
+                    ref={input}
+                    value={typed}
+                    onChange={(e) => setTyped(e.target.value)}
+                    disabled={!!result}
+                    autoComplete="off"
+                    autoCapitalize="off"
+                    spellCheck={false}
+                    placeholder="Welk micro-organisme is dit?"
+                    className={cn(
+                      "h-11 w-full rounded-lg border bg-white px-3 text-base text-navy",
+                      result === "goed" ? "border-success bg-success-soft" : result === "fout" ? "border-danger bg-danger-soft" : "border-input",
+                    )}
+                  />
+                </label>
+                {!result ? (
+                  <div className="flex gap-2">
+                    <Button type="submit" disabled={!typed.trim()} className="h-11 flex-1 font-semibold sm:flex-none">Controleer</Button>
+                    <Button type="button" variant="outline" onClick={() => check(true)} className="h-11 border-line text-navy">Weet ik niet</Button>
+                  </div>
+                ) : (
+                  <Button ref={next} type="submit" className="h-11 font-semibold">
+                    {i + 1 < deck.length ? "Volgende" : "Bekijk resultaat"} <ArrowRight aria-hidden="true" />
+                  </Button>
+                )}
+              </form>
+              {result ? (
+                <div className={cn("mt-4 rounded-lg border p-4", result === "goed" ? "border-success bg-success-soft" : "border-danger bg-danger-soft")} role="status">
+                  <p className="font-semibold text-navy">
+                    {result === "goed" ? "Goed! " : "Het juiste antwoord: "}
+                    <span className="italic">{item.answer}</span>
+                  </p>
+                  {item.img.caption ? <p className="mt-1 text-sm leading-relaxed text-navy">{item.img.caption}</p> : null}
+                  {item.microbe.characteristics ? <p className="mt-1 text-sm text-muted-ink">{item.microbe.characteristics}</p> : null}
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </>
+      ) : (
+        <p className="text-sm text-muted-ink">Geen beelden in deze groep.</p>
+      )}
+    </div>
+  );
+}

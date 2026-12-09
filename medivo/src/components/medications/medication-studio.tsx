@@ -94,7 +94,7 @@ function Inline({ text }: { text: string }) {
  * Renders a medication text field: paragraphs (blank line), "### " subheadings and "- " bullet lists,
  * with inline **bold**. Plain one-line texts render exactly as before.
  */
-function RichText({ text, className }: { text: string; className?: string }) {
+export function RichText({ text, className }: { text: string; className?: string }) {
   const blocks = text.trim().split(/\n\s*\n/);
   return (
     <div className={cn("space-y-2.5", className)}>

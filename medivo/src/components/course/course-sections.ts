@@ -85,6 +85,8 @@ const pitches: Record<string, string> = {
     "Alle ziektebeelden van de lijst, uitgewerkt op het niveau dat je voor het tentamen moet kennen. Met flashcards en tentamencasussen om mee te oefenen.",
   anatomie:
     "Per practicum de structuren die je moet kennen, en oefenen op anatomische platen. Wat je fout hebt, komt vaker terug.",
+  "micro-organismen":
+    "Alle micro-organismen van de Selfstudy Table, per organisme uitgewerkt: klinisch beeld, pathogenese en virulentiefactoren, afweerstoornis, diagnostiek en behandeling. Te oefenen als flashcards en met beeldherkenning op microscopie- en klinische beelden.",
   voortgang: "Je voortgang per onderwerp: hoeveel van de stof je hebt doorgewerkt en hoe goed het oefenen gaat.",
 };
 
@@ -96,6 +98,7 @@ export function courseCards(o: CourseOverview): CourseCard[] {
     ...courseSections.map((s) => ({ key: s.key as string, title: s.title, body: s.body, pitch: pitches[s.key], image: s.image, n: s.count(o), countLabel: s.countLabel })),
     ...extra("kernmedicatie", "Kernmedicatielijst", "De kernmedicatie van dit vak, als flashcards of met uitleg.", "/images/onderdelen/kernmedicatie.webp", o.coreMeds, "middel", "middelen"),
     ...extra("ziektebeelden", "Ziektebeelden", "Alle ziektebeelden van het vak, met uitleg op het niveau dat je moet kennen, flashcards en oefencasussen.", "/images/onderdelen/ziektebeelden.webp", o.disorders, "ziektebeeld", "ziektebeelden"),
+    ...extra("micro-organismen", "Essential Microorganisms", "Alle micro-organismen die je moet kennen: flashcards, uitleg per organisme en beeldherkenning.", "/images/onderdelen/micro-organismen.webp", o.microbes, "micro-organisme", "micro-organismen"),
     ...extra("anatomie", "Anatomie", "Per practicum: wat je moet kennen, en oefenen op anatomische platen.", "/images/onderdelen/anatomie.webp", o.anatomyUnits, "practicum", "practica"),
   ];
 }

@@ -62,6 +62,9 @@ export const photoCredits = [
   { file: "onderdelen/kernmedicatie.webp", what: "medicijnen uit een potje", author: "Towfiqu barbhuiya", url: "https://unsplash.com/photos/w8p9cQDLX7I" },
   { file: "onderdelen/kernmedicatie-uitleg.webp", what: "apotheker bij de medicijnkast", author: "National Cancer Institute", url: "https://unsplash.com/photos/byGTytEGjBo" },
   { file: "onderdelen/ziektebeelden.webp", what: "iemand met buikpijn", author: "Sasun Bughdaryan", url: "https://unsplash.com/photos/_cJT-w00-VE" },
+  { file: "onderdelen/micro-organismen.webp", what: "kweekplaten met bacteriekolonies", author: "masakazu sasaki", url: "https://unsplash.com/photos/8RlYfDUtOkw" },
+  { file: "onderdelen/micro-organismen-overzicht.webp", what: "petrischaal met kolonies", author: "Michael Schiffer", url: "https://unsplash.com/photos/13UugSL9q7A" },
+  { file: "onderdelen/micro-organismen-herkenning.webp", what: "objectieven van een microscoop", author: "Yassine Khalfalli", url: "https://unsplash.com/photos/_c70Nhh6p44" },
   { file: "onderdelen/anatomie.webp", what: "plaat van de a. mesenterica superior (publiek domein)", author: "Carl Toldt, An Atlas of Human Anatomy (1919)", url: "https://archive.org/details/atlasofhumananat56told" },
 ] as const;
 

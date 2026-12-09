@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Bone, Pill, Stethoscope } from "lucide-react";
+import { ArrowLeft, Bone, Microscope, Pill, Stethoscope } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { courseSections } from "@/components/course/course-sections";
 import { TabScroller } from "@/components/course/tab-scroller";
@@ -16,6 +16,7 @@ export async function CourseSubheader({ course, active, title, intro }: { course
     ...courseSections.map((s) => ({ key: s.key as string, title: s.title, icon: s.icon })),
     ...(overview.coreMeds > 0 || active === "kernmedicatie" ? [{ key: "kernmedicatie", title: "Kernmedicatielijst", icon: Pill }] : []),
     ...(overview.disorders > 0 || active === "ziektebeelden" ? [{ key: "ziektebeelden", title: "Ziektebeelden", icon: Stethoscope }] : []),
+    ...(overview.microbes > 0 || active === "micro-organismen" ? [{ key: "micro-organismen", title: "Essential Microorganisms", icon: Microscope }] : []),
     ...(overview.anatomyUnits > 0 || active === "anatomie" ? [{ key: "anatomie", title: "Anatomie", icon: Bone }] : []),
   ];
   return (

@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { getCourse } from "@/lib/data/catalog";
+import { isForSale } from "@/components/course/course-sections";
 import { getCourseOverview } from "@/lib/data/learning";
 import { getStripe } from "@/lib/payments/stripe";
 import { siteUrl } from "@/lib/env";
@@ -15,7 +16,9 @@ export async function startCheckout(slug: string): Promise<CheckoutState> {
   const [viewer, course] = await Promise.all([getViewer(), getCourse(slug)]);
   if (!course) return { error: "Dit vak bestaat niet (meer)." };
   if (!viewer?.user.email) redirect(`/inloggen?volgende=${encodeURIComponent(`/vakken/${slug}/kopen`)}`);
-  if ((await getCourseOverview(course.id)).hasAccess) redirect(`/vakken/${slug}/kopen`);
+  const overview = await getCourseOverview(course.id);
+  if (overview.hasAccess) redirect(`/vakken/${slug}/kopen`);
+  if (!isForSale(overview)) return { error: "Dit vak is nog niet te koop." };
 
   const stripe = getStripe();
   if (!stripe) return { error: "Betalen is op dit moment nog niet mogelijk. Probeer het later opnieuw." };

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight, FileText, GraduationCap, Landmark, Lock } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { courseCards } from "@/components/course/course-sections";
+import { courseCards, isForSale } from "@/components/course/course-sections";
 import { StudyProgress } from "@/components/course/study-progress";
 import { VisitBeacon } from "@/components/course/visit-beacon";
 import { EmptyState } from "@/components/empty-state";
@@ -69,7 +69,9 @@ export default async function CoursePage({ params }: Props) {
             {course.description ??
               `Studiemateriaal voor ${course.title}, ${yearLabel(course.studyYear).toLowerCase()} van de ${course.program.charAt(0).toLowerCase()}${course.program.slice(1)} aan de ${course.university}.`}
           </p>
-          {locked ? (
+          {locked && !isForSale(overview) ? (
+            <p className="mt-6 inline-flex w-fit rounded-full bg-white/15 px-3 py-1 text-sm font-semibold text-white">Binnenkort te koop</p>
+          ) : locked ? (
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
                 href={buyHref(course.slug, Boolean(viewer))}

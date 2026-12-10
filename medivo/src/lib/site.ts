@@ -90,7 +90,7 @@ export const comingSoon: readonly string[] = ["vraagstukken-voortplanting-en-vro
  * rounded down, so it never overstates the discount).
  */
 export const launchOffers: Record<string, { start: string; days: number } & ({ percent: number } | { price: number })> = {
-  "mechanisms-of-disease-1": { start: "2026-12-10", days: 7, price: 24.99 },
+  "mechanisms-of-disease-1": { start: "2026-12-10", days: 11, price: 24.99 },
 };
 
 export function euro(amount: number) {

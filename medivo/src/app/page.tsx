@@ -54,7 +54,7 @@ export default async function HomePage() {
             </Reveal>
             <Reveal delay={0.06}>
               <p className="mt-5 text-lg leading-relaxed text-muted-ink">
-                Samenvattingen, leerdoelen, oude tentamens en oefenvragen voor alle vakken van de bachelor Geneeskunde aan de
+                Samenvattingen, leerdoelen, oefententamens en oefenvragen voor alle vakken van de bachelor Geneeskunde aan de
                 Universiteit Leiden.
               </p>
               <ul className="mt-6 space-y-2.5">

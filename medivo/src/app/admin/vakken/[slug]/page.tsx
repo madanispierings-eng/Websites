@@ -56,7 +56,7 @@ export default async function AdminCoursePage({ params }: { params: Promise<{ sl
         </div>
       </Panel>
 
-      <Panel id="tentamens" title="Oude tentamens" description="Alleen tentamens die je zelf hebt gemaakt of waarvoor je toestemming hebt. Koppel vragen aan een tentamen via het vraagformulier.">
+      <Panel id="tentamens" title="Oefententamens" description="Alleen tentamens die je zelf hebt gemaakt of waarvoor je toestemming hebt. Koppel vragen aan een tentamen via het vraagformulier.">
         {exams.length ? (
           <ul className="space-y-3">
             {exams.map((e) => (

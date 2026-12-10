@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!course) return {};
   return {
     title: course.title,
-    description: `${course.title} (${yearLabel(course.studyYear).toLowerCase()}, bachelor Geneeskunde Leiden): samenvatting, leerdoelen, oude tentamens, flashcards en oefenvragen.`,
+    description: `${course.title} (${yearLabel(course.studyYear).toLowerCase()}, bachelor Geneeskunde Leiden): samenvatting, leerdoelen, oefententamens, flashcards en oefenvragen.`,
     alternates: { canonical: `/vakken/${course.slug}` },
   };
 }

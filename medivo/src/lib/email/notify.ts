@@ -30,7 +30,8 @@ export async function notifyContactMessage(m: ContactNotice): Promise<void> {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: `${site.name} contactformulier <${site.email}>`,
+        // A separate sender address: mail "from" the mailbox to itself, sent by another server, looks spoofed to iCloud.
+        from: `${site.name} contactformulier <meldingen@mijnmedivo.nl>`,
         to: [site.email],
         reply_to: m.email,
         subject: `Contact: ${m.subject}`.slice(0, 200),

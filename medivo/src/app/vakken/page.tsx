@@ -21,7 +21,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
         Bachelor Geneeskunde&nbsp;· Universiteit Leiden
       </h1>
       <p className="mt-3 max-w-2xl text-muted-ink">
-        Kies een vak en ga naar de samenvattingen, leerdoelen, oude tentamens en oefenvragen.
+        Kies een vak en ga naar de samenvattingen, leerdoelen, oefententamens en oefenvragen.
       </p>
       <CourseBrowser courses={courses} initialYear={initialYear} />
       {courses.some((c) => c.ec === null) ? (

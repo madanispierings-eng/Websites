@@ -13,7 +13,7 @@ import type { FinishedSession, PracticeApi, PracticeExam, PracticeMode, Question
 import type { TopicNode } from "@/lib/data/types";
 import { cn } from "@/lib/utils";
 
-/** What the student picks in de oefenkiezer. Oude tentamens staan apart op hun eigen pagina. */
+/** What the student picks in de oefenkiezer. Oefententamens staan apart op hun eigen pagina. */
 export type WorkspaceMode = PracticeMode;
 
 type StartOpts = {
@@ -162,7 +162,7 @@ export function PracticeWorkspace({
     });
   }
 
-  // Arriving from "Oude tentamens" with a chosen exam: start that exam straight away, as an exam
+  // Arriving from "Oefententamens" with a chosen exam: start that exam straight away, as an exam
   // (feedback and review at the end) without a timer, instead of showing the mode picker.
   const autoStarted = useRef(false);
   const [autoStart, setAutoStart] = useState(Boolean(initialExamId));
@@ -196,7 +196,7 @@ export function PracticeWorkspace({
     setShowTopics(false);
   }, [api, resumable, resuming]);
 
-  // Alleen de "?tentamen=…"-deeplink (vanaf Oude tentamens) springt direct terug in een lopend
+  // Alleen de "?tentamen=…"-deeplink (vanaf Oefententamens) springt direct terug in een lopend
   // tentamen. Op de gewone oefenpagina openen we nooit automatisch een sessie: de student komt op
   // het moduskeuzescherm, met daarboven een knop om door te gaan waar hij was gebleven.
   const canAutoResume = Boolean(resumable) && Boolean(initialExamId) && resumeMatchesExam;
@@ -404,7 +404,7 @@ export function PracticeWorkspace({
             starting={starting}
             onBegin={() => { const o = examIntro.opts; setExamIntro(null); startSessionWith(o); }}
             onCancel={() => {
-              // Opened from "Oude tentamens": cancelling goes back there, not to the practice picker.
+              // Opened from "Oefententamens": cancelling goes back there, not to the practice picker.
               if (initialExamId) return router.push(pathname.replace(/\/oefenen$/, "/tentamens"));
               setExamIntro(null); setAutoStart(false); autoStarted.current = false;
             }}

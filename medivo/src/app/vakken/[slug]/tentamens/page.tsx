@@ -24,7 +24,7 @@ const typeLabel: Record<Exam["examType"], string> = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const course = await getCourse((await params).slug);
-  return course ? { title: `Oude tentamens ${course.title}`, alternates: { canonical: `/vakken/${course.slug}/tentamens` } } : {};
+  return course ? { title: `Oefententamens ${course.title}`, alternates: { canonical: `/vakken/${course.slug}/tentamens` } } : {};
 }
 
 /** "Vraagstukken Buik Oefententamen 2" → "Oefententamen 2": the course name is already on the page. */
@@ -61,8 +61,8 @@ export default async function ExamsPage({ params }: Props) {
       <CourseSubheader
         course={course}
         active="tentamens"
-        title="Oude tentamens"
-        intro="Oefententamens die aansluiten op de stof: dezelfde opbouw, vraagtypes en moeilijkheidsgraad als het echte tentamen."
+        title="Oefententamens"
+        intro="Complete oefententamens, gebaseerd op oude tentamenvragen: dezelfde opbouw, vraagtypes en moeilijkheidsgraad als het echte tentamen."
       />
       <div className={cn(container, "py-8 lg:py-10")}>
         {exams.length ? (

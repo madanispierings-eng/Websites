@@ -53,14 +53,14 @@ export default async function PracticePage({ params, searchParams }: Props) {
       {review ? (
         <CourseSubheader course={course} active="voortgang" title={review.mode === "exam" ? "Tentamen inzien" : "Sessie inzien"} />
       ) : exam ? (
-        // A chosen exam opens here too, but it is a tentamen: show it under "Oude tentamens", not as practice.
+        // A chosen exam opens here too, but it is a tentamen: show it under "Oefententamens", not as practice.
         <CourseSubheader course={course} active="tentamens" title={examTitle(exam)} />
       ) : (
         <CourseSubheader
           course={course}
           active="oefenen"
           title="Oefenen"
-          intro="Kies een onderwerp en test je kennis. Na elk antwoord lees je waarom het klopt of niet. Oude tentamens vind je op het tabblad Tentamens."
+          intro="Kies een onderwerp en test je kennis. Na elk antwoord lees je waarom het klopt of niet. Complete tentamens vind je op het tabblad Oefententamens."
         />
       )}
       {/* Wider than the default container so the "lees de theorie" panel next to a question has room. */}

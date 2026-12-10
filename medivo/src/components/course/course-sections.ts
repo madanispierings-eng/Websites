@@ -33,8 +33,8 @@ export const courseSections: CourseSection[] = [
   },
   {
     key: "tentamens",
-    title: "Oude tentamens",
-    body: "Complete tentamens, in de originele vorm.",
+    title: "Oefententamens",
+    body: "Complete tentamens, gebaseerd op oude tentamenvragen.",
     icon: ClipboardList,
     image: "/images/onderdelen/tentamens.webp",
     count: (o) => o.exams,
@@ -77,7 +77,7 @@ const pitches: Record<string, string> = {
     "Alle colleges uitgewerkt tot één samenhangende samenvatting, met figuren, formules en rekenvoorbeelden. De moeilijke onderwerpen worden stap voor stap uitgelegd en elk college sluit af met de kern en controlevragen.",
   leerdoelen: "Alle officiële leerdoelen van het vak per onderwerp, met uitleg waar dat helpt. Vink af wat je beheerst, zodat je ziet wat nog openstaat.",
   tentamens:
-    "Oefententamens en oude tentamens in de vorm van het echte tentamen, met dezelfde vraagtypen en tijdsdruk. Bij elke vraag lees je waarom het goede antwoord klopt.",
+    "Complete oefententamens in de vorm van het echte tentamen, gebaseerd op oude tentamenvragen, met dezelfde vraagtypen en tijdsdruk. Bij elke vraag lees je waarom het goede antwoord klopt.",
   flashcards: "De kennis die je paraat moet hebben als flashcards per onderwerp. Kaarten die je nog niet zeker weet, komen vaker terug.",
   oefenen: "Tentamenvragen per onderwerp, met uitleg bij elk antwoord. Zo oefen je gericht op de onderwerpen waar je nog punten laat liggen.",
   kernmedicatie: "De kernmedicatielijst van het vak, per middel uitgewerkt: werking, indicaties en belangrijkste bijwerkingen. Te oefenen als flashcards.",

@@ -81,7 +81,7 @@ export const pricing = {
 } as const;
 
 /** Courses with content that are not sold yet: shown as "Binnenkort te koop" (slugs). */
-export const comingSoon: readonly string[] = ["vraagstukken-voortplanting-en-vroege-levensfasen", "van-basis-tot-homeostase"];
+export const comingSoon: readonly string[] = ["vraagstukken-voortplanting-en-vroege-levensfasen", "van-basis-tot-homeostase", "vraagstukken-buik"];
 
 /**
  * Launch offers: a discount on a course during its first days on sale (slug → offer).

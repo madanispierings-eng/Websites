@@ -795,6 +795,30 @@ end $$;
 set local request.jwt.claim.sub = 'aaaaaaaa-0000-4000-8000-000000000001';
 do $$ begin
   if (select count(*) from public.purchases) <> 0 then raise exception 'FAIL: student reads other purchases'; end if;
+  -- Reviews: only after buying the course, and never by a direct insert.
+  begin
+    perform public.submit_course_review((select id from public.courses where slug = 'van-mens-tot-cel'), 9, 'Top', null, true);
+    raise exception 'FAIL: review without purchase';
+  exception when insufficient_privilege then null; end;
+  begin
+    insert into public.course_reviews (user_id, course_id, rating) values (auth.uid(), (select id from public.courses limit 1), 10);
+    raise exception 'FAIL: direct review insert';
+  exception when insufficient_privilege then null; end;
+end $$;
+set local request.jwt.claim.sub = 'dddddddd-0000-4000-8000-000000000002';
+do $$ begin
+  perform public.submit_course_review((select id from public.courses where slug = 'van-mens-tot-cel'), 8, '  Heel fijn  ', 'Sanne', true);
+  perform public.submit_course_review((select id from public.courses where slug = 'van-mens-tot-cel'), 9, 'Nog beter', '', false);
+  if (select count(*) from public.course_reviews) <> 1 then raise exception 'FAIL: review not saved once'; end if;
+  if (select rating from public.course_reviews) <> 9 or (select display_name from public.course_reviews) is not null then raise exception 'FAIL: review not updated'; end if;
+  begin
+    perform public.submit_course_review((select id from public.courses where slug = 'van-mens-tot-cel'), 11, null, null, false);
+    raise exception 'FAIL: rating out of range';
+  exception when check_violation then null; end;
+end $$;
+set local request.jwt.claim.sub = 'aaaaaaaa-0000-4000-8000-000000000001';
+do $$ begin
+  if (select count(*) from public.course_reviews) <> 0 then raise exception 'FAIL: student reads other reviews'; end if;
 end $$;
 reset role;
 -- Deleting the account keeps the purchase as a fiscal record, without the user.

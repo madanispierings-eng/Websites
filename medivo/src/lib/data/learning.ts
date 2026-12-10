@@ -185,3 +185,28 @@ export const getObjectiveExplanations = cache(async (courseId: string): Promise<
   }
   return out;
 });
+
+export type CoursePreview = {
+  topicId: string;
+  objectiveId: string | null;
+  title: string;
+  blocks: ContentBlock[];
+  imageUrls: Record<string, string>;
+};
+
+/** The free look inside a course ("Gratis kijkje"): one lecture from the summary, readable by everyone. */
+export const getCoursePreview = cache(async (courseId: string): Promise<CoursePreview | null> => {
+  const supabase = await createClient();
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from("course_previews")
+    .select("topic_id, objective_id, title, summary")
+    .eq("course_id", courseId)
+    .eq("status", "published")
+    .maybeSingle();
+  if (error) throw new Error(`Gratis kijkje kon niet worden geladen: ${error.message}`);
+  if (!data) return null;
+  const blocks = blocksSchema.safeParse(data.summary);
+  if (!blocks.success) return null;
+  return { topicId: data.topic_id, objectiveId: data.objective_id, title: data.title, blocks: blocks.data, imageUrls: imageUrlsFor(blocks.data) };
+});

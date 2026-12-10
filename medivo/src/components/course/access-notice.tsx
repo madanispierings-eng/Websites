@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getCourseOverview } from "@/lib/data/learning";
+import { getCourseOverview, getCoursePreview } from "@/lib/data/learning";
 import { buyHref as buyLink, coursePrice } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { courseCards, isForSale, sectionPitch } from "./course-sections";
@@ -18,7 +18,7 @@ export async function AccessNotice({
   signedIn: boolean;
   next: string;
 }) {
-  const overview = await getCourseOverview(course.id);
+  const [overview, preview] = await Promise.all([getCourseOverview(course.id), getCoursePreview(course.id)]);
   const cards = courseCards(overview);
   const sectionKey = next.split("/").filter(Boolean).pop() ?? "samenvatting";
   const current = cards.find((c) => c.key === sectionKey);
@@ -84,6 +84,14 @@ export async function AccessNotice({
         ) : (
           <p className="mt-6 rounded-lg border border-line bg-white px-4 py-3 text-sm font-semibold text-navy">Binnenkort te koop</p>
         )}
+        {preview ? (
+          <Link
+            href={`/vakken/${course.slug}/gratis-kijkje`}
+            className="mt-3 inline-flex h-12 items-center justify-center rounded-lg border border-line bg-white px-6 font-semibold text-navy transition-colors hover:bg-sky/50"
+          >
+            Neem een gratis kijkje
+          </Link>
+        ) : null}
         {!signedIn ? (
           <p className="mt-auto pt-6 text-sm text-muted-ink">
             Heb je dit vak al gekocht?{" "}

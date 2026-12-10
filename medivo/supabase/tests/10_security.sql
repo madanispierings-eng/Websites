@@ -398,6 +398,13 @@ begin
   end;
 end $$;
 
+-- ---- free previews: only published ones are readable ----
+reset role;
+insert into public.course_previews (course_id, topic_id, title, status, reviewed_at)
+select c.id, (select t.id from public.topics t where t.course_id = c.id limit 1), 'Kijkje ' || c.slug,
+       case when c.slug = 'van-cel-tot-molecuul' then 'published' else 'draft' end::public.publication_status, now()
+from public.courses c where exists (select 1 from public.topics t where t.course_id = c.id) order by c.slug = 'van-cel-tot-molecuul' desc limit 2;
+
 -- ---- anonymous visitors ----
 reset request.jwt.claim.sub;
 set local role anon;
@@ -406,6 +413,12 @@ declare n int;
 begin
   select count(*) into n from public.courses;
   if n <> 15 then raise exception 'FAIL: anon sees % courses', n; end if;
+  select count(*) into n from public.course_previews;
+  if n <> 1 then raise exception 'FAIL: anon sees % previews (only published expected)', n; end if;
+  begin
+    insert into public.course_previews (course_id, topic_id, title) select course_id, topic_id, 'x' from public.course_previews limit 1;
+    raise exception 'FAIL: anon wrote a preview';
+  exception when insufficient_privilege or unique_violation then null; end;
   select count(*) into n from public.questions;
   if n <> 0 then raise exception 'FAIL: anon sees % questions', n; end if;
   -- Overview counts only per-topic practice questions, not questions that belong to an exam.

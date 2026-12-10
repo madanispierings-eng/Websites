@@ -3,6 +3,7 @@ import { getCourses } from "@/lib/data/catalog";
 import { container } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { CourseBrowser } from "./course-browser";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 
 export const metadata: Metadata = {
   title: "Vakken",
@@ -16,8 +17,9 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
   const initialYear = [1, 2, 3].includes(year) ? year : null;
 
   return (
-    <main id="inhoud" className={cn(container, "flex-1 py-10 lg:py-14")}>
-      <h1 className="text-3xl font-bold tracking-[-0.02em] text-navy sm:text-[2.5rem]">
+    <main id="inhoud" className={cn(container, "flex-1 pb-10 pt-6 lg:pb-14")}>
+      <Breadcrumbs back items={[{ label: "Vakken" }]} />
+      <h1 className="mt-6 text-3xl font-bold tracking-[-0.02em] text-navy sm:text-[2.5rem]">
         Bachelor Geneeskunde&nbsp;· Universiteit Leiden
       </h1>
       <p className="mt-3 max-w-2xl text-muted-ink">

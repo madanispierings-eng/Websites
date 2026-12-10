@@ -1,5 +1,6 @@
 import { ClipboardList, FileText, Layers, ListChecks, Target, type LucideIcon } from "lucide-react";
 import type { CourseOverview } from "@/lib/data/learning";
+import { comingSoon } from "@/lib/site";
 
 export type CourseSection = {
   key: "samenvatting" | "leerdoelen" | "tentamens" | "flashcards" | "oefenen";
@@ -103,8 +104,9 @@ export function courseCards(o: CourseOverview): CourseCard[] {
   ];
 }
 
-/** A course is for sale once it has real study material; learning objectives alone are not enough. */
-export function isForSale(o: CourseOverview) {
+/** A course is for sale once it has real study material (learning objectives alone are not enough) and is not held back in `comingSoon`. */
+export function isForSale(o: CourseOverview, slug: string) {
+  if (comingSoon.includes(slug)) return false;
   return courseCards(o).some((c) => c.key !== "leerdoelen" && c.n > 0);
 }
 

@@ -72,7 +72,7 @@ export default async function CoursePage({ params }: Props) {
             {course.description ??
               `Studiemateriaal voor ${course.title}, ${yearLabel(course.studyYear).toLowerCase()} van de ${course.program.charAt(0).toLowerCase()}${course.program.slice(1)} aan de ${course.university}.`}
           </p>
-          {locked && !isForSale(overview) ? (
+          {locked && !isForSale(overview, course.slug) ? (
             <p className="mt-6 inline-flex w-fit rounded-full bg-white/15 px-3 py-1 text-sm font-semibold text-white">Binnenkort te koop</p>
           ) : locked ? (
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">

@@ -74,7 +74,7 @@ export async function AccessNotice({
           {price.original ? <span className="text-base text-muted-ink line-through">{price.original}</span> : null}
         </p>
         <p className="mt-1 text-sm text-muted-ink">Eenmalig, toegang tot alle onderdelen van dit vak.</p>
-        {isForSale(overview) ? (
+        {isForSale(overview, course.slug) ? (
           <Link
             href={buyHref}
             className="mt-6 inline-flex h-12 items-center justify-center rounded-lg bg-navy px-6 font-semibold text-white transition-colors hover:bg-navy/90"

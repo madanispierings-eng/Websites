@@ -55,7 +55,7 @@ const sections: LegalSection[] = [
     title: "Met wie we gegevens delen",
     items: [
       "Supabase: database en inlogsysteem. Je gegevens staan op servers in Ierland (EU).",
-      "Vercel: hosting van de website. Vercel is gevestigd in de Verenigde Staten.",
+      "Vercel: hosting van de website en anonieme bezoekersstatistieken. Vercel is gevestigd in de Verenigde Staten.",
       "Resend: het versturen van e-mails die bij je account horen, en een melding aan ons als je het contactformulier gebruikt. Resend is gevestigd in de Verenigde Staten.",
       "Apple (iCloud Mail): onze mailbox info@mijnmedivo.nl, waarin e-mails en meldingen van het contactformulier binnenkomen.",
       "Stripe: het afhandelen van betalingen. Stripe verwerkt je betaalgegevens deels als zelfstandig verantwoordelijke, onder zijn eigen privacyverklaring.",
@@ -68,6 +68,7 @@ const sections: LegalSection[] = [
     title: "Cookies",
     items: [
       "We gebruiken alleen functionele cookies die nodig zijn om je ingelogd te houden en het platform te laten werken. We gebruiken geen advertentie- of trackingcookies en geen analysediensten die je volgen. Daarom vragen we geen toestemming voor cookies.",
+      "Om te zien hoeveel bezoekers de site heeft en welke pagina's ze bekijken, gebruiken we Vercel Web Analytics. Dat werkt zonder cookies en zonder persoonsgegevens: we zien alleen anonieme totalen (zoals aantallen bezoekers per pagina, het land, het type apparaat en via welke website je kwam), nooit wie jij bent.",
     ],
   },
   {

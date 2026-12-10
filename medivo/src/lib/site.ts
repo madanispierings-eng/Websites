@@ -80,6 +80,9 @@ export const pricing = {
   singleCourseTerms: "eenmalig",
 } as const;
 
+/** Courses with content that are not sold yet: shown as "Binnenkort te koop" (slugs). */
+export const comingSoon: readonly string[] = ["vraagstukken-voortplanting-en-vroege-levensfasen", "van-basis-tot-homeostase"];
+
 /**
  * Launch offers: a discount on a course during its first days on sale (slug → offer).
  * `start` is an ISO date, from midnight Amsterdam time; the offer runs for `days` days.

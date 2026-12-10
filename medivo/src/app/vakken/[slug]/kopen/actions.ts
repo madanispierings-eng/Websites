@@ -18,7 +18,7 @@ export async function startCheckout(slug: string): Promise<CheckoutState> {
   if (!viewer?.user.email) redirect(`/inloggen?volgende=${encodeURIComponent(`/vakken/${slug}/kopen`)}`);
   const overview = await getCourseOverview(course.id);
   if (overview.hasAccess) redirect(`/vakken/${slug}/kopen`);
-  if (!isForSale(overview)) return { error: "Dit vak is nog niet te koop." };
+  if (!isForSale(overview, course.slug)) return { error: "Dit vak is nog niet te koop." };
 
   const stripe = getStripe();
   if (!stripe) return { error: "Betalen is op dit moment nog niet mogelijk. Probeer het later opnieuw." };

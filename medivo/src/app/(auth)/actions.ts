@@ -39,7 +39,7 @@ export async function signIn(_: FormState, formData: FormData): Promise<FormStat
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) {
     if (error.code === "email_not_confirmed") {
-      return { error: "Bevestig eerst je e-mailadres via de link in je inbox." };
+      return { error: "Bevestig eerst je e-mailadres via de link in je inbox. Geen mail gezien? Kijk ook in je map Spam of Ongewenst." };
     }
     // One message for unknown e-mail and wrong password: no hint about which accounts exist.
     return { error: "Deze combinatie van e-mailadres en wachtwoord is niet bekend." };
@@ -81,7 +81,7 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
     after(() => notifyOwner("Nieuw account op MijnMedivo", ["Er is een nieuw account aangemaakt (e-mailadres nog niet bevestigd).", "", `Naam: ${fullName}`, `E-mail: ${address}`]));
   }
   // Same message whether or not the address already had an account.
-  return { success: "Check je inbox: we hebben een link gestuurd om je e-mailadres te bevestigen." };
+  return { success: "Check je inbox: we hebben een link gestuurd om je e-mailadres te bevestigen. Niets binnen? Kijk ook in je map Spam of Ongewenst." };
 }
 
 export async function requestPasswordReset(_: FormState, formData: FormData): Promise<FormState> {
@@ -94,7 +94,7 @@ export async function requestPasswordReset(_: FormState, formData: FormData): Pr
   await supabase.auth.resetPasswordForEmail(parsed.data.email, {
     redirectTo: `${siteUrl}/auth/confirm?volgende=/account/nieuw-wachtwoord`,
   });
-  return { success: "Als er een account bij dit e-mailadres hoort, ontvang je binnen enkele minuten een herstellink." };
+  return { success: "Als er een account bij dit e-mailadres hoort, ontvang je binnen enkele minuten een herstellink. Kijk ook in je map Spam of Ongewenst." };
 }
 
 export async function updatePassword(_: FormState, formData: FormData): Promise<FormState> {

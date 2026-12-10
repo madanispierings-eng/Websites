@@ -7,10 +7,12 @@ import { ChevronRight, FileText, GraduationCap, Landmark, Lock } from "lucide-re
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { courseCards, isForSale } from "@/components/course/course-sections";
 import { StudyProgress } from "@/components/course/study-progress";
+import { CourseReview } from "@/components/course/course-review";
 import { VisitBeacon } from "@/components/course/visit-beacon";
 import { EmptyState } from "@/components/empty-state";
 import { getCourse, getTopicsWithSummary, getTopicTree } from "@/lib/data/catalog";
 import { getCourseOverview, getCourseProgress } from "@/lib/data/learning";
+import { getMyReview } from "@/lib/data/reviews";
 import { courseImage } from "@/lib/course-visuals";
 import { container, buyHref, coursePrice, ecLabel, pricing, yearLabel } from "@/lib/site";
 import { getViewer } from "@/lib/supabase/server";
@@ -31,12 +33,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CoursePage({ params }: Props) {
   const course = await getCourse((await params).slug);
   if (!course) notFound();
-  const [overview, allTopics, withSummary, viewer, progress] = await Promise.all([
+  const [overview, allTopics, withSummary, viewer, progress, myReview] = await Promise.all([
     getCourseOverview(course.id),
     getTopicTree(course.id),
     getTopicsWithSummary(course.id),
     getViewer(),
     getCourseProgress(course.id),
+    getMyReview(course.id),
   ]);
   // Topics that only group exam questions have no summary to link to; leave them out (unless none has one yet).
   const topics = withSummary.size ? allTopics.filter((t) => withSummary.has(t.id)) : allTopics;
@@ -165,7 +168,10 @@ export default async function CoursePage({ params }: Props) {
           )}
         </section>
 
-        <StudyProgress progress={progress} courseTitle={course.title} courseSlug={course.slug} base={base} />
+        <div className="grid gap-6">
+          <StudyProgress progress={progress} courseTitle={course.title} courseSlug={course.slug} base={base} />
+          {myReview ? <CourseReview courseId={course.id} courseSlug={course.slug} courseTitle={course.title} review={myReview.review} /> : null}
+        </div>
       </div>
     </main>
   );

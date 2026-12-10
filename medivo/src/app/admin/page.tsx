@@ -29,6 +29,10 @@ export default async function AdminPage() {
     .from("contact_messages")
     .select("id", { count: "exact", head: true })
     .is("handled_at", null);
+  const { count: newReviews } = await supabase
+    .from("course_reviews")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "nieuw");
   const { data: courses } = await supabase
     .from("courses")
     .select("id, title, slug, study_year, ec, status, topics(count), questions(count)")
@@ -51,6 +55,16 @@ export default async function AdminPage() {
         Berichten via het contactformulier
         <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums", openMessages ? "bg-blue text-white" : "bg-canvas text-muted-ink")}>
           {openMessages ?? 0} open
+        </span>
+        <ChevronRight className="size-4 text-navy/50" aria-hidden="true" />
+      </Link>
+      <Link
+        href="/admin/reviews"
+        className="mt-3 inline-flex sm:ml-3 items-center gap-3 rounded-xl border border-line bg-white px-5 py-3 font-medium text-navy hover:bg-canvas"
+      >
+        Reviews van studenten
+        <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums", newReviews ? "bg-blue text-white" : "bg-canvas text-muted-ink")}>
+          {newReviews ?? 0} nieuw
         </span>
         <ChevronRight className="size-4 text-navy/50" aria-hidden="true" />
       </Link>

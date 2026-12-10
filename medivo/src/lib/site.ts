@@ -83,9 +83,11 @@ export const pricing = {
 /**
  * Launch offers: a discount on a course during its first days on sale (slug → offer).
  * `start` is an ISO date, from midnight Amsterdam time; the offer runs for `days` days.
+ * Give either `percent` off the regular price, or a fixed offer `price` in euro (the percentage shown is then
+ * rounded down, so it never overstates the discount).
  */
-export const launchOffers: Record<string, { start: string; days: number; percent: number }> = {
-  "mechanisms-of-disease-1": { start: "2026-12-10", days: 7, percent: 20 },
+export const launchOffers: Record<string, { start: string; days: number } & ({ percent: number } | { price: number })> = {
+  "mechanisms-of-disease-1": { start: "2026-12-10", days: 7, price: 24.99 },
 };
 
 export function euro(amount: number) {
@@ -101,9 +103,10 @@ export function coursePrice(slug: string, now: Date = new Date()) {
     const start = new Date(`${offer.start}T00:00:00+01:00`);
     const end = new Date(start.getTime() + offer.days * 86_400_000);
     if (now >= start && now < end) {
-      const cents = Math.floor((baseCents * (100 - offer.percent)) / 100);
+      const cents = "price" in offer ? Math.round(offer.price * 100) : Math.floor((baseCents * (100 - offer.percent)) / 100);
+      const percent = "price" in offer ? Math.floor(((baseCents - cents) * 100) / baseCents) : offer.percent;
       const untilLabel = new Date(end.getTime() - 1).toLocaleDateString("nl-NL", { day: "numeric", month: "long", timeZone: "Europe/Amsterdam" });
-      return { price: euro(cents / 100), original: euro(base), percent: offer.percent, until: end, untilLabel, cents };
+      return { price: euro(cents / 100), original: euro(base), percent, until: end, untilLabel, cents };
     }
   }
   return { price: euro(base), original: null, percent: 0, until: null, untilLabel: null, cents: baseCents };

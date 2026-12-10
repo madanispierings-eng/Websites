@@ -44,3 +44,26 @@ export async function notifyContactMessage(m: ContactNotice): Promise<void> {
     console.error("contact notice failed", err);
   }
 }
+
+/** Sends a short notice to the site's own mailbox (new account, new purchase). Never throws. */
+export async function notifyOwner(subject: string, lines: string[]): Promise<void> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) return;
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.mijnmedivo.nl";
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: `${site.name} meldingen <meldingen@mijnmedivo.nl>`,
+        to: [site.email],
+        subject: subject.slice(0, 200),
+        text: [...lines, "", "—", `Overzicht: ${siteUrl}/admin`].join("\n"),
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) console.error("owner notice failed", res.status, await res.text().catch(() => ""));
+  } catch (err) {
+    console.error("owner notice failed", err);
+  }
+}

@@ -1,7 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
+import { notifyOwner } from "@/lib/email/notify";
 import { siteUrl } from "@/lib/env";
 import { safeNext } from "@/lib/redirect";
 import { createClient } from "@/lib/supabase/server";
@@ -60,7 +62,7 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
   const supabase = await createClient();
   if (!supabase) return { error: NOT_CONFIGURED };
 
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
@@ -72,6 +74,11 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
     if (error.code === "weak_password") return { fieldErrors: { password: "Kies een sterker wachtwoord." } };
     if (error.code === "over_email_send_rate_limit") return { error: "Te veel pogingen. Probeer het over een paar minuten opnieuw." };
     return { error: "Je account kon niet worden aangemaakt. Probeer het opnieuw." };
+  }
+  // A repeated sign-up for an existing address returns a user without identities: no notice then.
+  if (data.user?.identities?.length) {
+    const { fullName, email: address } = parsed.data;
+    after(() => notifyOwner("Nieuw account op MijnMedivo", ["Er is een nieuw account aangemaakt (e-mailadres nog niet bevestigd).", "", `Naam: ${fullName}`, `E-mail: ${address}`]));
   }
   // Same message whether or not the address already had an account.
   return { success: "Check je inbox: we hebben een link gestuurd om je e-mailadres te bevestigen." };

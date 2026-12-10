@@ -1,7 +1,8 @@
 import "server-only";
 import Stripe from "stripe";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
-import { pricing } from "@/lib/site";
+import { euro, pricing } from "@/lib/site";
+import { notifyOwner } from "@/lib/email/notify";
 
 /** Stripe is configured through STRIPE_SECRET_KEY (test or live) and STRIPE_WEBHOOK_SECRET. */
 export function getStripe(): Stripe | null {
@@ -49,6 +50,17 @@ export async function fulfillCheckoutSession(session: Stripe.Checkout.Session): 
     return { ok: false, reason: "error" };
   }
   const r = data as { access_until: string; created: boolean };
+  if (r.created) {
+    const course = session.metadata?.course_slug ?? courseId;
+    await notifyOwner(`Nieuwe aankoop: ${course} (${euro(session.amount_total / 100)})`, [
+      "Er is een vak gekocht.",
+      "",
+      `Vak: ${course}`,
+      `Bedrag: ${euro(session.amount_total / 100)}`,
+      `E-mail: ${session.customer_details?.email ?? session.customer_email ?? "onbekend"}`,
+      `Toegang tot: ${new Date(r.access_until).toLocaleDateString("nl-NL", { timeZone: "Europe/Amsterdam" })}`,
+    ]);
+  }
   return { ok: true, accessUntil: r.access_until, created: r.created };
 }
 

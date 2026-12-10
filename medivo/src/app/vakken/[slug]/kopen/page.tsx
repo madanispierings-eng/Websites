@@ -58,7 +58,7 @@ export default async function BuyPage({ params, searchParams }: Props) {
   }
 
   const overview = await getCourseOverview(course.id);
-  if (!overview.hasAccess && !isForSale(overview)) redirect(`/vakken/${course.slug}`);
+  if (!overview.hasAccess && !isForSale(overview, course.slug)) redirect(`/vakken/${course.slug}`);
   const until = overview.hasAccess ? await accessUntil(course.id) : null;
   const price = coursePrice(course.slug);
   const allCards = courseCards(overview);

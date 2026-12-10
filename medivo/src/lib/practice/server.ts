@@ -245,10 +245,22 @@ async function loadHints(supabase: NonNullable<Awaited<ReturnType<typeof context
   if (!summaryIds.length) return out;
   const { data } = await supabase.from("summaries").select("id, content").in("id", summaryIds);
   const content = new Map((data ?? []).map((s) => [s.id as string, blocksSchema.safeParse(s.content)]));
+  // Free questions of a "Gratis kijkje" point into a premium summary; their lecture is also in the free preview.
+  const missing = rows.filter((r) => r.hint && !content.get(r.hint.summary_id)?.success);
+  const previews = new Map<string, ContentBlock[]>();
+  if (missing.length) {
+    const { data: rowsP } = await supabase.from("course_previews").select("topic_id, summary").in("topic_id", [...new Set(missing.map((r) => r.topic_id))]);
+    for (const p of rowsP ?? []) {
+      const parsed = blocksSchema.safeParse(p.summary);
+      if (parsed.success) previews.set(p.topic_id as string, parsed.data);
+    }
+  }
   for (const r of rows) {
-    const parsed = r.hint ? content.get(r.hint.summary_id) : undefined;
-    const blocks = r.hint && parsed?.success ? sectionUnder(parsed.data, r.hint.heading) : null;
-    if (r.hint && blocks?.length) out.set(r.id, { title: r.hint.heading, blocks });
+    if (!r.hint) continue;
+    const parsed = content.get(r.hint.summary_id);
+    const source = parsed?.success ? parsed.data : previews.get(r.topic_id);
+    const blocks = source ? sectionUnder(source, r.hint.heading) : null;
+    if (blocks?.length) out.set(r.id, { title: r.hint.heading, blocks });
   }
   return out;
 }

@@ -11,7 +11,7 @@ import { CourseReview } from "@/components/course/course-review";
 import { VisitBeacon } from "@/components/course/visit-beacon";
 import { EmptyState } from "@/components/empty-state";
 import { getCourse, getTopicsWithSummary, getTopicTree } from "@/lib/data/catalog";
-import { getCourseOverview, getCourseProgress } from "@/lib/data/learning";
+import { getCourseOverview, getCoursePreview, getCourseProgress } from "@/lib/data/learning";
 import { getMyReview } from "@/lib/data/reviews";
 import { courseImage } from "@/lib/course-visuals";
 import { container, buyHref, coursePrice, ecLabel, pricing, yearLabel } from "@/lib/site";
@@ -33,13 +33,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CoursePage({ params }: Props) {
   const course = await getCourse((await params).slug);
   if (!course) notFound();
-  const [overview, allTopics, withSummary, viewer, progress, myReview] = await Promise.all([
+  const [overview, allTopics, withSummary, viewer, progress, myReview, preview] = await Promise.all([
     getCourseOverview(course.id),
     getTopicTree(course.id),
     getTopicsWithSummary(course.id),
     getViewer(),
     getCourseProgress(course.id),
     getMyReview(course.id),
+    getCoursePreview(course.id),
   ]);
   // Topics that only group exam questions have no summary to link to; leave them out (unless none has one yet).
   const topics = withSummary.size ? allTopics.filter((t) => withSummary.has(t.id)) : allTopics;
@@ -75,13 +76,23 @@ export default async function CoursePage({ params }: Props) {
           {locked && !isForSale(overview, course.slug) ? (
             <p className="mt-6 inline-flex w-fit rounded-full bg-white/15 px-3 py-1 text-sm font-semibold text-white">Binnenkort te koop</p>
           ) : locked ? (
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Link
-                href={buyHref(course.slug, Boolean(viewer))}
-                className="inline-flex items-center justify-center rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-navy transition-colors hover:bg-white/90"
-              >
-                Koop dit vak
-              </Link>
+            <div className="mt-6 flex flex-col gap-3">
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  href={buyHref(course.slug, Boolean(viewer))}
+                  className="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-navy transition-colors hover:bg-white/90"
+                >
+                  Koop dit vak
+                </Link>
+                {preview ? (
+                  <Link
+                    href={`${base}/gratis-kijkje`}
+                    className="inline-flex items-center justify-center whitespace-nowrap rounded-full border border-white/40 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+                  >
+                    Neem een gratis kijkje
+                  </Link>
+                ) : null}
+              </div>
               <p className="text-sm text-white/80">
                 {price.original ? (
                   <>

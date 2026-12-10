@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight, Bookmark, ChartColumn, CreditCard, History, LayoutGrid, Trash2 } from "lucide-react";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { EmptyState } from "@/components/empty-state";
 import { getDashboard } from "@/lib/data/dashboard";
+import { getPreviewCourses } from "@/lib/data/learning";
 import { container, euro, yearLabel } from "@/lib/site";
 import { getViewer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -34,11 +36,45 @@ export default async function DashboardPage() {
   if (!data) redirect("/inloggen");
   const accuracy = data.attempts.answered ? Math.round((data.attempts.correct / data.attempts.answered) * 100) : null;
   const firstName = data.profile.fullName?.split(" ")[0];
+  // A new student (nothing bought or opened yet) gets a clear way in: the courses and the free previews.
+  const isNew = !data.purchases.length && !data.recent.length;
+  const previews = isNew ? await getPreviewCourses() : [];
 
   return (
     <main id="inhoud" className={cn(container, "flex-1 py-10 lg:py-12")}>
-      <h1 className="text-3xl font-bold tracking-[-0.02em] text-navy">{firstName ? `Welkom, ${firstName}` : "Mijn dashboard"}</h1>
-      <p className="mt-2 text-muted-ink">Je voortgang, opgeslagen vragen en aankopen op één plek.</p>
+      <Breadcrumbs back items={[{ label: "Mijn dashboard" }]} />
+      <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-[-0.02em] text-navy">{firstName ? `Welkom, ${firstName}` : "Mijn dashboard"}</h1>
+          <p className="mt-2 text-muted-ink">Je voortgang, opgeslagen vragen en aankopen op één plek.</p>
+        </div>
+        <Link
+          href="/vakken"
+          className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy/90"
+        >
+          Naar de vakken <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
+      </div>
+
+      {previews.length ? (
+        <section aria-label="Aan de slag" className="mt-6 rounded-xl border border-accent-blue/30 bg-sky/50 p-5 sm:p-6">
+          <h2 className="font-semibold text-navy">Nieuw hier? Probeer eerst gratis een college</h2>
+          <p className="mt-1 text-sm text-muted-ink">Lees de samenvatting met controlevragen en maak de oefenvragen en flashcards, zonder te betalen.</p>
+          <ul className="mt-4 flex flex-wrap gap-3">
+            {previews.map((p) => (
+              <li key={p.slug}>
+                <Link
+                  href={`/vakken/${p.slug}/gratis-kijkje`}
+                  className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-2.5 text-sm font-semibold text-navy transition-colors hover:bg-canvas"
+                >
+                  Gratis kijkje {p.title} <span className="font-normal text-muted-ink max-sm:hidden">· {p.lecture}</span>
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <dl className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {[

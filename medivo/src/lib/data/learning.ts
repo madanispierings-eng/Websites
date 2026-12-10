@@ -210,3 +210,11 @@ export const getCoursePreview = cache(async (courseId: string): Promise<CoursePr
   if (!blocks.success) return null;
   return { topicId: data.topic_id, objectiveId: data.objective_id, title: data.title, blocks: blocks.data, imageUrls: imageUrlsFor(blocks.data) };
 });
+
+/** Courses that have a published "Gratis kijkje", for pointing new students at them. */
+export const getPreviewCourses = cache(async (): Promise<{ slug: string; title: string; lecture: string }[]> => {
+  const supabase = await createClient();
+  if (!supabase) return [];
+  const { data } = await supabase.from("course_previews").select("title, courses!inner(slug, title)").eq("status", "published");
+  return ((data ?? []) as unknown as { title: string; courses: { slug: string; title: string } }[]).map((r) => ({ slug: r.courses.slug, title: r.courses.title, lecture: r.title }));
+});

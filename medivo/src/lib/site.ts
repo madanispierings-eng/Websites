@@ -80,6 +80,9 @@ export const pricing = {
   singleCourseTerms: "eenmalig",
 } as const;
 
+/** A planned change of the regular course price: from `from` (an ISO date, midnight Amsterdam time) one course costs `price`. */
+export const plannedPrice = { from: "2026-12-23", price: 24.99 } as const;
+
 /** Courses with content that are not sold yet: shown as "Binnenkort te koop" (slugs). */
 export const comingSoon: readonly string[] = ["vraagstukken-voortplanting-en-vroege-levensfasen", "van-basis-tot-homeostase", "vraagstukken-buik"];
 
@@ -91,6 +94,7 @@ export const comingSoon: readonly string[] = ["vraagstukken-voortplanting-en-vro
  */
 export const launchOffers: Record<string, { start: string; days: number } & ({ percent: number } | { price: number })> = {
   "mechanisms-of-disease-1": { start: "2026-12-10", days: 11, price: 24.99 },
+  "mechanisms-of-disease-2": { start: "2026-12-10", days: 13, price: 24.99 },
 };
 
 export function euro(amount: number) {
@@ -99,7 +103,8 @@ export function euro(amount: number) {
 
 /** The current price of one course, with its launch discount applied while the offer runs. */
 export function coursePrice(slug: string, now: Date = new Date()) {
-  const base = pricing.perCourse[slug] ?? pricing.singleCourse;
+  const regular = now >= new Date(`${plannedPrice.from}T00:00:00+01:00`) ? plannedPrice.price : pricing.singleCourse;
+  const base = pricing.perCourse[slug] ?? regular;
   const baseCents = Math.round(base * 100);
   const offer = launchOffers[slug];
   if (offer) {

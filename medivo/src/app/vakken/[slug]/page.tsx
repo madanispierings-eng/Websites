@@ -168,7 +168,8 @@ export default async function CoursePage({ params }: Props) {
           )}
         </section>
 
-        <div className="grid gap-6">
+        {/* min-w-0 + one minmax(0,1fr) column: the cards may never grow wider than the screen. */}
+        <div className="grid min-w-0 grid-cols-1 gap-6">
           <StudyProgress progress={progress} courseTitle={course.title} courseSlug={course.slug} base={base} />
           {myReview ? <CourseReview courseId={course.id} courseSlug={course.slug} courseTitle={course.title} review={myReview.review} /> : null}
         </div>

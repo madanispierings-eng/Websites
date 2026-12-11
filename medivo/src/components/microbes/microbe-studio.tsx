@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Eye, RotateCcw, Search, Shuffle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RichText } from "@/components/medications/medication-studio";
+import { KernBar, SheetBody, SheetCard, SheetHeader, isWarning, splitSections } from "@/components/study/info-sheet";
 import type { Microbe, MicrobeImage } from "@/lib/data/microorganisms";
 import { cn } from "@/lib/utils";
 
@@ -149,16 +150,31 @@ function Figure({ img, className, showCaption = true }: { img: MicrobeImage; cla
   );
 }
 
-function Facts({ m, className }: { m: Microbe; className?: string }) {
+const plainText = (t: string) => t.replace(/\*\*(.+?)\*\*/g, "$1").replace(/\*(.+?)\*/g, "$1");
+// Zinseinde = . ! ? na iets anders dan een losse hoofdletter (zodat "S. aureus" of "E. coli" niet afbreekt).
+const firstSentence = (t: string) => (t.match(/^.*?(?<!\b[A-Z])[.!?](?=\s|$)/)?.[0] ?? t).trim();
+
+/** The sheet of one organism, in the same layout as the medications and diseases: the gist, the pictures, the five columns as cards, then the explanation. */
+function MicrobeSheet({ m }: { m: Microbe }) {
+  const { intro, sections } = splitSections(m.explanation);
+  const firstBody = intro || sections.find((x) => x.body)?.body || "";
+  const kern = plainText(firstSentence(firstBody.split("\n").find((l) => l.trim() && !l.trim().startsWith("-")) ?? ""));
   return (
-    <dl className={cn("space-y-4 text-left", className)}>
-      {FIELDS.map((f) => (
-        <div key={f.key}>
-          <dt className="text-xs font-semibold uppercase tracking-[0.06em] text-blue">{f.label}</dt>
-          <dd className="mt-1 text-[0.95rem] leading-relaxed text-navy"><RichText text={m[f.key]} /></dd>
+    <SheetBody>
+      {kern ? <KernBar>{kern}</KernBar> : null}
+      {m.images.length ? (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {m.images.map((img) => <Figure key={img.src} img={img} />)}
         </div>
+      ) : null}
+      {FIELDS.map((f) => (m[f.key] ? (
+        <SheetCard key={f.key} title={f.label}><RichText text={m[f.key]} /></SheetCard>
+      ) : null))}
+      {intro ? <SheetCard title="Uitleg"><RichText text={intro} /></SheetCard> : null}
+      {sections.filter((x) => x.body).map((x) => (
+        <SheetCard key={x.title} title={x.title} tone={isWarning(x.title) ? "warn" : "plain"}><RichText text={x.body} /></SheetCard>
       ))}
-    </dl>
+    </SheetBody>
   );
 }
 
@@ -249,7 +265,7 @@ function Flashcards({ all, categories, onBack }: { all: Microbe[]; categories: s
             <div className="h-full rounded-full bg-success transition-[width] duration-300" style={{ width: `${(i / deck.length) * 100}%` }} />
           </div>
 
-          <div className="mt-4 rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]">
+          <div className={cn("mt-4 overflow-hidden rounded-2xl border bg-white shadow-[var(--shadow-card)]", flipped ? "border-sky-strong" : "border-line")}>
             {!flipped ? (
               <button
                 type="button"
@@ -271,22 +287,14 @@ function Flashcards({ all, categories, onBack }: { all: Microbe[]; categories: s
                 <p className="mt-5 text-sm text-muted-ink">Tik of druk op spatie om om te draaien</p>
               </button>
             ) : (
-              <div className="px-5 py-6 sm:px-8">
-                <button
-                  type="button"
-                  onClick={() => setFlipped(false)}
-                  className="w-full text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue"
-                >
-                  <p className="text-lg font-semibold italic text-navy">{card.name}</p>
-                  {card.characteristics ? <p className="mt-0.5 text-sm text-muted-ink">{card.characteristics}</p> : null}
-                </button>
-                <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
-                  <Facts m={card} />
-                  {card.images.length ? (
-                    <div className="space-y-3">
-                      {card.images.map((img) => <Figure key={img.src} img={img} />)}
-                    </div>
-                  ) : null}
+              <div>
+                <SheetHeader title={card.name} subtitle={card.characteristics || undefined} italic className="border-b border-sky-strong">
+                  <Button type="button" variant="ghost" size="sm" onClick={() => setFlipped(false)} className="shrink-0 text-muted-ink">
+                    <RotateCcw aria-hidden="true" /> <span className="max-sm:sr-only">Voorkant</span>
+                  </Button>
+                </SheetHeader>
+                <div className="p-3 sm:p-4">
+                  <MicrobeSheet m={card} />
                 </div>
               </div>
             )}
@@ -378,33 +386,30 @@ function Overzicht({ all, categories, onBack }: { all: Microbe[]; categories: st
                 {g.microbes.map((m) => {
                   const expanded = isOpen(m.id);
                   return (
-                    <li key={m.id} className="overflow-hidden rounded-xl border border-line bg-white shadow-[var(--shadow-card)]">
+                    <li key={m.id} className={cn("overflow-hidden rounded-xl border bg-white shadow-[var(--shadow-card)]", expanded ? "border-sky-strong" : "border-line")}>
                       <button
                         type="button"
                         onClick={() => toggle(m.id)}
                         aria-expanded={expanded}
-                        className="flex w-full items-center gap-3 px-4 py-3.5 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent-blue sm:px-5"
+                        className="block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent-blue"
                       >
-                        <span className="min-w-0 flex-1">
-                          <span className="block font-semibold italic text-navy">{m.name}</span>
-                          {m.characteristics ? <span className="mt-0.5 block text-sm text-muted-ink">{m.characteristics}</span> : null}
-                        </span>
-                        <ChevronDown className={cn("size-5 shrink-0 text-muted-ink transition-transform duration-200", expanded && "rotate-180")} aria-hidden="true" />
+                        {expanded ? (
+                          <SheetHeader title={m.name} subtitle={m.characteristics || undefined} italic className="border-b border-sky-strong">
+                            <ChevronDown className="mt-1 size-5 shrink-0 rotate-180 text-navy transition-transform duration-200" aria-hidden="true" />
+                          </SheetHeader>
+                        ) : (
+                          <span className="flex items-center gap-3 px-4 py-3.5 sm:px-6">
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-lg font-bold italic text-navy">{m.name}</span>
+                              {m.characteristics ? <span className="mt-0.5 block text-sm text-muted-ink">{m.characteristics}</span> : null}
+                            </span>
+                            <ChevronDown className="size-5 shrink-0 text-navy transition-transform duration-200" aria-hidden="true" />
+                          </span>
+                        )}
                       </button>
                       {expanded ? (
-                        <div className="border-t border-line px-4 pb-5 pt-4 sm:px-5">
-                          {m.images.length ? (
-                            <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                              {m.images.map((img) => <Figure key={img.src} img={img} />)}
-                            </div>
-                          ) : null}
-                          {m.explanation ? (
-                            <>
-                              <p className="text-xs font-semibold uppercase tracking-[0.06em] text-muted-ink">Uitleg</p>
-                              <RichText text={m.explanation} className="mt-1 text-base leading-relaxed text-navy" />
-                            </>
-                          ) : null}
-                          <Facts m={m} className="mt-5 rounded-lg border border-line bg-canvas p-4 sm:p-5" />
+                        <div className="p-3 sm:p-4">
+                          <MicrobeSheet m={m} />
                         </div>
                       ) : null}
                     </li>

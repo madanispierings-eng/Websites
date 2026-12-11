@@ -4,11 +4,11 @@ import { cn } from "@/lib/utils";
  * The shared layout for a fact sheet (a medication, a disease): a tinted header with the name,
  * a "De kern" line, then each part in its own card, with "Let op" in amber.
  */
-export function SheetHeader({ title, subtitle, children, className }: { title: string; subtitle?: React.ReactNode; children?: React.ReactNode; className?: string }) {
+export function SheetHeader({ title, subtitle, children, className, italic }: { title: string; subtitle?: React.ReactNode; children?: React.ReactNode; className?: string; italic?: boolean }) {
   return (
     <div className={cn("flex items-start gap-3 bg-sky px-4 py-4 sm:px-6", className)}>
       <div className="min-w-0 flex-1">
-        <p className="text-xl font-bold leading-tight text-navy sm:text-2xl">{title}</p>
+        <p className={cn("text-xl font-bold leading-tight text-navy sm:text-2xl", italic && "italic")}>{title}</p>
         {subtitle ? <div className="mt-1 text-[0.95rem] text-navy/80">{subtitle}</div> : null}
       </div>
       {children}

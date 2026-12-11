@@ -3813,6 +3813,10 @@ begin
 end
 $migration$;
 
+-- ===== supabase/migrations/20261211150000_core_medication_kern.sql =====
+-- "De kern": één korte zin per middel die bovenaan de uitleg en achterop de flashcard staat.
+alter table public.core_medications add column kern text;
+
 -- ===== supabase/seed.sql =====
 -- Initial catalogue: bachelor Geneeskunde, Universiteit Leiden.
 -- Course titles and EC values as supplied by the Medivo team. Use NULL for an EC value that has not been verified;

@@ -8,6 +8,8 @@ export type CoreMedication = {
   category: string;
   subgroup: string | null;
   name: string;
+  /** "De kern": één korte zin die het middel samenvat. */
+  kern?: string | null;
   /** Werkingsmechanisme. */
   mechanism: string;
   /** Belangrijkste indicatie(s). */
@@ -30,7 +32,7 @@ export const getCoreMedications = cache(async (courseId: string): Promise<CoreMe
   if (!supabase) return [];
   const { data } = await supabase
     .from("core_medications")
-    .select("id, category, category_sort, subgroup, name, sort_order, mechanism, indications, side_effects, explanation")
+    .select("id, category, category_sort, subgroup, name, kern, sort_order, mechanism, indications, side_effects, explanation")
     .eq("course_id", courseId)
     .eq("status", "published")
     .order("category_sort", { ascending: true })
@@ -40,6 +42,7 @@ export const getCoreMedications = cache(async (courseId: string): Promise<CoreMe
     category: r.category as string,
     subgroup: (r.subgroup as string | null) ?? null,
     name: r.name as string,
+    kern: (r.kern as string | null) ?? null,
     mechanism: r.mechanism as string,
     indications: r.indications as string,
     sideEffects: r.side_effects as string,

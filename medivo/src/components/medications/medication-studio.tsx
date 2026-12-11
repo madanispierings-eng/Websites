@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import type { CoreMedication, MedicationGroup } from "@/lib/data/core-medications";
 import { parseSpans } from "@/lib/content/markup";
 import { cn } from "@/lib/utils";
+import { KernBar, SheetBody, SheetCard, SheetHeader, splitSections } from "@/components/study/info-sheet";
 
 type Mode = "kies" | "flashcards" | "uitleg";
 
@@ -94,7 +95,7 @@ function Inline({ text }: { text: string }) {
  * Renders a medication text field: paragraphs (blank line), "### " subheadings and "- " bullet lists,
  * with inline **bold**. Plain one-line texts render exactly as before.
  */
-export function RichText({ text, className }: { text: string; className?: string }) {
+export function RichText({ text, className, plain = false }: { text: string; className?: string; plain?: boolean }) {
   const blocks = text.trim().split(/\n\s*\n/);
   return (
     <div className={cn("space-y-2.5", className)}>
@@ -112,7 +113,11 @@ export function RichText({ text, className }: { text: string; className?: string
           list = [];
         };
         lines.forEach((l, k) => {
-          if (l.startsWith("- ")) { list.push(l.slice(2)); return; }
+          if (l.startsWith("- ")) {
+            if (plain) out.push(<p key={`p${b}-${k}`}><Inline text={l.slice(2)} /></p>);
+            else list.push(l.slice(2));
+            return;
+          }
           flush(`l${b}-${k}`);
           if (l.startsWith("### ")) out.push(<p key={`h${b}-${k}`} className="pt-1 text-sm font-semibold text-navy">{l.slice(4)}</p>);
           else out.push(<p key={`p${b}-${k}`}><Inline text={l} /></p>);
@@ -124,36 +129,41 @@ export function RichText({ text, className }: { text: string; className?: string
   );
 }
 
-/** Splits the explanation into the short intro and its "### Kop" sections (e.g. Gebruik in de praktijk, Let op). */
-function splitExplanation(text: string): { intro: string; sections: { title: string; body: string }[] } {
-  const parts = text.split(/^### /m);
-  const intro = parts[0].trim();
-  const sections = parts.slice(1).map((p) => {
-    const nl = p.indexOf("\n");
-    return nl === -1 ? { title: p.trim(), body: "" } : { title: p.slice(0, nl).trim(), body: p.slice(nl + 1).trim() };
-  });
-  return { intro, sections };
+/** The name as a title, with the agents ("zoals a, b") or else the class as the line below it. */
+function medTitle(m: CoreMedication): { title: string; subtitle: string } {
+  const zoals = m.name.match(/^(.*?)\s*\(zoals\s+([^)]+)\)\s*$/i);
+  if (zoals) {
+    const agents = zoals[2].split(/,\s*|\s+en\s+/).map((a) => a.charAt(0).toUpperCase() + a.slice(1));
+    return { title: zoals[1], subtitle: agents.join(" · ") };
+  }
+  const cls = m.subgroup && m.subgroup !== m.name ? m.subgroup : m.category;
+  return { title: m.name, subtitle: cls };
 }
 
-function Fact({ label, text }: { label: string; text: string }) {
-  return (
-    <div>
-      <dt className="text-xs font-semibold uppercase tracking-[0.06em] text-blue">{label}</dt>
-      <dd className="mt-1 text-[0.95rem] leading-relaxed text-navy"><RichText text={text} /></dd>
-    </div>
-  );
-}
+/** The first sentence of the plain-language intro, for a medication without its own kern line. */
+const firstSentence = (text: string) => (text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text).trim();
 
-function Facts({ m, className, withPractice = false }: { m: CoreMedication; className?: string; withPractice?: boolean }) {
-  const extra = withPractice ? splitExplanation(m.explanation).sections.filter((x) => x.body) : [];
+/** Everything to know about one medication, in cards: kern, mechanism, indications, place, side effects, practice, Let op. */
+function MedicationSheet({ m }: { m: CoreMedication }) {
+  const { intro, sections } = splitSections(m.explanation);
+  const part = (title: string) => sections.find((x) => x.title === title && x.body);
+  const plaats = part("Plaats in de behandeling");
+  const rest = sections.filter((x) => x.body && x.title !== "Plaats in de behandeling");
   return (
-    <dl className={cn("space-y-4 text-left", className)}>
-      <Fact label="Werkingsmechanisme" text={m.mechanism} />
-      <Fact label="Indicatie(s)" text={m.indications} />
-      {extra.filter((x) => x.title === "Plaats in de behandeling").map((x) => <Fact key={x.title} label={x.title} text={x.body} />)}
-      <Fact label="Bijwerkingen" text={m.sideEffects} />
-      {extra.filter((x) => x.title !== "Plaats in de behandeling").map((x) => <Fact key={x.title} label={x.title} text={x.body} />)}
-    </dl>
+    <SheetBody>
+      <KernBar>{m.kern ?? firstSentence(intro)}</KernBar>
+      <SheetCard title="Werkingsmechanisme"><RichText text={m.mechanism} /></SheetCard>
+      <SheetCard title="Indicaties"><RichText text={m.indications} /></SheetCard>
+      {plaats ? <SheetCard title={plaats.title}><RichText text={plaats.body} /></SheetCard> : null}
+      <SheetCard title="Bijwerkingen"><RichText text={m.sideEffects} /></SheetCard>
+      {rest.map((x) =>
+        x.title === "Let op" ? (
+          <SheetCard key={x.title} title="Let op" tone="warn"><RichText text={x.body} plain className="space-y-1" /></SheetCard>
+        ) : (
+          <SheetCard key={x.title} title={x.title}><RichText text={x.body} /></SheetCard>
+        ),
+      )}
+    </SheetBody>
   );
 }
 
@@ -251,28 +261,26 @@ function Flashcards({ all, categories, onBack }: { all: CoreMedication[]; catego
             <div className="h-full rounded-full bg-success transition-[width] duration-300" style={{ width: `${(i / deck.length) * 100}%` }} />
           </div>
 
-          <button
-            type="button"
-            onClick={() => setFlipped((f) => !f)}
-            aria-pressed={flipped}
-            className="mt-4 flex min-h-[18rem] w-full flex-col items-center justify-center rounded-2xl border border-line bg-white px-6 py-8 text-center shadow-[var(--shadow-card)] transition-colors hover:border-[#c3d3e6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue"
-          >
-            {!flipped ? (
-              <>
-                {/* Alleen de naam voorop: de groep/klasse zou het antwoord verklappen. */}
-                <p className="text-2xl font-bold text-navy sm:text-3xl">{card.name}</p>
-                <p className="mt-4 text-sm text-muted-ink">Tik of druk op spatie om om te draaien</p>
-              </>
-            ) : (
-              <div className="w-full max-w-xl">
-                <p className="text-lg font-semibold text-navy">{card.name}</p>
-                <p className="mt-0.5 text-xs font-semibold uppercase tracking-[0.06em] text-muted-ink">
-                  {card.subgroup ? `${card.category} · ${card.subgroup}` : card.category}
-                </p>
-                <Facts m={card} className="mt-3" />
-              </div>
-            )}
-          </button>
+          {!flipped ? (
+            <button
+              type="button"
+              onClick={() => setFlipped(true)}
+              className="mt-4 flex min-h-[18rem] w-full flex-col items-center justify-center rounded-2xl border border-line bg-white px-6 py-8 text-center shadow-[var(--shadow-card)] transition-colors hover:border-[#c3d3e6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue"
+            >
+              {/* Alleen de naam voorop: de groep/klasse zou het antwoord verklappen. */}
+              <span className="text-2xl font-bold text-navy sm:text-3xl">{card.name}</span>
+              <span className="mt-4 text-sm text-muted-ink">Tik of druk op spatie om om te draaien</span>
+            </button>
+          ) : (
+            <article className="mt-4 overflow-hidden rounded-2xl border border-sky-strong bg-white shadow-[var(--shadow-card)]">
+              <SheetHeader title={medTitle(card).title} subtitle={medTitle(card).subtitle}>
+                <Button type="button" variant="ghost" size="sm" onClick={() => setFlipped(false)} className="shrink-0 text-muted-ink">
+                  <RotateCcw aria-hidden="true" /> <span className="max-sm:sr-only">Voorkant</span>
+                </Button>
+              </SheetHeader>
+              <MedicationSheet m={card} />
+            </article>
+          )}
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
             <Button type="button" variant="ghost" disabled={i === 0} onClick={() => { setFlipped(false); setI((n) => Math.max(n - 1, 0)); }}>
@@ -354,24 +362,30 @@ function Uitleg({ groups, onBack }: { groups: MedicationGroup[]; onBack: () => v
                 {g.medications.map((m) => {
                   const expanded = isOpen(m.id);
                   return (
-                    <li key={m.id} className="overflow-hidden rounded-xl border border-line bg-white shadow-[var(--shadow-card)]">
+                    <li key={m.id} className={cn("overflow-hidden rounded-xl border bg-white shadow-[var(--shadow-card)]", expanded ? "border-sky-strong" : "border-line")}>
                       <button
                         type="button"
                         onClick={() => toggle(m.id)}
                         aria-expanded={expanded}
-                        className="flex w-full items-center gap-3 px-4 py-3.5 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent-blue sm:px-5"
+                        className="block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent-blue"
                       >
-                        <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
-                          <span className="font-semibold text-navy">{m.name}</span>
-                          {m.subgroup ? <span className="rounded-full bg-sky px-2.5 py-0.5 text-xs font-medium text-blue">{m.subgroup}</span> : null}
-                        </span>
-                        <ChevronDown className={cn("size-5 shrink-0 text-muted-ink transition-transform duration-200", expanded && "rotate-180")} aria-hidden="true" />
+                        {expanded ? (
+                          <SheetHeader title={medTitle(m).title} subtitle={medTitle(m).subtitle} className="border-b border-sky-strong">
+                            <ChevronDown className="mt-1 size-5 shrink-0 rotate-180 text-navy transition-transform duration-200" aria-hidden="true" />
+                          </SheetHeader>
+                        ) : (
+                          <span className="flex items-center gap-3 px-4 py-3.5 sm:px-6">
+                            <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
+                              <span className="text-lg font-bold text-navy">{medTitle(m).title}</span>
+                              {m.subgroup && m.subgroup !== medTitle(m).title ? <span className="rounded-full bg-sky px-2.5 py-0.5 text-xs font-medium text-blue">{m.subgroup}</span> : null}
+                            </span>
+                            <ChevronDown className="size-5 shrink-0 text-navy transition-transform duration-200" aria-hidden="true" />
+                          </span>
+                        )}
                       </button>
                       {expanded ? (
-                        <div className="border-t border-line px-4 pb-5 pt-4 sm:px-5">
-                          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-muted-ink">In het kort</p>
-                          <RichText text={splitExplanation(m.explanation).intro} className="mt-1 text-base leading-relaxed text-navy" />
-                          <Facts m={m} withPractice className="mt-5 rounded-lg border border-line bg-canvas p-4 sm:p-5" />
+                        <div className="p-3 sm:p-4">
+                          <MedicationSheet m={m} />
                         </div>
                       ) : null}
                     </li>

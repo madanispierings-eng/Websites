@@ -8,7 +8,8 @@ import { Reveal } from "@/components/reveal";
 import { Button } from "@/components/ui/button";
 import { getCourses } from "@/lib/data/catalog";
 import { faq } from "@/lib/faq";
-import { container } from "@/lib/site";
+import { siteUrl } from "@/lib/env";
+import { container, site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const highlights = [
@@ -17,12 +18,37 @@ const highlights = [
   "Je voortgang per onderwerp bijgehouden, zodat je je zwakke punten ziet",
 ];
 
+// Tells search engines the site's name, so a search for "MijnMedivo" shows this site with its own name.
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      url: siteUrl,
+      name: "MijnMedivo",
+      alternateName: ["Mijn Medivo", "mijnmedivo.nl"],
+      inLanguage: "nl-NL",
+      publisher: { "@id": `${siteUrl}/#organization` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${siteUrl}/#organization`,
+      name: "MijnMedivo",
+      url: siteUrl,
+      logo: `${siteUrl}/mijnmedivo-mark.png`,
+      description: site.description,
+    },
+  ],
+};
+
 export default async function HomePage() {
   const courses = await getCourses();
   const years = [1, 2, 3].map((y) => ({ year: y, courses: courses.filter((c) => c.studyYear === y) }));
 
   return (
     <main id="inhoud">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       {/* Hero */}
       <section className="relative flex flex-col overflow-hidden bg-gradient-to-b from-[#eef4fb] to-canvas lg:block">
         <div className="relative order-1 aspect-[16/11] w-full sm:aspect-[16/9] lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-[54%]">

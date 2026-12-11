@@ -17,6 +17,8 @@
   --color-success-soft: #e6f6f2;
   --color-danger: #c0392b;
   --color-danger-soft: #fbeceb;
+  --color-warn-soft: #fdf6e7;
+  --color-warn-line: #f0dcae;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-hand: var(--font-caveat), cursive;

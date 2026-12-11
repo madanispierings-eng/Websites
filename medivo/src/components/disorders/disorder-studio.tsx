@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleCheck, CircleX, Rotate
 import { MarkupText } from "@/components/markup-text";
 import { Button } from "@/components/ui/button";
 import type { Disorder, DisorderLevel, DisorderScheme, DisorderTheme, ExamCase } from "@/lib/data/disorders";
+import { KernBar, SheetBody, SheetCard, SheetHeader, isWarning, splitSections } from "@/components/study/info-sheet";
 import { cn } from "@/lib/utils";
 
 type Mode = "kies" | "overzicht" | "flashcards" | "casussen";
@@ -161,49 +162,61 @@ function LevelBadge({ level, compact = false }: { level: DisorderLevel | null; c
   );
 }
 
-/** What the student must know for this disease, followed by the key points and the full explanation. */
+/** The level as plain text, for the tinted header of a sheet. */
+function LevelLine({ level }: { level: DisorderLevel | null }) {
+  const { levels } = useScheme();
+  const l = level !== null ? levels[level] : undefined;
+  if (!l) return <span>Niet in de niveaulijst</span>;
+  return (
+    <span>
+      <span className="font-semibold">{l.short}</span> · {l.tag}
+    </span>
+  );
+}
+
+/** What the student must know for this disease, as a sheet: kern, level, key points, then each part in its own card. */
 function DisorderBody({ d, themeLabels, currentTheme, idPrefix }: { d: Disorder; themeLabels: Map<string, string>; currentTheme?: string; idPrefix: string }) {
   const { levels } = useScheme();
   const lv = d.level ? levels[d.level] : undefined;
   const others = d.themeIds.filter((t) => t !== currentTheme).map((t) => themeLabels.get(t)).filter(Boolean);
+  const { intro, sections } = splitSections(d.explanation);
   return (
-    <div className="text-left">
-      <p className="text-[0.98rem] leading-relaxed text-navy">{d.summary}</p>
-
-      <div className="mt-4 rounded-lg border-l-4 border-blue bg-canvas px-4 py-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.06em] text-blue">Wat moet je kennen?</p>
-        <p className="mt-1 text-sm leading-relaxed text-navy">
-          {lv ? (
-            <>
-              <strong className="font-semibold">{lv.short}: </strong>
-              {lv.what}
-            </>
-          ) : (
-            "Dit ziektebeeld staat in de themalijst, maar niet in de niveaulijst. De uitleg is daarom volledig, zoals bij niveau 1."
-          )}
-        </p>
-      </div>
-
+    <SheetBody>
+      <KernBar>{d.summary}</KernBar>
+      <p className="px-1 text-sm leading-relaxed text-muted-ink">
+        {lv ? (
+          <>
+            <strong className="font-semibold text-navy">Wat moet je kennen? </strong>
+            {lv.what}
+          </>
+        ) : (
+          "Dit ziektebeeld staat in de themalijst, maar niet in de niveaulijst. De uitleg is daarom volledig, zoals bij niveau 1."
+        )}
+      </p>
       {d.keyPoints.length ? (
-        <div className="mt-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-muted-ink">Kernpunten</p>
-          <ul className="mt-2 space-y-1.5">
+        <SheetCard title="Kernpunten">
+          <ul className="space-y-1.5">
             {d.keyPoints.map((k, i) => (
-              <li key={i} className="flex gap-2.5 text-sm leading-relaxed text-navy">
-                <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
+              <li key={i} className="flex gap-2.5">
+                <Check className="mt-1 size-4 shrink-0 text-success" aria-hidden="true" />
                 <span>{k}</span>
               </li>
             ))}
           </ul>
-        </div>
+        </SheetCard>
       ) : null}
-
-      <MarkupText source={d.explanation} idPrefix={idPrefix} className="mt-5 border-t border-line pt-4" />
-
-      {others.length ? (
-        <p className="mt-5 text-xs text-muted-ink">Komt ook terug bij {others.join(", ")}.</p>
+      {intro ? (
+        <SheetCard>
+          <MarkupText source={intro} idPrefix={`${idPrefix}-0`} />
+        </SheetCard>
       ) : null}
-    </div>
+      {sections.map((x, k) => (
+        <SheetCard key={`${k}-${x.title}`} title={x.title} tone={isWarning(x.title) ? "warn" : "plain"}>
+          <MarkupText source={x.body} idPrefix={`${idPrefix}-${k + 1}`} />
+        </SheetCard>
+      ))}
+      {others.length ? <p className="px-1 text-xs text-muted-ink">Komt ook terug bij {others.join(", ")}.</p> : null}
+    </SheetBody>
   );
 }
 
@@ -324,21 +337,29 @@ function Overzicht({ themes, themeLabels, onBack }: { themes: DisorderTheme[]; t
                       const key = `${t.id}:${d.id}`;
                       const expanded = openItems.has(key);
                       return (
-                        <li key={key} className="overflow-hidden rounded-lg border border-line bg-white">
+                        <li key={key} className={cn("overflow-hidden rounded-xl border bg-white", expanded ? "border-sky-strong shadow-[var(--shadow-card)]" : "border-line")}>
                           <button
                             type="button"
                             onClick={() => toggleIn(setOpenItems, key)}
                             aria-expanded={expanded}
-                            className="flex w-full items-center gap-3 px-4 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent-blue"
+                            className="block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent-blue"
                           >
-                            <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
-                              <span className="font-semibold text-navy">{d.name}</span>
-                              <LevelBadge level={d.level} compact />
-                            </span>
-                            <ChevronDown className={cn("size-5 shrink-0 text-muted-ink transition-transform duration-200 motion-reduce:transition-none", expanded && "rotate-180")} aria-hidden="true" />
+                            {expanded ? (
+                              <SheetHeader title={d.name} subtitle={<LevelLine level={d.level} />} className="border-b border-sky-strong">
+                                <ChevronDown className="mt-1 size-5 shrink-0 rotate-180 text-navy" aria-hidden="true" />
+                              </SheetHeader>
+                            ) : (
+                              <span className="flex items-center gap-3 px-4 py-3">
+                                <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
+                                  <span className="font-semibold text-navy">{d.name}</span>
+                                  <LevelBadge level={d.level} compact />
+                                </span>
+                                <ChevronDown className="size-5 shrink-0 text-muted-ink" aria-hidden="true" />
+                              </span>
+                            )}
                           </button>
                           {expanded ? (
-                            <div className="border-t border-line px-4 pb-5 pt-4 sm:px-5">
+                            <div className="p-3 sm:p-4">
                               <DisorderBody d={d} themeLabels={themeLabels} currentTheme={t.id} idPrefix={`zb-${t.id.slice(0, 4)}-${d.slug}`} />
                             </div>
                           ) : null}
@@ -492,17 +513,13 @@ function Flashcards({ themes, all, themeLabels, onBack }: { themes: DisorderThem
               <span className="mt-6 text-sm text-muted-ink">Wat weet je ervan? Tik of druk op spatie om om te draaien</span>
             </button>
           ) : (
-            <article className="mt-4 rounded-2xl border border-line bg-white shadow-[var(--shadow-card)]">
-              <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-7">
-                <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-                  <h2 className="text-xl font-bold text-navy">{card.name}</h2>
-                  <LevelBadge level={card.level} />
-                </div>
-                <Button type="button" variant="ghost" size="sm" onClick={() => setFlipped(false)} className="text-muted-ink">
-                  <RotateCcw aria-hidden="true" /> Voorkant
+            <article className="mt-4 overflow-hidden rounded-2xl border border-sky-strong bg-white shadow-[var(--shadow-card)]">
+              <SheetHeader title={card.name} subtitle={<LevelLine level={card.level} />} className="border-b border-sky-strong">
+                <Button type="button" variant="ghost" size="sm" onClick={() => setFlipped(false)} className="shrink-0 text-muted-ink">
+                  <RotateCcw aria-hidden="true" /> <span className="max-sm:sr-only">Voorkant</span>
                 </Button>
-              </header>
-              <div className="px-5 py-5 sm:px-7 sm:py-6">
+              </SheetHeader>
+              <div className="p-3 sm:p-4">
                 <DisorderBody d={card} themeLabels={themeLabels} idPrefix={`fc-${card.slug}`} />
               </div>
             </article>

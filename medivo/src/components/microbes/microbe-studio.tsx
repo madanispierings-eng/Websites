@@ -185,6 +185,8 @@ function Flashcards({ all, categories, onBack }: { all: Microbe[]; categories: s
 
   const card = deck[i] ?? null;
   const restart = (cards: Microbe[] = pool) => { setDeck(shuffle(cards)); setI(0); setFlipped(false); setKnown(new Set()); };
+  // Shuffle the cards still to come; the cards already seen and the "gekend" count stay.
+  const reshuffle = () => { setFlipped(false); setDeck((d) => [...d.slice(0, i), ...shuffle(d.slice(i))]); };
   const advance = (markKnown: boolean) => {
     if (!card) return;
     if (markKnown) setKnown((k) => new Set(k).add(card.id));
@@ -211,7 +213,12 @@ function Flashcards({ all, categories, onBack }: { all: Microbe[]; categories: s
   return (
     <div>
       <BackBar onBack={onBack}>
-        <GroupSelect value={filter} onChange={setFilter} categories={categories} />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button type="button" variant="outline" onClick={reshuffle} disabled={i >= deck.length - 1} className="h-9 border-line text-navy" title="Zet de kaarten die nog komen in een nieuwe willekeurige volgorde">
+            <Shuffle aria-hidden="true" /> Schudden
+          </Button>
+          <GroupSelect value={filter} onChange={setFilter} categories={categories} />
+        </div>
       </BackBar>
 
       {done ? (

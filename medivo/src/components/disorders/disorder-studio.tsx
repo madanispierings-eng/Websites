@@ -414,6 +414,8 @@ function Flashcards({ themes, all, themeLabels, onBack }: { themes: DisorderThem
 
   const card = deck[i] ?? null;
   const restart = (cards: Disorder[] = pool) => { setDeck(shuffle(cards)); setI(0); setFlipped(false); setKnown(new Set()); };
+  // Shuffle the cards still to come; the cards already seen and the "gekend" count stay.
+  const reshuffle = () => { setFlipped(false); setDeck((d) => [...d.slice(0, i), ...shuffle(d.slice(i))]); };
   const go = (next: number) => {
     setFlipped(false);
     setI(next);
@@ -449,6 +451,9 @@ function Flashcards({ themes, all, themeLabels, onBack }: { themes: DisorderThem
           <ArrowLeft aria-hidden="true" /> Andere modus
         </Button>
         <div className="flex flex-wrap items-center gap-3">
+          <Button type="button" variant="outline" onClick={reshuffle} disabled={i >= deck.length - 1} className="h-9 border-line text-navy" title="Zet de kaarten die nog komen in een nieuwe willekeurige volgorde">
+            <Shuffle aria-hidden="true" /> Schudden
+          </Button>
           <label className="flex items-center gap-2 text-sm font-medium text-navy">
             {one.charAt(0).toUpperCase() + one.slice(1)}
             <select value={theme} onChange={(e) => setTheme(e.target.value)} className={cn(selectCls, "max-w-[15rem]")}>

@@ -69,7 +69,7 @@ export default async function BuyPage({ params, searchParams }: Props) {
     <main id="inhoud" className="flex-1">
       <CourseSubheader course={course} active="kopen" title="Vak kopen" />
       <div className={cn(container, "py-8 lg:py-12")}>
-        <div className="mx-auto grid max-w-4xl gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div className="mx-auto grid max-w-4xl grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <section aria-labelledby="inhoud-titel" className="rounded-2xl border border-line bg-white p-6 shadow-[var(--shadow-card)] sm:p-8">
             <h2 id="inhoud-titel" className="text-xl font-bold tracking-[-0.01em] text-navy">Wat je krijgt bij {course.title}</h2>
             <ul className="mt-5 grid gap-3">
@@ -98,7 +98,7 @@ export default async function BuyPage({ params, searchParams }: Props) {
                   {until ? <>Je hebt toegang tot {course.title} tot en met <strong className="text-navy">{date(until)}</strong>.</> : <>Je hebt toegang tot {course.title}.</>}
                   {paymentNote === "verwerkt" ? " Je ontvangt ook een betaalbewijs per e-mail." : null}
                 </p>
-                <Button asChild className="h-11 font-semibold"><Link href={`/vakken/${course.slug}`}>Naar {course.title}</Link></Button>
+                <Button asChild className="h-auto min-h-11 whitespace-normal py-2.5 text-center font-semibold"><Link href={`/vakken/${course.slug}`}>Naar {course.title}</Link></Button>
               </div>
             ) : paymentNote === "wacht" ? (
               <div className="grid gap-3">

@@ -28,22 +28,28 @@ const SchemeCtx = createContext<Ctx>({ levels: DEFAULT_LEVELS, one: "thema", man
 const useScheme = () => useContext(SchemeCtx);
 const levelKeys = (levels: Ctx["levels"]) => ([1, 2, 3] as const).filter((l) => levels[l]);
 
-export function DisorderStudio({ themes, scheme }: { themes: DisorderTheme[]; scheme?: DisorderScheme | null }) {
+export function DisorderStudio({ themes, scheme, storageKey }: { themes: DisorderTheme[]; scheme?: DisorderScheme | null; storageKey: string }) {
   const ctx = useMemo<Ctx>(
     () => ({ levels: scheme?.levels ?? DEFAULT_LEVELS, one: scheme?.groupNoun?.[0] ?? "thema", many: scheme?.groupNoun?.[1] ?? "thema's" }),
     [scheme],
   );
   return (
     <SchemeCtx.Provider value={ctx}>
-      <Studio themes={themes} />
+      <Studio themes={themes} storageKey={storageKey} />
     </SchemeCtx.Provider>
   );
 }
 
-function Studio({ themes }: { themes: DisorderTheme[] }) {
+function Studio({ themes, storageKey }: { themes: DisorderTheme[]; storageKey: string }) {
   const { levels, one, many } = useScheme();
   const keys = levelKeys(levels);
   const [mode, setMode] = useState<Mode>("kies");
+  const roundKey = `medivo:casussen:${storageKey}`;
+  // A case round in progress (kept in this browser) is offered to continue, also after leaving the page.
+  const [saved, setSaved] = useState<SavedCases | null>(null);
+  useEffect(() => {
+    if (mode === "kies") setSaved(loadCases(roundKey));
+  }, [mode, roundKey]);
   const unique = useMemo(() => {
     const seen = new Map<string, Disorder>();
     for (const t of themes) for (const d of t.disorders) if (!seen.has(d.id)) seen.set(d.id, d);
@@ -53,7 +59,7 @@ function Studio({ themes }: { themes: DisorderTheme[] }) {
 
   if (mode === "overzicht") return <Overzicht themes={themes} themeLabels={themeLabels} onBack={() => setMode("kies")} />;
   if (mode === "flashcards") return <Flashcards themes={themes} all={unique} themeLabels={themeLabels} onBack={() => setMode("kies")} />;
-  if (mode === "casussen") return <Cases themes={themes} all={unique} onBack={() => setMode("kies")} />;
+  if (mode === "casussen") return <Cases themes={themes} all={unique} roundKey={roundKey} onBack={() => setMode("kies")} />;
 
   const nCases = unique.reduce((n, d) => n + d.cases.length, 0);
   return (
@@ -78,7 +84,7 @@ function Studio({ themes }: { themes: DisorderTheme[] }) {
             image="/images/onderdelen/oefenen.webp"
             title="Casussen oefenen"
             body="Korte casussen zoals op het tentamen: herken het ziektebeeld en beantwoord vragen over diagnostiek, beleid en complicaties. Daarna zie je waarom."
-            action={`Start met ${nCases} vragen`}
+            action={saved && saved.i < saved.deck.length ? `Ga verder (vraag ${saved.i + 1} van ${saved.deck.length})` : `Start met ${nCases} vragen`}
             onClick={() => setMode("casussen")}
           />
         ) : null}
@@ -534,12 +540,43 @@ type CaseItem = { key: string; d: Disorder; c: ExamCase };
 type CaseResult = { key: string; correct: boolean };
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 
+/** A case round, kept in localStorage per course so a student can leave and continue later. */
+type SavedCases = {
+  v: 1; theme: string; level: string; kind: string;
+  deck: string[]; i: number; results: CaseResult[]; picked: number | null; checked: boolean;
+};
+
+function loadCases(key: string): SavedCases | null {
+  try {
+    const r = JSON.parse(localStorage.getItem(key) ?? "null") as SavedCases | null;
+    return r && r.v === 1 && Array.isArray(r.deck) && r.deck.length && Array.isArray(r.results) ? r : null;
+  } catch {
+    return null;
+  }
+}
+function saveCases(key: string, r: SavedCases) {
+  try {
+    localStorage.setItem(key, JSON.stringify(r));
+  } catch {
+    // Private mode or full storage: the round simply is not remembered.
+  }
+}
+
 /** Exam-style questions as in the proeftentamen: a short case, one question, four options, then why. */
-function Cases({ themes, all, onBack }: { themes: DisorderTheme[]; all: Disorder[]; onBack: () => void }) {
+function Cases({ themes, all, roundKey, onBack }: { themes: DisorderTheme[]; all: Disorder[]; roundKey: string; onBack: () => void }) {
   const { levels, one, many } = useScheme();
-  const [theme, setTheme] = useState<string>("all");
-  const [level, setLevel] = useState<string>("all");
-  const [kind, setKind] = useState<string>("all");
+  // Continue the saved round when all its cases still exist; otherwise start fresh.
+  const [initial] = useState(() => {
+    const r = loadCases(roundKey);
+    if (!r) return null;
+    const byKey = new Map(all.flatMap((d) => d.cases.map((c, k): [string, CaseItem] => [`${d.id}:${k}`, { key: `${d.id}:${k}`, d, c }])));
+    const deck = r.deck.map((k) => byKey.get(k));
+    if (deck.some((x) => !x)) return null;
+    return { ...r, deck: deck as CaseItem[] };
+  });
+  const [theme, setTheme] = useState<string>(initial?.theme ?? "all");
+  const [level, setLevel] = useState<string>(initial?.level ?? "all");
+  const [kind, setKind] = useState<string>(initial?.kind ?? "all");
   const themeLabels = useMemo(() => new Map(themes.map((t) => [t.id, t.label])), [themes]);
   const pool = useMemo(() => {
     const base = theme === "all" ? all : (themes.find((t) => t.id === theme)?.disorders ?? []);
@@ -548,11 +585,14 @@ function Cases({ themes, all, onBack }: { themes: DisorderTheme[]; all: Disorder
       .flatMap((d) => d.cases.map((c, k): CaseItem => ({ key: `${d.id}:${k}`, d, c })))
       .filter((it) => kind === "all" || (kind === "diagnose" ? it.c.type === "diagnose" : it.c.type !== "diagnose"));
   }, [all, themes, theme, level, kind]);
-  const [deck, setDeck] = useState<CaseItem[]>(() => shuffle(pool));
-  const [i, setI] = useState(0);
-  const [picked, setPicked] = useState<number | null>(null);
-  const [checked, setChecked] = useState(false);
-  const [results, setResults] = useState<CaseResult[]>([]);
+  const [deck, setDeck] = useState<CaseItem[]>(() => initial?.deck ?? shuffle(pool));
+  const [i, setI] = useState(initial ? Math.min(initial.i, initial.deck.length) : 0);
+  const [picked, setPicked] = useState<number | null>(initial?.picked ?? null);
+  const [checked, setChecked] = useState(initial?.checked ?? false);
+  const [results, setResults] = useState<CaseResult[]>(initial?.results ?? []);
+  useEffect(() => {
+    saveCases(roundKey, { v: 1, theme, level, kind, deck: deck.map((x) => x.key), i, results, picked, checked });
+  }, [roundKey, theme, level, kind, deck, i, results, picked, checked]);
   const topRef = useRef<HTMLDivElement>(null);
 
   const poolRef = useRef(pool);

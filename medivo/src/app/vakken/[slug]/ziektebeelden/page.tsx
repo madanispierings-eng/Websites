@@ -49,7 +49,7 @@ export default async function ZiektebeeldenPage({ params }: Props) {
         ) : !themes.length ? (
           <AccessNotice course={course} signedIn next={`/vakken/${course.slug}/ziektebeelden`} />
         ) : (
-          <DisorderStudio themes={themes} scheme={scheme} />
+          <DisorderStudio themes={themes} scheme={scheme} storageKey={course.slug} />
         )}
       </div>
     </main>

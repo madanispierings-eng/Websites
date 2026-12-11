@@ -273,12 +273,14 @@ function Flashcards({ all, categories, onBack }: { all: CoreMedication[]; catego
             </button>
           ) : (
             <article className="mt-4 overflow-hidden rounded-2xl border border-sky-strong bg-white shadow-[var(--shadow-card)]">
-              <SheetHeader title={medTitle(card).title} subtitle={medTitle(card).subtitle}>
+              <SheetHeader title={medTitle(card).title} subtitle={medTitle(card).subtitle} className="border-b border-sky-strong">
                 <Button type="button" variant="ghost" size="sm" onClick={() => setFlipped(false)} className="shrink-0 text-muted-ink">
                   <RotateCcw aria-hidden="true" /> <span className="max-sm:sr-only">Voorkant</span>
                 </Button>
               </SheetHeader>
-              <MedicationSheet m={card} />
+              <div className="p-3 sm:p-4">
+                <MedicationSheet m={card} />
+              </div>
             </article>
           )}
 

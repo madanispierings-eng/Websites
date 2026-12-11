@@ -128,9 +128,13 @@ export function TopicSidebar({
                           </span>
                           <span className="flex-1">{c.title}</span>
                           {s?.answered ? (
-                            <span className="text-[0.7rem] tabular-nums text-success-ink">{Math.round((s.correct / s.answered) * 100)}% goed</span>
-                          ) : null}
-                          <span className="text-xs tabular-nums text-muted-ink">{n}</span>
+                            <span className="text-right text-[0.7rem] leading-tight tabular-nums text-muted-ink">
+                              {Math.min(s.answered, n)}/{n} gemaakt
+                              <span className="block text-success-ink">{s.correct} goed</span>
+                            </span>
+                          ) : (
+                            <span className="text-xs tabular-nums text-muted-ink">{n}</span>
+                          )}
                         </button>
                       </li>
                     );

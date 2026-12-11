@@ -118,7 +118,7 @@ function renderBlock(block: ContentBlock, id: string, idPrefix: string, imageUrl
     case "heading": {
       const Tag = block.level === 2 ? "h3" : block.level === 3 ? "h4" : "h5";
       const anchorId = `${idPrefix}-${slugify(block.text)}`;
-      const cls = cn("scroll-mt-24 font-semibold text-navy", block.level === 2 ? "pt-2 text-xl" : block.level === 3 ? "pt-1 text-lg" : "text-base");
+      const cls = cn("scroll-mt-24 font-semibold text-navy", block.level === 2 ? "pt-4 text-2xl tracking-tight" : block.level === 3 ? "pt-3 text-lg" : "pt-1 text-base");
       // A faint, per-section licence line under each hoorcollege (level-2) title: traceable, but out of the reading flow.
       if (watermark && block.level === 2) {
         return (

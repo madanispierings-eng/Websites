@@ -10,6 +10,7 @@ import { getDisorderScheme, getDisorderThemes } from "@/lib/data/disorders";
 import { getCourseOverview } from "@/lib/data/learning";
 import { container } from "@/lib/site";
 import { getViewer } from "@/lib/supabase/server";
+import { ContentWatermark } from "@/components/content-watermark";
 import { cn } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -37,7 +38,8 @@ export default async function ZiektebeeldenPage({ params }: Props) {
         title="Ziektebeelden"
         intro={`Alle ziektebeelden van dit vak per ${scheme?.groupNoun?.[0] ?? "thema"}. Lees de uitleg op precies het niveau dat je moet kennen, oefen ze met flashcards of herken ze in casussen op tentamenniveau.`}
       />
-      <div className={cn(container, "py-8 lg:py-10")}>
+      <div className={cn(container, "relative py-8 lg:py-10")}>
+        <ContentWatermark viewer={viewer} />
         {overview.disorders === 0 ? (
           <EmptyState icon={Stethoscope} title="Nog geen ziektebeelden voor dit vak">
             De ziektebeeldenlijst wordt voorbereid.

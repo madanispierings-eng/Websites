@@ -9,6 +9,7 @@ import { getCompletedObjectives, getObjectiveExplanations } from "@/lib/data/lea
 import { ObjectiveExplanation } from "@/components/objectives/objective-explanation";
 import { container } from "@/lib/site";
 import { getViewer } from "@/lib/supabase/server";
+import { ContentWatermark } from "@/components/content-watermark";
 import { cn } from "@/lib/utils";
 import { ObjectiveItem } from "./objective-item";
 import { ObjectivesProgressProvider, ObjectivesProgressSummary } from "./objectives-progress";
@@ -61,7 +62,8 @@ export default async function ObjectivesPage({ params }: Props) {
             : "Alle leerdoelen op een rij. Vink af wat je beheerst; met toegang tot het vak lees je bij elk leerdoel de uitgewerkte uitleg."
         }
       />
-      <div className={cn(container, "py-8 lg:py-10")}>
+      <div className={cn(container, "relative py-8 lg:py-10")}>
+        <ContentWatermark viewer={viewer} />
         {groups.length ? (
           <ObjectivesProgressProvider initialCompleted={[...completed]} objectiveIds={objectives.map((o) => o.id)}>
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">

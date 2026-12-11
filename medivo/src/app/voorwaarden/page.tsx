@@ -124,6 +124,16 @@ const sections: LegalSection[] = [
     ],
   },
   {
+    title: "Delen en doorverkopen",
+    items: [
+      "Je mag inhoud van MijnMedivo niet doorsturen, delen in groepsapps, gedeelde mappen of sociale media, en niet plaatsen op sites zoals Studeersnel, Stuvia of vergelijkbare platforms. Dat geldt ook voor gedeelten, bewerkingen, samenvattingen ervan, foto's en screenshots.",
+      "Op de inhoud staat een persoonlijk kenmerk met je naam en e-mailadres. Daarmee is elke kopie naar jouw account te herleiden.",
+      "Bij overtreding blokkeren we je account direct en beëindigen we je toegang tot alle vakken, zonder terugbetaling.",
+      "We laten de gedeelde inhoud verwijderen via het betreffende platform of de betreffende dienst.",
+      "We kunnen de schade die we door de verspreiding lijden, zoals gemiste verkopen en de kosten om de inhoud te laten verwijderen, op je verhalen.",
+    ],
+  },
+  {
     title: "Misbruik en beëindiging",
     items: [
       "Houd je je niet aan deze voorwaarden, bijvoorbeeld door je account te delen of inhoud te verspreiden, dan mogen we je toegang (tijdelijk) blokkeren of je account beëindigen, zonder terugbetaling.",
@@ -170,7 +180,7 @@ export default function VoorwaardenPage() {
   return (
     <LegalDoc
       title="Algemene voorwaarden"
-      updated="8 december 2026"
+      updated="11 december 2026"
       intro={<p>Hierin staat wat je van MijnMedivo mag verwachten en welke afspraken gelden als je het platform gebruikt of toegang tot een vak koopt.</p>}
       sections={sections}
     />

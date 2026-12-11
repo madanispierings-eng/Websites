@@ -9,6 +9,7 @@ import { examTitle, getCourse, getExams, getQuestionCounts, getTopicTree } from 
 import { getTopicStats } from "@/lib/data/learning";
 import { contentImageUrl } from "@/lib/content/images";
 import { getViewer } from "@/lib/supabase/server";
+import { ContentWatermark } from "@/components/content-watermark";
 import { finishedSession, resumableSession } from "@/lib/practice/server";
 import { finishSession, resumeSession, revealAnswer, selfGrade, startSession, submitAnswer, toggleBookmark } from "./actions";
 
@@ -64,7 +65,8 @@ export default async function PracticePage({ params, searchParams }: Props) {
         />
       )}
       {/* Wider than the default container so the "lees de theorie" panel next to a question has room. */}
-      <div className="mx-auto w-full max-w-[1520px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+      <div className="relative mx-auto w-full max-w-[1520px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+        <ContentWatermark viewer={viewer} />
         {/* A course with only an exam (no practice questions yet) must still open that exam via ?tentamen=…. */}
         {total === 0 && !initialExamId && !review ? (
           <EmptyState icon={ListChecks} title="Nog geen oefenvragen voor dit vak">

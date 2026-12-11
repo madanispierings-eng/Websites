@@ -120,6 +120,7 @@ export default async function BuyPage({ params, searchParams }: Props) {
                   </p>
                   <p className="mt-1 text-sm text-muted-ink">Eenmalig, inclusief btw.</p>
                   <p className="mt-1 text-xs text-muted-ink">Je hebt {pricing.accessMonths} maanden toegang, gerekend vanaf de betaling.</p>
+                  <p className="mt-1 text-xs text-muted-ink">De inhoud is persoonlijk: doorsturen of op sites als Studeersnel of Stuvia zetten is niet toegestaan (zie de <Link href="/voorwaarden" className="underline underline-offset-2">voorwaarden</Link>).</p>
                 </div>
                 {status === "geannuleerd" ? (
                   <p role="status" className="rounded-lg border border-line bg-canvas px-4 py-3 text-sm text-muted-ink">Je hebt het betalen afgebroken. Er is niets afgeschreven.</p>

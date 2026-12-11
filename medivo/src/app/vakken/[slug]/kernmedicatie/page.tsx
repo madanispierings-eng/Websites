@@ -10,6 +10,7 @@ import { getCoreMedications, groupMedications } from "@/lib/data/core-medication
 import { getCourseOverview } from "@/lib/data/learning";
 import { container } from "@/lib/site";
 import { getViewer } from "@/lib/supabase/server";
+import { ContentWatermark } from "@/components/content-watermark";
 import { cn } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -36,7 +37,8 @@ export default async function KernmedicatiePage({ params }: Props) {
         title="Kernmedicatielijst"
         intro="De kernmedicatie van dit vak. Leer ze met flashcards (de naam voorop, alles wat je moet kennen achterop) of lees de uitleg per middel."
       />
-      <div className={cn(container, "py-8 lg:py-10")}>
+      <div className={cn(container, "relative py-8 lg:py-10")}>
+        <ContentWatermark viewer={viewer} />
         {overview.coreMeds === 0 ? (
           <EmptyState icon={Pill} title="Nog geen kernmedicatie voor dit vak">
             De kernmedicatielijst wordt voorbereid.

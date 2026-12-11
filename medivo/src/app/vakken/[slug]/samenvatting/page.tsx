@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/empty-state";
 import { getCourse, getTopicTree } from "@/lib/data/catalog";
 import { getCourseOverview, getSummaries } from "@/lib/data/learning";
 import { getViewer } from "@/lib/supabase/server";
+import { watermarkText } from "@/components/content-watermark";
 import { SummaryReader } from "./summary-reader";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -42,7 +43,7 @@ export default async function SummaryPage({ params }: Props) {
     };
   });
 
-  const watermark = viewer ? [viewer.fullName, viewer.user.email].filter(Boolean).join(" · ") : null;
+  const watermark = watermarkText(viewer);
 
   return (
     <main id="inhoud" className="flex-1">

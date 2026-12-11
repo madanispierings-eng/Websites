@@ -10,6 +10,7 @@ import { getCourse } from "@/lib/data/catalog";
 import { getCourseOverview } from "@/lib/data/learning";
 import { container } from "@/lib/site";
 import { getViewer } from "@/lib/supabase/server";
+import { ContentWatermark } from "@/components/content-watermark";
 import { cn } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ practicum?: string }> };
@@ -38,7 +39,8 @@ export default async function AnatomiePage({ params, searchParams }: Props) {
         title="Anatomie"
         intro="Per practicum zie je wat je moet kennen en oefen je precies die structuren op anatomische platen met meerkeuzevragen. Wat je fout hebt of nog niet zeker weet, komt vaker terug."
       />
-      <div className={cn(container, "py-8 lg:py-10")}>
+      <div className={cn(container, "relative py-8 lg:py-10")}>
+        <ContentWatermark viewer={viewer} />
         {overview.anatomyUnits === 0 ? (
           <EmptyState icon={Bone} title="Nog geen anatomie voor dit vak">
             De anatomie-oefenmodus wordt voorbereid.

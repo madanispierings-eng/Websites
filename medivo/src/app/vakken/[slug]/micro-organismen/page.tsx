@@ -10,6 +10,7 @@ import { getCourseOverview } from "@/lib/data/learning";
 import { getMicroorganisms } from "@/lib/data/microorganisms";
 import { container } from "@/lib/site";
 import { getViewer } from "@/lib/supabase/server";
+import { ContentWatermark } from "@/components/content-watermark";
 import { cn } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -36,7 +37,8 @@ export default async function MicroorganismenPage({ params }: Props) {
         title="Essential Microorganisms"
         intro="Alle micro-organismen die je voor dit vak moet kennen, met per organisme het klinisch beeld, de pathogenese, de afweerstoornis, de diagnostiek en de behandeling. Oefen met flashcards, lees de uitleg of train je beeldherkenning."
       />
-      <div className={cn(container, "py-8 lg:py-10")}>
+      <div className={cn(container, "relative py-8 lg:py-10")}>
+        <ContentWatermark viewer={viewer} />
         {overview.microbes === 0 ? (
           <EmptyState icon={Microscope} title="Nog geen micro-organismen voor dit vak">
             De lijst met micro-organismen wordt voorbereid.

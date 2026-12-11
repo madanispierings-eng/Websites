@@ -10,6 +10,7 @@ import { getCourseOverview } from "@/lib/data/learning";
 import { getFlashcardDeck } from "@/lib/flashcards/server";
 import { container } from "@/lib/site";
 import { getViewer } from "@/lib/supabase/server";
+import { ContentWatermark } from "@/components/content-watermark";
 import { cn } from "@/lib/utils";
 import { reviewFlashcard } from "./actions";
 
@@ -44,7 +45,8 @@ export default async function FlashcardsPage({ params, searchParams }: Props) {
         title="Flashcards"
         intro="Korte vragen over wat je moet kennen voor het tentamen, per onderwerp. Bedenk je antwoord, draai de kaart om en geef eerlijk aan of je het wist: wat je nog niet weet komt vaker terug."
       />
-      <div className={cn(container, "py-8 lg:py-10")}>
+      <div className={cn(container, "relative py-8 lg:py-10")}>
+        <ContentWatermark viewer={viewer} />
         {overview.flashcards === 0 ? (
           <EmptyState icon={Layers} title="Nog geen flashcards voor dit vak">
             Flashcards worden per onderwerp gepubliceerd zodra ze inhoudelijk zijn gecontroleerd.

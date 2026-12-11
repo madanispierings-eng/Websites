@@ -143,6 +143,35 @@ function medTitle(m: CoreMedication): { title: string; subtitle: string } {
 /** The first sentence of the plain-language intro, for a medication without its own kern line. */
 const firstSentence = (text: string) => (text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text).trim();
 
+/** The parts on the back of the card, i.e. what the student must be able to name before flipping. */
+function recallItems(m: CoreMedication): string[] {
+  const titles = splitSections(m.explanation).sections.filter((x) => x.body).map((x) => x.title);
+  const has = (t: string) => titles.includes(t);
+  return [
+    "Werkingsmechanisme",
+    "Indicaties",
+    ...(has("Plaats in de behandeling") ? ["Plaats in de behandeling"] : []),
+    "Bijwerkingen",
+    ...titles.filter((t) => t !== "Plaats in de behandeling"),
+  ];
+}
+
+function RecallList({ m }: { m: CoreMedication }) {
+  return (
+    <span className="mt-6 block w-full max-w-xs rounded-lg bg-canvas px-5 py-4 text-left">
+      <span className="block text-xs font-semibold uppercase tracking-[0.06em] text-blue">Wat je moet kunnen benoemen</span>
+      <span className="mt-2 grid gap-y-1">
+        {recallItems(m).map((it) => (
+          <span key={it} className="flex gap-2 text-sm leading-snug text-navy">
+            <span className="mt-[0.45em] size-1.5 shrink-0 rounded-full bg-blue/60" aria-hidden="true" />
+            {it}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
 /** Everything to know about one medication, in cards: kern, mechanism, indications, place, side effects, practice, Let op. */
 function MedicationSheet({ m }: { m: CoreMedication }) {
   const { intro, sections } = splitSections(m.explanation);
@@ -276,7 +305,8 @@ function Flashcards({ all, categories, onBack }: { all: CoreMedication[]; catego
             >
               {/* Alleen de naam voorop: de groep/klasse zou het antwoord verklappen. */}
               <span className="text-2xl font-bold text-navy sm:text-3xl">{card.name}</span>
-              <span className="mt-4 text-sm text-muted-ink">Tik of druk op spatie om om te draaien</span>
+              <RecallList m={card} />
+              <span className="mt-6 text-sm text-muted-ink">Wat weet je ervan? Tik of druk op spatie om om te draaien</span>
             </button>
           ) : (
             <article className="mt-4 overflow-hidden rounded-2xl border border-sky-strong bg-white shadow-[var(--shadow-card)]">

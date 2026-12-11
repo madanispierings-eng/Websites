@@ -189,6 +189,8 @@ function Flashcards({ all, categories, onBack }: { all: CoreMedication[]; catego
 
   const card = deck[i] ?? null;
   const restart = (cards: CoreMedication[] = pool) => { setDeck(shuffle(cards)); setI(0); setFlipped(false); setKnown(new Set()); };
+  // Shuffle the cards still to come; the cards already seen and the "gekend" count stay.
+  const reshuffle = () => { setFlipped(false); setDeck((d) => [...d.slice(0, i), ...shuffle(d.slice(i))]); };
   const advance = (markKnown: boolean) => {
     if (!card) return;
     if (markKnown) setKnown((k) => new Set(k).add(card.id));
@@ -218,6 +220,10 @@ function Flashcards({ all, categories, onBack }: { all: CoreMedication[]; catego
         <Button type="button" variant="ghost" onClick={onBack} className="text-navy">
           <ArrowLeft aria-hidden="true" /> Andere modus
         </Button>
+        <div className="flex flex-wrap items-center gap-2">
+        <Button type="button" variant="outline" onClick={reshuffle} disabled={i >= deck.length - 1} className="h-9 border-line text-navy" title="Zet de kaarten die nog komen in een nieuwe willekeurige volgorde">
+          <Shuffle aria-hidden="true" /> Schudden
+        </Button>
         <label className="flex items-center gap-2 text-sm font-medium text-navy">
           Groep
           <select
@@ -229,6 +235,7 @@ function Flashcards({ all, categories, onBack }: { all: CoreMedication[]; catego
             {categories.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </label>
+        </div>
       </div>
 
       {done ? (

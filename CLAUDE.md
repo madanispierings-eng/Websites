@@ -25,6 +25,18 @@ Gebruik voor het binnenhalen van (complete) websites de `website-scraper` agent.
 - Inhoud (samenvattingen, oefenvragen, tentamens) direct publiceren, geen concepten. Zet `reviewed_at` en `reviewed_by` op het admin-account van de eigenaar.
 - Vraag wel eerst bij migraties die gegevens verwijderen of overschrijven.
 
+# Medivo: stijl van samenvattingen (voor elk vak)
+
+De eigenaar wil overzichtelijke, zakelijke samenvattingen in deze stijl (voorbeeld gegeven op 11-12-2026; dat voorbeeld was een commerciële samenvatting en dient ALLEEN als stijlvoorbeeld, nooit als bron van tekst of beelden):
+
+- Per college een h2 met type + onderwerp (HC, WC, SO, PD, KC, E-learning), dan het blok `Leerdoelen`. Geen kop "Introductie"; hooguit één inleidende zin.
+- Korte, zakelijke kopjes per onderwerp (één begrip of proces per kopje), daaronder heldere alinea's van 2-6 zinnen: wat het is, hoe het werkt, waarom. Geen bijles-toon of retorische vragen. Kernbegrippen vet bij eerste vermelding.
+- Processen eenvoudig en wat schematischer: genummerde stappen of een pijlketen op één regel (bv. glucose ↑ → ATP ↑ → K-ATP-kanaal dicht → depolarisatie → Ca²⁺-instroom → insulinesecretie). Pijlen mogen in pijlketens en in de Kern; geen em-dashes.
+- Soorten en indelingen als opsomming `**Term**: korte uitleg`; vergelijkingen als tabel.
+- Veel goede figuren uit het originele universiteitsmateriaal (schema's, procesfiguren, grafieken, anatomie, histologie, beeldvorming), direct na de alinea die ze uitleggen, met een bijschrift dat begint met een vetgedrukte titel.
+- Eindig elk college met een kader `Kern van dit college` met ALLE kernpunten als compacte bullets (pijlketens, afkapwaarden erin); liever volledig dan kort. Eventueel 2-3 quizvragen direct ervoor.
+- Bron: alleen het originele lesmateriaal van de universiteit zelf.
+
 # Live zetten (deploy)
 
 - De site deployt via **Vercel**, niet Netlify. Productie draait op de `main`-branch: zodra er naar `main` wordt gepusht, deployt Vercel automatisch naar productie.

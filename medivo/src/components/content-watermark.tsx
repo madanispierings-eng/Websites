@@ -8,19 +8,19 @@ export function watermarkText(viewer: Viewer | null): string | null {
 const xml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /**
- * A faint, tiled personal mark over the course content (questions, flashcards, lists), so a
+ * A barely visible, tiled personal mark (it shows when zooming in or raising the contrast) over the course content (questions, flashcards, lists), so a
  * screenshot or copy can be traced to the account. Put it inside a `relative` wrapper; it covers
  * that wrapper and never catches clicks or selection.
  */
 export function ContentWatermark({ viewer }: { viewer: Viewer | null }) {
   const text = watermarkText(viewer);
   if (!text) return null;
-  const w = Math.max(320, text.length * 7 + 80);
-  const h = Math.round(w * 0.45 + 60); // tall enough for the tilted line
+  const w = Math.max(420, text.length * 6 + 260);
+  const h = Math.round(w * 0.5 + 120); // tall enough for the tilted line, with room between rows
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">` +
     `<text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" transform="rotate(-24 ${w / 2} ${h / 2})" ` +
-    `font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="13" font-weight="500" fill="#1e2a4a" fill-opacity="0.07">${xml(text)}</text></svg>`;
+    `font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="10" font-weight="400" fill="#1e2a4a" fill-opacity="0.028">${xml(text)}</text></svg>`;
   return (
     <div
       aria-hidden

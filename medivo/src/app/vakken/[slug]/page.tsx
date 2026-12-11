@@ -155,6 +155,7 @@ export default async function CoursePage({ params }: Props) {
       </section>
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start">
+        <div className="grid min-w-0 grid-cols-1 gap-6">
         <section aria-labelledby="onderwerpen-titel" className="rounded-xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
           <h2 id="onderwerpen-titel" className="text-lg font-semibold text-navy">Inhoud per onderwerp</h2>
           {topics.length ? (
@@ -178,11 +179,12 @@ export default async function CoursePage({ params }: Props) {
             </EmptyState>
           )}
         </section>
+          {myReview ? <CourseReview courseId={course.id} courseSlug={course.slug} courseTitle={course.title} review={myReview.review} /> : null}
+        </div>
 
         {/* min-w-0 + one minmax(0,1fr) column: the cards may never grow wider than the screen. */}
         <div className="grid min-w-0 grid-cols-1 gap-6">
           <StudyProgress progress={progress} courseTitle={course.title} courseSlug={course.slug} base={base} />
-          {myReview ? <CourseReview courseId={course.id} courseSlug={course.slug} courseTitle={course.title} review={myReview.review} /> : null}
         </div>
       </div>
     </main>

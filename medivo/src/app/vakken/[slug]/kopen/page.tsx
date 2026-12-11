@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { getCourse } from "@/lib/data/catalog";
 import { getCourseOverview } from "@/lib/data/learning";
 import { fulfillCheckoutSession, getStripe } from "@/lib/payments/stripe";
-import { container, coursePrice } from "@/lib/site";
+import { container, coursePrice, pricing } from "@/lib/site";
 import { createClient, getViewer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { CheckoutForm } from "./checkout-form";
@@ -119,6 +119,7 @@ export default async function BuyPage({ params, searchParams }: Props) {
                     {price.original ? <span className="text-base text-muted-ink line-through">{price.original}</span> : null}
                   </p>
                   <p className="mt-1 text-sm text-muted-ink">Eenmalig, inclusief btw.</p>
+                  <p className="mt-1 text-xs text-muted-ink">Je hebt {pricing.accessMonths} maanden toegang, gerekend vanaf de betaling.</p>
                 </div>
                 {status === "geannuleerd" ? (
                   <p role="status" className="rounded-lg border border-line bg-canvas px-4 py-3 text-sm text-muted-ink">Je hebt het betalen afgebroken. Er is niets afgeschreven.</p>

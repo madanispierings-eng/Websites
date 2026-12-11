@@ -152,7 +152,7 @@ function renderBlock(block: ContentBlock, id: string, idPrefix: string, imageUrl
         <div key={id} id={id}>
         {/* Phone: one compact list with a row per table row (first cell as its title), so nothing is cut off at the edge. */}
         <div className="overflow-hidden rounded-lg border border-line bg-white text-sm sm:hidden">
-          {block.caption ? <p className="border-b border-line bg-canvas px-3.5 py-2 text-xs font-medium text-muted-ink">{block.caption}</p> : null}
+          {block.caption ? <p className="border-b border-line bg-canvas px-3.5 py-2 text-xs font-medium text-muted-ink"><Spans spans={parseSpans(block.caption)} /></p> : null}
           <div className="divide-y divide-line">
             {block.rows.map((row, r) => (
               <div key={r} className="px-3.5 py-2.5">
@@ -173,7 +173,7 @@ function renderBlock(block: ContentBlock, id: string, idPrefix: string, imageUrl
         </div>
         <div className="hidden overflow-x-auto rounded-lg border border-line sm:block">
           <table className="w-full min-w-[32rem] border-collapse text-left text-sm">
-            {block.caption ? <caption className="bg-canvas px-4 py-2 text-left text-xs font-medium text-muted-ink">{block.caption}</caption> : null}
+            {block.caption ? <caption className="bg-canvas px-4 py-2 text-left text-xs font-medium text-muted-ink"><Spans spans={parseSpans(block.caption)} /></caption> : null}
             <thead className="bg-sky">
               <tr>{block.header.map((h, j) => <th key={j} scope="col" className="px-4 py-2.5 font-semibold text-navy"><Spans spans={parseSpans(h)} /></th>)}</tr>
             </thead>
@@ -201,7 +201,7 @@ function renderBlock(block: ContentBlock, id: string, idPrefix: string, imageUrl
           )}
           {block.caption || block.credit ? (
             <figcaption className="text-center text-sm text-muted-ink">
-              {block.caption}
+              {block.caption ? <Spans spans={parseSpans(block.caption)} /> : null}
               {block.credit ? <span className="block text-xs">Bron: {block.credit}</span> : null}
             </figcaption>
           ) : null}

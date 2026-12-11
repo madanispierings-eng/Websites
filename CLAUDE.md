@@ -30,8 +30,9 @@ Gebruik voor het binnenhalen van (complete) websites de `website-scraper` agent.
 De eigenaar wil overzichtelijke, zakelijke samenvattingen in deze stijl (voorbeeld gegeven op 11-12-2026; dat voorbeeld was een commerciële samenvatting en dient ALLEEN als stijlvoorbeeld, nooit als bron van tekst of beelden):
 
 - Per college een h2 met type + onderwerp (HC, WC, SO, PD, KC, E-learning), dan het blok `Leerdoelen`. Geen kop "Introductie"; hooguit één inleidende zin.
-- Korte, zakelijke kopjes per onderwerp (één begrip of proces per kopje), daaronder heldere alinea's van 2-6 zinnen: wat het is, hoe het werkt, waarom. Geen bijles-toon of retorische vragen. Kernbegrippen vet bij eerste vermelding.
-- Processen eenvoudig en wat schematischer: genummerde stappen of een pijlketen op één regel (bv. glucose ↑ → ATP ↑ → K-ATP-kanaal dicht → depolarisatie → Ca²⁺-instroom → insulinesecretie). Pijlen mogen in pijlketens en in de Kern; geen em-dashes.
+- Onder elk college één kopniveau (`###`, geen `####`): korte, zakelijke kopjes per onderwerp (één begrip of proces per kopje), daaronder rustige doorlopende alinea's van 2-6 zinnen: wat het is, hoe het werkt, waarom. Geen kopjes boven één zin, geen alinea's van één zin, geen kale woordlijstjes. Geen bijles-toon of retorische vragen.
+- Vet spaarzaam (eigenaar vond 12% vet onoverzichtelijk; doel ≤ 4% van de woorden): alleen een echt kernbegrip bij de eerste vermelding, hooguit 1-2 per alinea; geen vet in tabelcellen, geen vette getallen of gewone woorden.
+- Processen eenvoudig en wat schematischer: kort proces in een gewone zin (eventueel "Het mechanisme: a → b → c."), langer proces als inleidende zin plus genummerde stappen. Nooit een losse pijlketen-regel zonder zin eromheen. Pijlen mogen verder in de Kern; geen em-dashes.
 - Soorten en indelingen als opsomming `**Term**: korte uitleg`; vergelijkingen als tabel.
 - Veel goede figuren uit het originele universiteitsmateriaal (schema's, procesfiguren, grafieken, anatomie, histologie, beeldvorming), direct na de alinea die ze uitleggen, met een bijschrift dat begint met een vetgedrukte titel.
 - Eindig elk college met een kader `Kern van dit college` met ALLE kernpunten als compacte bullets (pijlketens, afkapwaarden erin); liever volledig dan kort. Eventueel 2-3 quizvragen direct ervoor.

@@ -18,7 +18,7 @@ const schema = z.object({
   mayPublish: z.literal("on").optional(),
 });
 
-/** Saves the student's review of a course they bought. The database checks the purchase. */
+/** Saves the student's review of a course they have access to. The database checks the access. */
 export async function saveReview(_: ReviewState, formData: FormData): Promise<ReviewState> {
   const parsed = schema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
@@ -37,7 +37,7 @@ export async function saveReview(_: ReviewState, formData: FormData): Promise<Re
     p_may_publish: d.mayPublish === "on",
   });
   if (error) {
-    if (error.hint === "no_purchase") return { error: "Je kunt alleen een review schrijven over een vak dat je hebt gekocht." };
+    if (error.hint === "no_purchase") return { error: "Je kunt alleen een review schrijven over een vak waar je toegang toe hebt." };
     return { error: "Je review kon niet worden opgeslagen. Probeer het later opnieuw." };
   }
   after(() =>

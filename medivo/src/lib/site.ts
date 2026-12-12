@@ -84,7 +84,7 @@ export const pricing = {
 export const plannedPrice = { from: "2026-12-23", price: 24.99 } as const;
 
 /** Courses with content that are not sold yet: shown as "Binnenkort te koop" (slugs). */
-export const comingSoon: readonly string[] = ["vraagstukken-voortplanting-en-vroege-levensfasen", "van-basis-tot-homeostase", "vraagstukken-buik"];
+export const comingSoon: readonly string[] = ["vraagstukken-voortplanting-en-vroege-levensfasen", "van-basis-tot-homeostase"];
 
 /**
  * Launch offers: a discount on a course during its first days on sale (slug → offer).
@@ -95,6 +95,7 @@ export const comingSoon: readonly string[] = ["vraagstukken-voortplanting-en-vro
 export const launchOffers: Record<string, { start: string; days: number } & ({ percent: number } | { price: number })> = {
   "mechanisms-of-disease-1": { start: "2026-12-10", days: 11, price: 24.99 },
   "mechanisms-of-disease-2": { start: "2026-12-10", days: 13, price: 24.99 },
+  "vraagstukken-buik": { start: "2026-12-12", days: 11, price: 24.99 },
 };
 
 export function euro(amount: number) {

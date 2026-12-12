@@ -16,7 +16,7 @@ const sections: LegalSection[] = [
     title: "Wie wij zijn",
     items: [
       <>
-        Deze voorwaarden zijn van {company.name}, een {company.form} ingeschreven bij de Kamer van Koophandel onder nummer{" "}
+        Deze voorwaarden zijn van {company.name}, ingeschreven bij de Kamer van Koophandel onder nummer{" "}
         {company.kvk}, gevestigd aan {company.street}, {company.postcode} {company.city} (hierna: &quot;MijnMedivo&quot;, &quot;wij&quot;).
       </>,
       <>

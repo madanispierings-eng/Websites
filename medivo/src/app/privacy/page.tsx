@@ -17,7 +17,7 @@ const sections: LegalSection[] = [
     title: "Wie is verantwoordelijk",
     items: [
       <>
-        {company.name} ({company.form}, KvK {company.kvk}), {company.street}, {company.postcode} {company.city}, is
+        {company.name} (KvK {company.kvk}), {company.street}, {company.postcode} {company.city}, is
         verantwoordelijk voor de verwerking van je persoonsgegevens. Vragen over privacy stel je via {mail}.
       </>,
     ],

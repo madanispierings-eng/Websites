@@ -17,7 +17,6 @@ export const site = {
 /** Company details, required on the site by law (art. 3:15d BW). One place to change them. */
 export const company = {
   name: "MijnMedivo",
-  form: "eenmanszaak",
   kvk: "42237720",
   street: "Kloksteeg 2a",
   postcode: "2311 SL",
@@ -28,7 +27,7 @@ export const company = {
 } as const;
 
 export const companyLine = [
-  `${company.name} (${company.form})`,
+  company.name,
   `KvK ${company.kvk}`,
   `${company.street}, ${company.postcode} ${company.city}`,
   company.vatId ? `btw-id ${company.vatId}` : null,

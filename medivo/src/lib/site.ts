@@ -94,7 +94,7 @@ export const comingSoon: readonly string[] = ["vraagstukken-voortplanting-en-vro
  */
 export const launchOffers: Record<string, { start: string; days: number } & ({ percent: number } | { price: number })> = {
   "mechanisms-of-disease-1": { start: "2026-12-10", days: 11, price: 24.99 },
-  "mechanisms-of-disease-2": { start: "2026-12-10", days: 13, price: 24.99 },
+  "mechanisms-of-disease-2": { start: "2026-12-10", days: 11, price: 24.99 },
   "vraagstukken-buik": { start: "2026-12-12", days: 11, price: 24.99 },
 };
 

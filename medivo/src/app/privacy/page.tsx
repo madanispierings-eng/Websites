@@ -42,6 +42,7 @@ const sections: LegalSection[] = [
       "Om je e-mails te sturen die bij je account horen, zoals de bevestiging van je e-mailadres, het herstellen van je wachtwoord en de bevestiging van een aankoop. Grondslag: uitvoering van de overeenkomst.",
       "Om je vragen en klachten te beantwoorden. Grondslag: uitvoering van de overeenkomst of ons gerechtvaardigd belang om je te helpen.",
       "Om het platform en de inhoud te beschermen tegen misbruik, zoals het delen van accounts of het verspreiden van inhoud. Grondslag: ons gerechtvaardigd belang.",
+      "Om je af en toe aanbiedingen, gratis extra's en studietips te mailen, alleen als je daar zelf een vinkje voor hebt gezet bij het registreren of in je dashboard. Grondslag: toestemming. Je trekt die in met de afmeldlink in elke mail of door het vinkje in je dashboard weg te halen.",
       "We sturen geen nieuwsbrieven of reclame zonder je toestemming en we verkopen je gegevens nooit.",
     ],
   },

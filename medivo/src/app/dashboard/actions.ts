@@ -11,6 +11,7 @@ export async function updateProfile(_: FormState, formData: FormData): Promise<F
     .object({
       fullName: z.string().trim().min(2, "Vul je naam in.").max(120, "Gebruik maximaal 120 tekens."),
       studyYear: z.union([z.literal(""), z.coerce.number().int().min(1).max(6)]),
+      marketing: z.literal("on").optional(),
     })
     .safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Controleer je invoer." };
@@ -21,7 +22,7 @@ export async function updateProfile(_: FormState, formData: FormData): Promise<F
 
   const { error } = await supabase
     .from("profiles")
-    .update({ full_name: parsed.data.fullName, study_year: parsed.data.studyYear === "" ? null : parsed.data.studyYear })
+    .update({ full_name: parsed.data.fullName, study_year: parsed.data.studyYear === "" ? null : parsed.data.studyYear, marketing_opt_in: parsed.data.marketing === "on" })
     .eq("id", viewer.user.id);
   if (error) return { error: "Opslaan is niet gelukt. Probeer het opnieuw." };
   revalidatePath("/dashboard");

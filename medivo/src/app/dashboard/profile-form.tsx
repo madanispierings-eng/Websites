@@ -3,9 +3,10 @@
 import { useFormAction } from "@/components/forms/use-form-action";
 import { Field, FormMessage, SubmitButton } from "@/components/forms/fields";
 import type { FormState } from "@/app/(auth)/actions";
+import { MarketingOptIn } from "@/components/forms/marketing-opt-in";
 import { updateProfile } from "./actions";
 
-export function ProfileForm({ fullName, studyYear, email }: { fullName: string | null; studyYear: number | null; email: string }) {
+export function ProfileForm({ fullName, studyYear, marketingOptIn, email }: { fullName: string | null; studyYear: number | null; marketingOptIn: boolean; email: string }) {
   const [state, onSubmit, pending] = useFormAction<FormState>(updateProfile, {});
   return (
     <form onSubmit={onSubmit} className="grid gap-4">
@@ -22,6 +23,7 @@ export function ProfileForm({ fullName, studyYear, email }: { fullName: string |
           {[1, 2, 3].map((y) => <option key={y} value={y}>Jaar {y}</option>)}
         </select>
       </div>
+      <MarketingOptIn defaultChecked={marketingOptIn} />
       <SubmitButton pending={pending} className="w-auto justify-self-start px-5">Opslaan</SubmitButton>
     </form>
   );

@@ -184,7 +184,7 @@ export default async function DashboardPage() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Panel title="Mijn gegevens" icon={LayoutGrid}>
-          <ProfileForm fullName={data.profile.fullName} studyYear={data.profile.studyYear} email={viewer.user.email ?? ""} />
+          <ProfileForm fullName={data.profile.fullName} studyYear={data.profile.studyYear} marketingOptIn={data.profile.marketingOptIn} email={viewer.user.email ?? ""} />
         </Panel>
         <Panel title="Account verwijderen" icon={Trash2} className="self-start">
           <DeleteAccountForm />

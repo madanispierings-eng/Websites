@@ -8,7 +8,7 @@ export type DashboardData = {
   bookmarks: { questionId: string; stem: string; courseSlug: string; courseTitle: string }[];
   purchases: { id: string; courseTitle: string; courseSlug: string | null; amount: number; boughtAt: string; accessUntil: string; refunded: boolean }[];
   subscriptions: { id: string; status: string; currentPeriodEnd: string | null; cancelAtPeriodEnd: boolean; product: string | null }[];
-  profile: { fullName: string | null; studyYear: number | null };
+  profile: { fullName: string | null; studyYear: number | null; marketingOptIn: boolean };
 };
 
 export async function getDashboard(userId: string): Promise<DashboardData | null> {
@@ -22,7 +22,7 @@ export async function getDashboard(userId: string): Promise<DashboardData | null
     supabase.from("practice_sessions").select("id, mode, started_at, finished_at, question_ids, courses(title)").eq("user_id", userId).order("started_at", { ascending: false }).limit(5),
     supabase.from("bookmarks").select("question_id, created_at, questions(stem, courses(slug, title))").eq("user_id", userId).order("created_at", { ascending: false }).limit(6),
     supabase.from("subscriptions").select("id, status, current_period_end, cancel_at_period_end, products(name)").eq("user_id", userId).order("created_at", { ascending: false }),
-    supabase.from("profiles").select("full_name, study_year").eq("id", userId).maybeSingle(),
+    supabase.from("profiles").select("full_name, study_year, marketing_opt_in").eq("id", userId).maybeSingle(),
     supabase.from("purchases").select("id, course_title, amount_total, created_at, access_until, refunded_at, courses(slug)").eq("user_id", userId).order("created_at", { ascending: false }),
   ]);
 
@@ -64,6 +64,6 @@ export async function getDashboard(userId: string): Promise<DashboardData | null
       cancelAtPeriodEnd: s.cancel_at_period_end,
       product: one(s.products as One<{ name: string }>)?.name ?? null,
     })),
-    profile: { fullName: profile.data?.full_name ?? null, studyYear: profile.data?.study_year ?? null },
+    profile: { fullName: profile.data?.full_name ?? null, studyYear: profile.data?.study_year ?? null, marketingOptIn: profile.data?.marketing_opt_in ?? false },
   };
 }

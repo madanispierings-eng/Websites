@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useFormAction } from "@/components/forms/use-form-action";
 import { Field, FormMessage, SubmitButton } from "@/components/forms/fields";
+import { MarketingOptIn } from "@/components/forms/marketing-opt-in";
 import { signUp, type FormState } from "../actions";
 
 export function RegisterForm({ next }: { next?: string }) {
@@ -40,6 +41,7 @@ export function RegisterForm({ next }: { next?: string }) {
         </label>
         {state.fieldErrors?.consent ? <p id="consent-fout" className="text-sm text-danger">{state.fieldErrors.consent}</p> : null}
       </div>
+      <MarketingOptIn />
       <SubmitButton pending={pending}>Account aanmaken</SubmitButton>
       <p className="text-center text-sm text-muted-ink">
         Al een account?{" "}

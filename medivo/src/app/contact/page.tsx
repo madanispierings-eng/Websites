@@ -43,7 +43,6 @@ export default async function ContactPage() {
             <p className="mt-8 text-xs leading-relaxed text-muted-ink">
               Denk je dat er inhoud op MijnMedivo staat waarop jij rechten hebt? Mail ons, dan bekijken we je melding binnen vijf werkdagen.
             </p>
-            <p className="mt-3 text-xs leading-relaxed text-muted-ink">Bedrijfsgegevens: {companyLine}.</p>
           </div>
           <div className="rounded-2xl border border-line bg-white p-6 shadow-[var(--shadow-card)] sm:p-8">
             <h2 className="mb-6 text-xl font-semibold text-navy">Stuur een bericht</h2>
@@ -53,6 +52,9 @@ export default async function ContactPage() {
               <Link href="/privacy" className="underline underline-offset-2 hover:text-navy">privacyverklaring</Link>.
             </p>
           </div>
+        </div>
+        <div className={cn(container, "pb-10")}>
+          <p className="border-t border-line pt-6 text-xs leading-relaxed text-muted-ink">Bedrijfsgegevens: {companyLine}.</p>
         </div>
       </section>
     </main>

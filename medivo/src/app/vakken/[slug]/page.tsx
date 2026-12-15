@@ -91,11 +91,11 @@ export default async function CoursePage({ params }: Props) {
           <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/85 to-navy/65 sm:via-navy/85 sm:to-navy/30 lg:via-navy/55 lg:to-navy/0" aria-hidden="true" />
         </div>
         <div className="relative max-w-2xl px-6 py-10 sm:px-10 sm:py-12">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-white/75">{yearLabel(course.studyYear)}</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-[-0.02em] sm:text-[2.75rem] sm:leading-[1.1]">
-            {course.title}
-            {seo.code ? <span className="ml-3 align-middle text-xl font-semibold text-white/70 sm:text-2xl">{seo.code}</span> : null}
-          </h1>
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-white/75">
+            {yearLabel(course.studyYear)}
+            {seo.code ? ` · ${seo.code}` : ""}
+          </p>
+          <h1 className="mt-2 text-3xl font-bold tracking-[-0.02em] sm:text-[2.75rem] sm:leading-[1.1]">{course.title}</h1>
           <ul className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.95rem] font-medium text-white/90">
             <li className="inline-flex items-center gap-2"><GraduationCap className="size-[1.1rem]" aria-hidden="true" />{ecLabel(course.ec)}</li>
             <li className="inline-flex items-center gap-2"><Landmark className="size-[1.1rem]" aria-hidden="true" />{course.university}</li>
@@ -103,7 +103,7 @@ export default async function CoursePage({ params }: Props) {
           </ul>
           <p className="mt-5 max-w-xl leading-relaxed text-white/90">
             {course.description ??
-              `Oefententamens op basis van oude tentamenvragen, oefenvragen met uitleg, de samenvatting en leerdoelen voor ${course.title}, ${yearLabel(course.studyYear).toLowerCase()} van de ${course.program.charAt(0).toLowerCase()}${course.program.slice(1)} aan de ${course.university}.`}
+              `Oefententamens op basis van oude tentamenvragen, oefenvragen met uitleg, de samenvatting en leerdoelen voor ${courseLabel(course.title, course.slug)}, ${yearLabel(course.studyYear).toLowerCase()} van de ${course.program.charAt(0).toLowerCase()}${course.program.slice(1)} aan de ${course.university}.`}
           </p>
           {locked && !isForSale(overview, course.slug) ? (
             <p className="mt-6 inline-flex w-fit rounded-full bg-white/15 px-3 py-1 text-sm font-semibold text-white">Binnenkort te koop</p>

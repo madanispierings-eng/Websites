@@ -211,6 +211,20 @@ export const getCoursePreview = cache(async (courseId: string): Promise<CoursePr
   return { topicId: data.topic_id, objectiveId: data.objective_id, title: data.title, blocks: blocks.data, imageUrls: imageUrlsFor(blocks.data) };
 });
 
+/** Free practice questions of a preview topic (a topic can hold more than the one free lecture). */
+export const getFreeQuestionCount = cache(async (topicId: string): Promise<number> => {
+  const supabase = await createClient();
+  if (!supabase) return 0;
+  const { count } = await supabase
+    .from("questions")
+    .select("id", { count: "exact", head: true })
+    .eq("topic_id", topicId)
+    .eq("is_premium", false)
+    .eq("status", "published")
+    .is("exam_id", null);
+  return count ?? 0;
+});
+
 /** Courses that have a published "Gratis kijkje", for pointing new students at them. */
 export const getPreviewCourses = cache(async (): Promise<{ slug: string; title: string; lecture: string }[]> => {
   const supabase = await createClient();

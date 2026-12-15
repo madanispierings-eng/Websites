@@ -1,7 +1,7 @@
 export const site = {
   name: "MijnMedivo",
   description:
-    "Samenvattingen, leerdoelen, oefententamens en oefenvragen voor alle vakken van de bachelor Geneeskunde aan de Universiteit Leiden.",
+    "Oefententamens op basis van oude tentamenvragen, oefenvragen met uitleg, samenvattingen en leerdoelen voor alle vakken van de bachelor Geneeskunde aan de Universiteit Leiden.",
   nav: [
     { href: "/", label: "Home" },
     { href: "/vakken", label: "Vakken" },

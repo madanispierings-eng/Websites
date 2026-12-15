@@ -10,6 +10,7 @@ import { getCourse, getExams } from "@/lib/data/catalog";
 import { getCourseProgress } from "@/lib/data/learning";
 import type { Exam } from "@/lib/data/types";
 import { resumableSession } from "@/lib/practice/server";
+import { courseLabel } from "@/lib/course-seo";
 import { container } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -24,7 +25,7 @@ const typeLabel: Record<Exam["examType"], string> = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const course = await getCourse((await params).slug);
-  return course ? { title: `Oefententamens ${course.title}`, alternates: { canonical: `/vakken/${course.slug}/tentamens` } } : {};
+  return course ? { title: `Oefententamens ${courseLabel(course.title, course.slug)}: op basis van oude tentamenvragen`, description: `Complete oefententamens voor ${courseLabel(course.title, course.slug)} (Geneeskunde Leiden), gebaseerd op oude tentamenvragen: dezelfde opbouw en vraagtypen als het echte tentamen, met cijfer en uitleg bij elke vraag.`, alternates: { canonical: `/vakken/${course.slug}/tentamens` } } : {};
 }
 
 /** "Vraagstukken Buik Oefententamen 2" → "Oefententamen 2": the course name is already on the page. */
@@ -62,6 +63,7 @@ export default async function ExamsPage({ params }: Props) {
         course={course}
         active="tentamens"
         title="Oefententamens"
+        heading={`Oefententamens ${courseLabel(course.title, course.slug)}`}
         intro="Complete oefententamens, gebaseerd op oude tentamenvragen: dezelfde opbouw, vraagtypes en moeilijkheidsgraad als het echte tentamen."
       />
       <div className={cn(container, "py-8 lg:py-10")}>

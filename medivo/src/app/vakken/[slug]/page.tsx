@@ -7,6 +7,7 @@ import { ChevronRight, FileText, GraduationCap, Landmark, Lock } from "lucide-re
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { courseCards, isForSale } from "@/components/course/course-sections";
 import { StudyProgress } from "@/components/course/study-progress";
+import { CourseAbout } from "@/components/course/course-about";
 import { CourseReview } from "@/components/course/course-review";
 import { VisitBeacon } from "@/components/course/visit-beacon";
 import { EmptyState } from "@/components/empty-state";
@@ -16,6 +17,8 @@ import { getMyReview } from "@/lib/data/reviews";
 import { courseImage } from "@/lib/course-visuals";
 import { container, buyHref, coursePrice, ecLabel, pricing, yearLabel } from "@/lib/site";
 import { getViewer } from "@/lib/supabase/server";
+import { courseLabel, getCourseSeo } from "@/lib/course-seo";
+import { siteUrl } from "@/lib/env";
 import { cn } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -23,9 +26,10 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const course = await getCourse((await params).slug);
   if (!course) return {};
+  const label = courseLabel(course.title, course.slug);
   return {
-    title: course.title,
-    description: `${course.title} (${yearLabel(course.studyYear).toLowerCase()}, bachelor Geneeskunde Leiden): samenvatting, leerdoelen, oefententamens, flashcards en oefenvragen.`,
+    title: `${label}: oefententamens op basis van oude tentamenvragen`,
+    description: `${label}, ${yearLabel(course.studyYear).toLowerCase()} Geneeskunde Leiden: complete oefententamens op basis van oude tentamenvragen, oefenvragen per onderwerp met uitleg, samenvatting, leerdoelen en flashcards.`,
     alternates: { canonical: `/vakken/${course.slug}` },
   };
 }
@@ -49,9 +53,34 @@ export default async function CoursePage({ params }: Props) {
   const locked = !overview.hasAccess;
   const price = coursePrice(course.slug);
   const cards = courseCards(overview);
+  const seo = getCourseSeo(course.slug);
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "Course",
+      name: courseLabel(course.title, course.slug),
+      description: seo.about?.[0] ?? `Oefententamens, oefenvragen, samenvatting en leerdoelen voor ${course.title}, bachelor Geneeskunde Leiden.`,
+      url: `${siteUrl}${base}`,
+      inLanguage: "nl",
+      educationalLevel: "Bachelor Geneeskunde",
+      provider: { "@type": "Organization", name: "MijnMedivo", sameAs: siteUrl },
+      offers: { "@type": "Offer", category: "Paid", priceCurrency: "EUR", price: (price.cents / 100).toFixed(2), url: `${siteUrl}${base}` },
+      hasCourseInstance: { "@type": "CourseInstance", courseMode: "Online", courseWorkload: "PT20H" },
+    },
+    ...(seo.faq?.length
+      ? [
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: seo.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+          },
+        ]
+      : []),
+  ];
 
   return (
     <main id="inhoud" className={cn(container, "flex-1 pb-16 pt-6")}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       {viewer ? <VisitBeacon courseId={course.id} /> : null}
       <Breadcrumbs back items={[{ href: "/vakken", label: "Vakken" }, { label: course.title }]} />
 
@@ -63,7 +92,10 @@ export default async function CoursePage({ params }: Props) {
         </div>
         <div className="relative max-w-2xl px-6 py-10 sm:px-10 sm:py-12">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-white/75">{yearLabel(course.studyYear)}</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-[-0.02em] sm:text-[2.75rem] sm:leading-[1.1]">{course.title}</h1>
+          <h1 className="mt-2 text-3xl font-bold tracking-[-0.02em] sm:text-[2.75rem] sm:leading-[1.1]">
+            {course.title}
+            {seo.code ? <span className="ml-3 align-middle text-xl font-semibold text-white/70 sm:text-2xl">{seo.code}</span> : null}
+          </h1>
           <ul className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.95rem] font-medium text-white/90">
             <li className="inline-flex items-center gap-2"><GraduationCap className="size-[1.1rem]" aria-hidden="true" />{ecLabel(course.ec)}</li>
             <li className="inline-flex items-center gap-2"><Landmark className="size-[1.1rem]" aria-hidden="true" />{course.university}</li>
@@ -71,7 +103,7 @@ export default async function CoursePage({ params }: Props) {
           </ul>
           <p className="mt-5 max-w-xl leading-relaxed text-white/90">
             {course.description ??
-              `Studiemateriaal voor ${course.title}, ${yearLabel(course.studyYear).toLowerCase()} van de ${course.program.charAt(0).toLowerCase()}${course.program.slice(1)} aan de ${course.university}.`}
+              `Oefententamens op basis van oude tentamenvragen, oefenvragen met uitleg, de samenvatting en leerdoelen voor ${course.title}, ${yearLabel(course.studyYear).toLowerCase()} van de ${course.program.charAt(0).toLowerCase()}${course.program.slice(1)} aan de ${course.university}.`}
           </p>
           {locked && !isForSale(overview, course.slug) ? (
             <p className="mt-6 inline-flex w-fit rounded-full bg-white/15 px-3 py-1 text-sm font-semibold text-white">Binnenkort te koop</p>
@@ -187,6 +219,8 @@ export default async function CoursePage({ params }: Props) {
           <StudyProgress progress={progress} courseTitle={course.title} courseSlug={course.slug} base={base} />
         </div>
       </div>
+
+      {locked ? <CourseAbout title={course.title} seo={seo} /> : null}
     </main>
   );
 }

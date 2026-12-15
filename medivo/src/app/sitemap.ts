@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
 import { getCourses } from "@/lib/data/catalog";
+import { getPreviewCourses } from "@/lib/data/learning";
 import { siteUrl } from "@/lib/env";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const courses = await getCourses();
+  const [courses, previews] = await Promise.all([getCourses(), getPreviewCourses()]);
   const pages = ["", "/vakken", "/over-ons", "/veelgestelde-vragen", "/contact", "/voorwaarden", "/privacy", "/disclaimer"];
   return [
     ...pages.map((p) => ({ url: `${siteUrl}${p}`, changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.7 })),
@@ -13,5 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       { url: `${siteUrl}/vakken/${c.slug}/leerdoelen`, changeFrequency: "monthly" as const, priority: 0.5 },
       { url: `${siteUrl}/vakken/${c.slug}/tentamens`, changeFrequency: "monthly" as const, priority: 0.5 },
     ]),
+    // The free lecture ("Gratis kijkje") is real, public content.
+    ...previews.map((p) => ({ url: `${siteUrl}/vakken/${p.slug}/gratis-kijkje`, changeFrequency: "monthly" as const, priority: 0.7 })),
   ];
 }

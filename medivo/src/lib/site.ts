@@ -11,9 +11,9 @@ export const site = {
   ],
   email: "info@mijnmedivo.nl",
   socials: [
-    { label: "MijnMedivo op Instagram", href: "https://www.instagram.com/mijnmedivo.nl/" },
-    { label: "MijnMedivo op TikTok", href: "https://www.tiktok.com/@mijnmedivo" },
-    { label: "MijnMedivo op LinkedIn", href: "https://www.linkedin.com/company/mijnmedivo/" },
+    { network: "instagram", label: "MijnMedivo op Instagram", href: "https://www.instagram.com/mijnmedivo.nl/" },
+    { network: "tiktok", label: "MijnMedivo op TikTok", href: "https://www.tiktok.com/@mijnmedivo" },
+    { network: "linkedin", label: "MijnMedivo op LinkedIn", href: "https://www.linkedin.com/company/mijnmedivo/" },
   ],
   disclaimer:
     "MijnMedivo is een onafhankelijk studieplatform en is niet verbonden aan of goedgekeurd door de Universiteit Leiden of het LUMC. De inhoud is een studiehulpmiddel en vervangt de colleges en de officiële studiestof niet; aan de inhoud kunnen geen rechten worden ontleend.",

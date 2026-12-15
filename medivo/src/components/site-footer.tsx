@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { getViewer } from "@/lib/supabase/server";
-import { companyLine, container, photoCredits, site } from "@/lib/site";
+import { SocialIcon } from "@/components/social-icon";
+import { company, container, photoCredits, site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const columns = [
@@ -34,11 +35,18 @@ export async function SiteFooter() {
         <div className="max-w-sm">
           <Logo />
           <p className="mt-4 text-sm leading-relaxed text-muted-ink">{site.description}</p>
-          <ul className="mt-5 space-y-2.5" aria-label="MijnMedivo op sociale media">
+          <ul className="mt-5 flex gap-2.5" aria-label="MijnMedivo op sociale media">
             {site.socials.map((s) => (
               <li key={s.href}>
-                <a href={s.href} target="_blank" rel="noopener noreferrer" className="text-sm text-muted-ink hover:text-navy">
-                  {s.label}
+                <a
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={s.label}
+                  title={s.label}
+                  className="flex size-10 items-center justify-center rounded-full border border-line text-muted-ink transition-colors hover:border-navy/30 hover:text-navy"
+                >
+                  <SocialIcon network={s.network} className="size-[1.1rem]" />
                 </a>
               </li>
             ))}
@@ -75,7 +83,7 @@ export async function SiteFooter() {
             ))}
           </p>
           <p>
-            © {new Date().getFullYear()} {companyLine} ·{" "}
+            © {new Date().getFullYear()} {company.name} · KvK {company.kvk} ·{" "}
             <a href={`mailto:${site.email}`} className="underline-offset-2 hover:underline">{site.email}</a>
           </p>
         </div>

@@ -16,10 +16,60 @@ export type CourseSeo = {
 const courseSeo: Record<string, CourseSeo> = {
   "van-cel-tot-molecuul": { code: "CtM" },
   "van-mens-tot-cel": { code: "MtC" },
-  "van-basis-tot-homeostase": { code: "BtH" },
+  "van-basis-tot-homeostase": {
+    code: "BtH",
+    about: [
+      "Van Basis tot Homeostase (BtH) is een vak uit het eerste jaar van de bachelor Geneeskunde aan de Universiteit Leiden. Het behandelt de fysiologische regelsystemen en de functie van hart, vaten, longen en nieren: elektrofysiologie en het ECG, hemodynamica en cardiovasculaire regulatie, longmechanica, gaswisseling en ademregulatie, nierfunctie en klaring, volumeregulatie, het zuur-base-evenwicht en hypertensie.",
+      "Op MijnMedivo bereid je je voor op het BtH-tentamen met drie complete oefententamens van 80 vragen. Ze zijn gebaseerd op oude tentamenvragen en hebben dezelfde vraagtypen als het echte tentamen: meerkeuze-, matching- en sorteervragen. Na afloop zie je je cijfer en bij elke vraag de uitleg.",
+      "Daarnaast lees je de volledige samenvatting, die de weken van het blok volgt: alle hoorcolleges, werkgroepen en e-colleges, met de figuren uit het lesmateriaal. Na elk oefententamen zie je per onderwerp hoe goed je de stof beheerst, zodat je weet wat je nog moet herhalen.",
+    ],
+    faq: [
+      {
+        q: "Zijn de BtH-oefenvragen gebaseerd op oude tentamenvragen?",
+        a: "Ja. De oefententamens zijn opgebouwd uit vragen op basis van oude tentamenvragen van Van Basis tot Homeostase, met dezelfde onderwerpen en vraagtypen als het echte tentamen.",
+      },
+      {
+        q: "Hoe ziet het tentamen Van Basis tot Homeostase eruit?",
+        a: "Het tentamen bestaat uit 80 vragen: meerkeuzevragen, matchingvragen en sorteervragen, elk 1 punt. De oefententamens op MijnMedivo hebben dezelfde opbouw.",
+      },
+      {
+        q: "Welke onderwerpen komen in BtH aan bod?",
+        a: "Fysiologische regelsystemen, elektrofysiologie en het ECG, het hart en de vaten, de ademhaling en gaswisseling, de nieren, volumeregulatie, het zuur-base-evenwicht, hypertensie en de interactie tussen hart, longen en nieren.",
+      },
+      {
+        q: "Kan ik ook het ECG en de zuur-base-vragen oefenen?",
+        a: "Ja. Het systematisch beoordelen van een ECG en het interpreteren van zuur-base-waarden komen uitgebreid aan bod in de samenvatting en in de oefententamens.",
+      },
+    ],
+  },
   "sturing-en-stofwisseling": { code: "S&S" },
   "hersenen-en-aansturing": { code: "H&A" },
-  "vraagstukken-voortplanting-en-vroege-levensfasen": { code: "VVV" },
+  "vraagstukken-voortplanting-en-vroege-levensfasen": {
+    code: "VVV",
+    about: [
+      "Vraagstukken Voortplanting en Vroege Levensfasen (VVV) is een vak uit het derde jaar van de bachelor Geneeskunde aan de Universiteit Leiden. Het volgt de levensloop van zwanger worden, zwangerschap en bevalling via de pasgeborene en zuigeling naar het jonge kind, het schoolkind en de adolescent.",
+      "Op MijnMedivo bereid je je voor op het VVV-tentamen met drie complete oefententamens. Ze zijn gebaseerd op oude tentamenvragen en hebben dezelfde opbouw als het echte tentamen: meerkeuze- en extended-matchingvragen, very short answer questions (VSAQ), open vragen en een 6-step-behandelplan. Na afloop zie je je cijfer en bij elke vraag de uitleg of het antwoordmodel.",
+      "Daarnaast oefen je per thema en zie je per onderwerp hoe goed je de stof beheerst. De samenvatting volgt de thema's van het blok, de leerdoelen zijn uitgewerkt met video's, en je vindt een overzicht van de ziektebeelden en de kernmedicatie die je moet kennen.",
+    ],
+    faq: [
+      {
+        q: "Zijn de VVV-oefenvragen gebaseerd op oude tentamenvragen?",
+        a: "Ja. De oefententamens zijn opgebouwd uit vragen op basis van oude VVV-tentamenvragen, met dezelfde onderdelen en vraagtypen als het echte tentamen.",
+      },
+      {
+        q: "Hoe ziet het VVV-tentamen eruit?",
+        a: "Het tentamen bestaat uit vier delen: deel A met meerkeuze- en extended-matchingvragen, deel B met very short answer questions, deel C met open vragen en deel D met een 6-step-behandelplan. De oefententamens op MijnMedivo hebben dezelfde opbouw.",
+      },
+      {
+        q: "Hoe oefen ik de open vragen en het 6-step-behandelplan?",
+        a: "Bij de open vragen en het 6-step-behandelplan krijg je na afloop een uitgewerkt antwoordmodel, zodat je ziet welke onderdelen en argumenten punten opleveren.",
+      },
+      {
+        q: "Welke medicatie moet ik kennen voor VVV?",
+        a: "Op MijnMedivo staat de kernmedicatielijst van het vak, met per middel wat je ervan moet weten, en een overzicht van de ziektebeelden per thema.",
+      },
+    ],
+  },
 
   "mechanisms-of-disease-1": {
     code: "MOD1",

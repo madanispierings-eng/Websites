@@ -13,9 +13,10 @@ import { container, site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const highlights = [
-  "Interactieve samenvattingen, flashcards en oefenvragen met uitleg",
+  "Complete oefententamens, gebaseerd op oude tentamenvragen",
+  "Samenvattingen, flashcards en oefenvragen met uitleg",
   "Leerdoelen per vak uitgewerkt, met uitlegvideo's erbij",
-  "Je voortgang per onderwerp bijgehouden, zodat je je zwakke punten ziet",
+  "Je voortgang per onderwerp, zodat je je zwakke punten ziet",
 ];
 
 // Tells search engines the site's name, so a search for "MijnMedivo" shows this site with its own name.

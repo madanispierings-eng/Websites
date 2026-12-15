@@ -9,7 +9,7 @@ import { container, ecLabel, yearLabel } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 /** Compact header for the course sections, with tabs to move between them. */
-export async function CourseSubheader({ course, active, title, intro }: { course: Course; active: string; title: string; intro?: string }) {
+export async function CourseSubheader({ course, active, title, heading, intro }: { course: Course; active: string; title: string; heading?: string; intro?: string }) {
   // The kernmedicatielijst and anatomie are optional content: their tabs only appear for a course that has them.
   const overview = await getCourseOverview(course.id);
   const tabs = [
@@ -39,7 +39,7 @@ export async function CourseSubheader({ course, active, title, intro }: { course
         <p className="mt-2 text-sm font-medium text-muted-ink">
           {yearLabel(course.studyYear)} · {ecLabel(course.ec)}
         </p>
-        <h1 className="mt-1 text-3xl font-bold tracking-[-0.02em] text-navy sm:text-[2.25rem]">{title}</h1>
+        <h1 className="mt-1 text-3xl font-bold tracking-[-0.02em] text-navy sm:text-[2.25rem]">{heading ?? title}</h1>
         {intro ? <p className="mt-2 max-w-2xl text-muted-ink">{intro}</p> : null}
         <TabScroller label="Onderdelen van dit vak" className="-mb-px mt-6 overflow-x-auto">
           <ul className="flex min-w-max gap-1">

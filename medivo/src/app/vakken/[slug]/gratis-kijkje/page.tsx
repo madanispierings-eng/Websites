@@ -11,6 +11,7 @@ import { PracticeWorkspace } from "@/components/practice/practice-workspace";
 import { getCourse, getLearningObjectives, getTopicTree } from "@/lib/data/catalog";
 import { getCourseOverview, getCoursePreview, getFreeQuestionCount, getObjectiveExplanations, getTopicStats } from "@/lib/data/learning";
 import { getFlashcardDeck } from "@/lib/flashcards/server";
+import { courseLabel, getCourseSeo } from "@/lib/course-seo";
 import { buyHref, container, coursePrice, pricing } from "@/lib/site";
 import { getViewer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -22,9 +23,11 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const course = await getCourse((await params).slug);
   if (!course) return {};
+  const preview = await getCoursePreview(course.id);
+  const label = courseLabel(course.title, course.slug);
   return {
-    title: `Gratis kijkje ${course.title}`,
-    description: `Bekijk gratis één compleet college van ${course.title}: de samenvatting met controlevragen, een uitgewerkt leerdoel, oefenvragen en flashcards.`,
+    title: preview ? `Gratis: ${preview.title} · ${getCourseSeo(course.slug).code ?? course.title}` : `Gratis kijkje ${label}`,
+    description: `Gratis een compleet college van ${label} (Geneeskunde Leiden)${preview ? `, ${preview.title}` : ""}: de samenvatting met figuren, een uitgewerkt leerdoel met video, oefenvragen en flashcards.`,
     alternates: { canonical: `/vakken/${course.slug}/gratis-kijkje` },
   };
 }
@@ -131,6 +134,7 @@ export default async function PreviewPage({ params }: Props) {
         course={course}
         active="gratis-kijkje"
         title="Gratis kijkje"
+        heading={`Gratis kijkje ${courseLabel(course.title, course.slug)}`}
         intro={`Probeer ${course.title} gratis uit met één compleet college: ${preview.title}. Lees de samenvatting met controlevragen, bekijk een uitgewerkt leerdoel en maak de oefenvragen en flashcards.`}
       />
       <div className={cn(container, "space-y-6 py-8 lg:py-10")}>

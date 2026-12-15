@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/empty-state";
 import { getCourse, getLearningObjectives, getQuestionCounts, getTopicTree } from "@/lib/data/catalog";
 import { getCompletedObjectives, getObjectiveExplanations } from "@/lib/data/learning";
 import { ObjectiveExplanation } from "@/components/objectives/objective-explanation";
+import { courseLabel } from "@/lib/course-seo";
 import { container } from "@/lib/site";
 import { getViewer } from "@/lib/supabase/server";
 import { ContentWatermark } from "@/components/content-watermark";
@@ -18,7 +19,7 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const course = await getCourse((await params).slug);
-  return course ? { title: `Leerdoelen ${course.title}`, alternates: { canonical: `/vakken/${course.slug}/leerdoelen` } } : {};
+  return course ? { title: `Leerdoelen ${courseLabel(course.title, course.slug)}`, description: `Alle leerdoelen van ${courseLabel(course.title, course.slug)} (Geneeskunde Leiden) per thema, uitgewerkt met uitleg en video's.`, alternates: { canonical: `/vakken/${course.slug}/leerdoelen` } } : {};
 }
 
 export default async function ObjectivesPage({ params }: Props) {
@@ -56,6 +57,7 @@ export default async function ObjectivesPage({ params }: Props) {
         course={course}
         active="leerdoelen"
         title="Leerdoelen"
+        heading={`Leerdoelen ${courseLabel(course.title, course.slug)}`}
         intro={
           hasExplanations
             ? "Klap een leerdoel open voor de uitgewerkte uitleg. Vink het af zodra je het beheerst."

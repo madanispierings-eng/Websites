@@ -1,0 +1,117 @@
+/**
+ * Search-engine copy per course: the short code students search on, a factual "about the exam" text and
+ * frequently asked questions. Shown at the bottom of the public course page (and as FAQPage data), so a
+ * course page answers the searches it should be found on ("MOD1 oefententamen", "oude tentamenvragen").
+ * Only facts that hold for the whole year: no dates, no counts that change with new content.
+ */
+
+export type CourseSeo = {
+  /** Short code students use, e.g. "MOD1". */
+  code?: string;
+  /** Paragraphs of the "Over het tentamen" block. */
+  about?: string[];
+  faq?: { q: string; a: string }[];
+};
+
+const courseSeo: Record<string, CourseSeo> = {
+  "van-cel-tot-molecuul": { code: "CtM" },
+  "van-mens-tot-cel": { code: "MtC" },
+  "van-basis-tot-homeostase": { code: "BtH" },
+  "sturing-en-stofwisseling": { code: "S&S" },
+  "hersenen-en-aansturing": { code: "H&A" },
+  "vraagstukken-voortplanting-en-vroege-levensfasen": { code: "VVV" },
+
+  "mechanisms-of-disease-1": {
+    code: "MOD1",
+    about: [
+      "Mechanisms of Disease 1 (MOD1) is een vak uit het tweede jaar van de bachelor Geneeskunde aan de Universiteit Leiden. Het behandelt immunologie, ontsteking en herstel, micro-organismen als oorzaak van ziekte, infectieziekten, planetary health en epidemiologie, overgevoeligheid en auto-immuniteit, en transplantatie.",
+      "Op MijnMedivo bereid je je voor op het MOD1-tentamen en de herkansing met drie complete oefententamens. Ze zijn gebaseerd op oude tentamenvragen en volgen de toetsmatrijs: 60 meerkeuzevragen, 9 extended-matchingcasussen, 3 puzzelvragen (CIP) en 4 sleepvragen. Na afloop zie je je cijfer en bij elke vraag de uitleg.",
+      "Daarnaast oefen je per onderwerp met vragen die bij de colleges horen, en zie je per onderwerp hoe goed je de stof beheerst. De samenvatting volgt de indeling van de colleges, alle leerdoelen zijn uitgewerkt met video's, en alle Essential Microorganisms staan erin met afbeeldingen en een oefenmodus.",
+    ],
+    faq: [
+      {
+        q: "Zijn de MOD1-oefenvragen gebaseerd op oude tentamenvragen?",
+        a: "Ja. De oefententamens zijn opgebouwd uit vragen op basis van oude MOD1-tentamenvragen en volgen de toetsmatrijs, met dezelfde onderwerpen, vraagtypen en verdeling als het echte tentamen.",
+      },
+      {
+        q: "Hoe ziet het MOD1-tentamen eruit?",
+        a: "Het tentamen bestaat uit 60 meerkeuzevragen, 9 extended-matchingcasussen, 3 puzzelvragen (CIP) en 4 sleepvragen. Vragen over microscopische preparaten van micro-organismen komen regelmatig terug. De oefententamens op MijnMedivo hebben dezelfde opbouw.",
+      },
+      {
+        q: "Kan ik MijnMedivo gebruiken voor de herkansing van MOD1?",
+        a: "Ja. Na aankoop heb je direct toegang tot alle oefententamens, oefenvragen, de samenvatting, leerdoelen en flashcards van MOD1, ook in de periode voor de herkansing.",
+      },
+      {
+        q: "Kan ik MOD1 eerst gratis proberen?",
+        a: "Ja. Met het gratis kijkje bekijk je één compleet college: de samenvatting, een uitgewerkt leerdoel met video, de oefenvragen en de flashcards. Voor de oefenvragen en flashcards maak je een gratis account aan.",
+      },
+      {
+        q: "Wat zijn de Essential Microorganisms?",
+        a: "Dat is de lijst micro-organismen die je voor MOD1 moet kennen. Op MijnMedivo staat elk micro-organisme met kenmerken en afbeeldingen, en oefen je het herkennen in een aparte oefenmodus.",
+      },
+    ],
+  },
+
+  "mechanisms-of-disease-2": {
+    code: "MOD2",
+    about: [
+      "Mechanisms of Disease 2 (MOD2) is een vak uit het tweede jaar van de bachelor Geneeskunde aan de Universiteit Leiden. Het behandelt kankerbiologie en erfelijkheid, kankerdiagnostiek, systemische therapie en radiotherapie, hematologische aandoeningen zoals anemie en hematologische maligniteiten, en hemostase, trombose en atherosclerose.",
+      "Op MijnMedivo bereid je je voor op het MOD2-tentamen en de herkansing met drie complete oefententamens. Ze zijn gebaseerd op oude tentamenvragen en volgen de toetsmatrijs: 59 meerkeuzevragen met één goed antwoord, 4 meerkeuzevragen met meerdere goede antwoorden en 2 open vragen. Na afloop zie je je cijfer en bij elke vraag de uitleg.",
+      "Daarnaast oefen je per onderwerp met vragen die bij de hoorcolleges horen, en zie je per onderwerp hoe goed je de stof beheerst. De samenvatting volgt de hoorcolleges, alle leerdoelen zijn uitgewerkt met video's, en met flashcards herhaal je de stof die je moet kennen.",
+    ],
+    faq: [
+      {
+        q: "Zijn de MOD2-oefenvragen gebaseerd op oude tentamenvragen?",
+        a: "Ja. De oefententamens zijn opgebouwd uit vragen op basis van oude MOD2-tentamenvragen en volgen de toetsmatrijs, met dezelfde onderwerpen, vraagtypen en verdeling als het echte tentamen.",
+      },
+      {
+        q: "Hoe ziet het MOD2-tentamen eruit?",
+        a: "Het tentamen bestaat uit 59 meerkeuzevragen met één goed antwoord, 4 meerkeuzevragen met meerdere goede antwoorden en 2 open vragen. De oefententamens op MijnMedivo hebben dezelfde opbouw.",
+      },
+      {
+        q: "Kan ik MijnMedivo gebruiken voor de herkansing van MOD2?",
+        a: "Ja. Na aankoop heb je direct toegang tot alle oefententamens, oefenvragen, de samenvatting, leerdoelen en flashcards van MOD2, ook in de periode voor de herkansing.",
+      },
+      {
+        q: "Kan ik MOD2 eerst gratis proberen?",
+        a: "Ja. Met het gratis kijkje bekijk je één compleet hoorcollege: de samenvatting, een uitgewerkt leerdoel met video, de oefenvragen en de flashcards. Voor de oefenvragen en flashcards maak je een gratis account aan.",
+      },
+    ],
+  },
+
+  "vraagstukken-buik": {
+    about: [
+      "Vraagstukken Buik is een vak uit het tweede jaar van de bachelor Geneeskunde aan de Universiteit Leiden. Het vak is opgebouwd rond klachten: acute buikpijn, maagklachten, chronische buikpijn en defecatiestoornissen, icterus, urogenitale klachten en bloedverlies, met daarnaast anatomie, het 6STEP-behandelplan en ethiek.",
+      "Op MijnMedivo bereid je je voor op het tentamen Vraagstukken Buik met drie complete oefententamens. Ze zijn gebaseerd op oude tentamenvragen en volgen de opbouw van het tentamen: meerkeuzevragen, een koppelvraag en extended-matchingvragen histologie, open vragen, een 6STEP-behandelplan en een ethiekvraag. Na afloop zie je je cijfer en bij elke vraag de uitleg.",
+      "Daarnaast oefen je per onderwerp en zie je per onderwerp hoe goed je de stof beheerst. De samenvatting volgt de thema's van het blok, de leerdoelen zijn uitgewerkt met video's, en in de anatomiemodus oefen je alle structuren die je moet kennen, per practicum en inclusief de bekkenplastinaten.",
+    ],
+    faq: [
+      {
+        q: "Zijn de oefenvragen van Vraagstukken Buik gebaseerd op oude tentamenvragen?",
+        a: "Ja. De oefententamens zijn opgebouwd uit vragen op basis van oude tentamenvragen van Vraagstukken Buik, met dezelfde onderdelen en vraagtypen als het echte tentamen.",
+      },
+      {
+        q: "Hoe ziet het tentamen Vraagstukken Buik eruit?",
+        a: "Het tentamen bestaat uit vier delen: deel A met meerkeuzevragen, een koppelvraag en extended-matchingvragen histologie, deel B met open vragen, deel C met een 6STEP-behandelplan en deel D met een ethiekvraag. De oefententamens op MijnMedivo hebben dezelfde opbouw.",
+      },
+      {
+        q: "Welke anatomie moet ik kennen voor Vraagstukken Buik?",
+        a: "Alle structuren uit de anatomiepractica van het blok, inclusief het practicum bekkenplastinaten. In de anatomiemodus van MijnMedivo staan ze per practicum op de platen, en oefen je ze tot je ze beheerst.",
+      },
+      {
+        q: "Hoe oefen ik het 6STEP-behandelplan?",
+        a: "Elk oefententamen bevat een 6STEP-casus met een uitgewerkt antwoordmodel, zodat je ziet welke stappen en argumenten bij het tentamen punten opleveren.",
+      },
+    ],
+  },
+};
+
+export function getCourseSeo(slug: string): CourseSeo {
+  return courseSeo[slug] ?? {};
+}
+
+/** "Mechanisms of Disease 1 (MOD1)", or just the title when the course has no common short code. */
+export function courseLabel(title: string, slug: string) {
+  const code = courseSeo[slug]?.code;
+  return code ? `${title} (${code})` : title;
+}

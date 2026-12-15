@@ -34,6 +34,15 @@ export async function SiteFooter() {
         <div className="max-w-sm">
           <Logo />
           <p className="mt-4 text-sm leading-relaxed text-muted-ink">{site.description}</p>
+          <ul className="mt-5 space-y-2.5" aria-label="MijnMedivo op sociale media">
+            {site.socials.map((s) => (
+              <li key={s.href}>
+                <a href={s.href} target="_blank" rel="noopener noreferrer" className="text-sm text-muted-ink hover:text-navy">
+                  {s.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
         {columns.map((col) => (
           <nav key={col.title} aria-label={col.title}>

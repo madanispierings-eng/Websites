@@ -39,6 +39,7 @@ const structuredData = {
       url: siteUrl,
       logo: `${siteUrl}/mijnmedivo-mark.png`,
       description: site.description,
+      sameAs: site.socials.map((s) => s.href),
     },
   ],
 };

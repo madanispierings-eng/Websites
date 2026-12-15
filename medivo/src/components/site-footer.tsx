@@ -70,18 +70,23 @@ export async function SiteFooter() {
       <div className="border-t border-line">
         <div className={cn(container, "space-y-2 py-6 text-xs leading-relaxed text-muted-ink")}>
           <p>{site.disclaimer}</p>
-          <p>
-            Foto&apos;s via Unsplash en Wikimedia Commons:{" "}
-            {photoCredits.map((c, i) => (
-              <span key={c.file}>
-                <a href={c.url} className="underline-offset-2 hover:underline" rel="noopener noreferrer" target="_blank">
-                  {lowerFirst(c.what)} door {c.author}
-                  {"license" in c ? ` (${c.license})` : ""}
-                </a>
-                {i < photoCredits.length - 1 ? ", " : "."}
-              </span>
-            ))}
-          </p>
+          <details className="group">
+            <summary className="w-fit cursor-pointer list-none underline-offset-2 hover:text-navy hover:underline [&::-webkit-details-marker]:hidden">
+              Bronnen van de foto&apos;s
+            </summary>
+            <p className="mt-2">
+              Foto&apos;s via Unsplash en Wikimedia Commons:{" "}
+              {photoCredits.map((c, i) => (
+                <span key={c.file}>
+                  <a href={c.url} className="underline-offset-2 hover:underline" rel="noopener noreferrer" target="_blank">
+                    {lowerFirst(c.what)} door {c.author}
+                    {"license" in c ? ` (${c.license})` : ""}
+                  </a>
+                  {i < photoCredits.length - 1 ? ", " : "."}
+                </span>
+              ))}
+            </p>
+          </details>
           <p>
             © {new Date().getFullYear()} {company.name} · KvK {company.kvk} ·{" "}
             <a href={`mailto:${site.email}`} className="underline-offset-2 hover:underline">{site.email}</a>

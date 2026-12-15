@@ -8,8 +8,8 @@ import { isForSale } from "@/components/course/course-sections";
 import { FlashcardStudio } from "@/components/flashcards/flashcard-studio";
 import { ObjectiveExplanation } from "@/components/objectives/objective-explanation";
 import { PracticeWorkspace } from "@/components/practice/practice-workspace";
-import { getCourse, getLearningObjectives, getQuestionCounts, getTopicTree } from "@/lib/data/catalog";
-import { getCourseOverview, getCoursePreview, getObjectiveExplanations, getTopicStats } from "@/lib/data/learning";
+import { getCourse, getLearningObjectives, getTopicTree } from "@/lib/data/catalog";
+import { getCourseOverview, getCoursePreview, getFreeQuestionCount, getObjectiveExplanations, getTopicStats } from "@/lib/data/learning";
 import { getFlashcardDeck } from "@/lib/flashcards/server";
 import { buyHref, container, coursePrice, pricing } from "@/lib/site";
 import { getViewer } from "@/lib/supabase/server";
@@ -61,16 +61,15 @@ export default async function PreviewPage({ params }: Props) {
   const lecture = parent?.children.find((c) => c.id === preview.topicId) ?? parent;
   const themeNumber = parent ? topics.indexOf(parent) + 1 : 1;
 
-  const [objectives, explanations, counts, stats, deck] = await Promise.all([
+  const [objectives, explanations, questionCount, stats, deck] = await Promise.all([
     preview.objectiveId ? getLearningObjectives(course.id) : Promise.resolve([]),
     preview.objectiveId ? getObjectiveExplanations(course.id) : Promise.resolve(new Map()),
-    getQuestionCounts(course.id),
+    getFreeQuestionCount(preview.topicId),
     viewer ? getTopicStats(course.id) : Promise.resolve({}),
     viewer ? getFlashcardDeck(course.id) : Promise.resolve(null),
   ]);
   const objective = objectives.find((o) => o.id === preview.objectiveId) ?? null;
   const explanation = objective ? explanations.get(objective.id) : undefined;
-  const questionCount = counts[preview.topicId] ?? 0;
   const cards = (deck?.cards ?? []).filter((c) => c.topicId === preview.topicId);
 
   const price = coursePrice(course.slug);

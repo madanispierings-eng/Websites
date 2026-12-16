@@ -111,14 +111,13 @@ function Overview({ progress, base, courseSlug }: { progress: NonNullable<Awaite
           hoe je ervoor staat; je antwoorden worden gewist, de vragen blijven staan.
         </p>
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[52rem] text-left text-sm">
+          <table className="w-full min-w-[46rem] text-left text-sm">
             <thead className="border-b border-line text-xs font-semibold uppercase tracking-[0.04em] text-muted-ink">
               <tr>
                 <th scope="col" className="py-2 pr-4 font-semibold">Onderwerp</th>
                 <th scope="col" className="w-40 py-2 pr-4 font-semibold">Doorgewerkt</th>
                 <th scope="col" className="w-44 py-2 pr-4 font-semibold">Goed in één keer</th>
                 <th scope="col" className="w-32 py-2 pr-4 font-semibold">Niveau</th>
-                <th scope="col" className="w-24 py-2 pr-4 font-semibold">Flashcards</th>
                 <th scope="col" className="py-2 font-semibold"><span className="sr-only">Acties</span></th>
               </tr>
             </thead>
@@ -158,7 +157,6 @@ function Overview({ progress, base, courseSlug }: { progress: NonNullable<Awaite
                         })()
                       )}
                     </td>
-                    <td className="py-3 pr-4 tabular-nums text-navy">{t.flashcardsTotal ? `${t.flashcardsMastered} / ${t.flashcardsTotal}` : "–"}</td>
                     <td className="py-3">
                       <span className="flex items-center justify-end gap-1">
                         {t.questionsTotal ? (

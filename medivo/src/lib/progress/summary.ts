@@ -25,11 +25,10 @@ export type ExamResult = { id: string; finishedAt: string; examTitle: string | n
 
 export type CourseProgress = { answersGiven: number; toRepeat: number; topics: TopicProgress[]; exams: ExamResult[] };
 
-/** Share of a topic that has been studied: questions tried, flashcards mastered and objectives ticked off, equally weighted. */
+/** Share of a topic that has been studied: questions tried and objectives ticked off, equally weighted. Flashcards have their own measure. */
 export function coverage(t: TopicProgress): number | null {
   const parts: number[] = [];
   if (t.questionsTotal) parts.push(Math.min(t.questionsAnswered / t.questionsTotal, 1));
-  if (t.flashcardsTotal) parts.push(Math.min(t.flashcardsMastered / t.flashcardsTotal, 1));
   if (t.objectivesTotal) parts.push(Math.min(t.objectivesDone / t.objectivesTotal, 1));
   return parts.length ? parts.reduce((a, b) => a + b, 0) / parts.length : null;
 }

@@ -71,7 +71,7 @@ function Signed({ progress, base, courseSlug }: { progress: CourseProgress; base
       >
         <div className="h-full rounded-full bg-accent-blue" style={{ width: pct(s.coverage) }} />
       </div>
-      <p className="mt-1.5 text-xs text-muted-ink">Gemaakte vragen, beheerste flashcards en afgevinkte leerdoelen. Los van je score.</p>
+      <p className="mt-1.5 text-xs text-muted-ink">Gemaakte oefenvragen en afgevinkte leerdoelen. Los van je score.</p>
 
       <div className="mt-6">
         <div className="flex items-center justify-between gap-3">

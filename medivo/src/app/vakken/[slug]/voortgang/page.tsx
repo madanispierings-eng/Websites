@@ -71,7 +71,6 @@ function Overview({ progress, base, courseSlug }: { progress: NonNullable<Awaite
           <Bar value={s.coverage} tone="bg-accent-blue" label="Doorgewerkte stof" className="mt-3" />
           <ul className="mt-5 space-y-3 text-sm">
             <Row label="Oefenvragen gemaakt" done={s.questionsAnswered} total={s.questionsTotal} />
-            <Row label="Flashcards beheerst" done={fc.mastered} total={fc.total} />
             <Row label="Leerdoelen afgevinkt" done={objectives.done} total={objectives.total} />
             <li className="flex justify-between gap-3 border-t border-line pt-3 text-navy">
               <span>Onderwerpen afgerond (≥ {pct(TOPIC_DONE)} doorgewerkt)</span>

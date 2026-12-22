@@ -8,7 +8,7 @@ import { ContentBlocks } from "@/components/content-blocks";
 import type { ContentBlock } from "@/lib/content/blocks";
 import { parseMarkup } from "@/lib/content/markup";
 import { cn } from "@/lib/utils";
-import { reviewAnatomy } from "@/app/vakken/[slug]/anatomie/actions";
+import { reviewAnatomy } from "@/app/vakken/[slug]/(onderdelen)/anatomie/actions";
 
 type Confidence = "zeker" | "twijfel" | "gok";
 type QType = "benoem" | "aanwijzen" | "typ";

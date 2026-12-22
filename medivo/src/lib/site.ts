@@ -85,7 +85,13 @@ export const pricing = {
 } as const;
 
 /** Courses with content that are not sold yet: shown as "Binnenkort te koop" (slugs). */
-export const comingSoon: readonly string[] = ["vraagstukken-voortplanting-en-vroege-levensfasen", "van-basis-tot-homeostase"];
+export const comingSoon: readonly string[] = [];
+
+/**
+ * Courses that are for sale while their content is still being finished: buyers see "Binnenkort beschikbaar"
+ * instead of the parts of the course (admins still see everything). Remove a slug to release the content.
+ */
+export const contentSoon: readonly string[] = ["vraagstukken-voortplanting-en-vroege-levensfasen", "van-basis-tot-homeostase"];
 
 /**
  * Launch offers: a discount on a course during its first days on sale (slug → offer).

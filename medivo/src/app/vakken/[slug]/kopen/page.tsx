@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { getCourse } from "@/lib/data/catalog";
 import { getCourseOverview } from "@/lib/data/learning";
 import { fulfillCheckoutSession, getStripe } from "@/lib/payments/stripe";
-import { container, coursePrice, pricing } from "@/lib/site";
+import { container, contentSoon, coursePrice, pricing } from "@/lib/site";
 import { createClient, getViewer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { CheckoutForm } from "./checkout-form";
@@ -80,7 +80,11 @@ export default async function BuyPage({ params, searchParams }: Props) {
                 </li>
               ))}
             </ul>
-            {comingSoon ? (
+            {contentSoon.includes(course.slug) ? (
+              <p className="mt-5 rounded-lg border border-line bg-canvas px-4 py-3 text-sm leading-relaxed text-navy">
+                De inhoud van dit vak is binnenkort beschikbaar. We leggen er de laatste hand aan; zodra het klaarstaat, kun je direct aan de slag.
+              </p>
+            ) : comingSoon ? (
               <p className="mt-5 text-xs leading-relaxed text-muted-ink">
                 Onderdelen die nog worden voorbereid, komen zonder extra kosten voor je beschikbaar zodra ze klaar zijn.
               </p>

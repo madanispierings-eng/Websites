@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, BookCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ResetTopicButton } from "@/app/vakken/[slug]/voortgang/reset-topic-button";
+import { ResetTopicButton } from "@/app/vakken/[slug]/(onderdelen)/voortgang/reset-topic-button";
 import { MIN_ANSWERED, pct, summarize, type CourseProgress } from "@/lib/progress/summary";
 import { cn } from "@/lib/utils";
 

@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
  */
 
 const RATING = "9,3";
-const reviews = [
+const fixedReviews: { text: string; who: string }[] = [
   {
     text: "Het systeem werkt erg goed. De oefenvragen sluiten goed aan bij de stof en het is fijn dat je direct uitleg en feedback krijgt. De oefententamens kwamen bijna één op één overeen met het echte tentamen. Zo kon ik goed zien welke stof ik al beheerste en welke ik nog een keer moest doornemen.",
     who: "Student Geneeskunde · jaar 2",
@@ -32,7 +32,9 @@ const reviews = [
 /** Reviews are shown word for word; a long one is set in a smaller size instead of being shortened. */
 const LONG = 160;
 
-export function HeroReviews() {
+/** `approved` are reviews approved in the admin (shown first, newest first), followed by the fixed ones above. */
+export function HeroReviews({ approved = [] }: { approved?: { text: string; who: string }[] }) {
+  const reviews = [...approved, ...fixedReviews];
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const reduce = useReducedMotion();
@@ -47,7 +49,7 @@ export function HeroReviews() {
 
   return (
     <div
-      className="mt-8 max-w-md"
+      className="mt-8 max-w-xl"
       role="group"
       aria-roledescription="carousel"
       aria-label="Beoordelingen van studenten"

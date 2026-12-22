@@ -7,6 +7,7 @@ import { HeroReviews } from "@/components/hero-reviews";
 import { Reveal } from "@/components/reveal";
 import { Button } from "@/components/ui/button";
 import { getCourses } from "@/lib/data/catalog";
+import { getPublishedReviews } from "@/lib/data/reviews";
 import { faq } from "@/lib/faq";
 import { siteUrl } from "@/lib/env";
 import { container, site } from "@/lib/site";
@@ -46,7 +47,8 @@ const structuredData = {
 };
 
 export default async function HomePage() {
-  const courses = await getCourses();
+  const [courses, published] = await Promise.all([getCourses(), getPublishedReviews()]);
+  const approved = published.map((r) => ({ text: r.body, who: `${r.displayName ?? "Student Geneeskunde"} · ${r.courseTitle}` }));
   const years = [1, 2, 3].map((y) => ({ year: y, courses: courses.filter((c) => c.studyYear === y) }));
 
   return (
@@ -99,7 +101,7 @@ export default async function HomePage() {
                   Bekijk alle vakken <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
-              <HeroReviews />
+              <HeroReviews approved={approved} />
             </Reveal>
           </div>
         </div>

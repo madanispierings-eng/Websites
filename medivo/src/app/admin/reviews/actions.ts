@@ -13,4 +13,7 @@ export async function setReviewStatus(formData: FormData) {
   const supabase = (await createClient())!;
   await supabase.from("course_reviews").update({ status: parsed.data.status }).eq("id", parsed.data.id);
   revalidatePath("/admin/reviews");
+  // Approved reviews appear on the home page and on their course page.
+  revalidatePath("/");
+  revalidatePath("/vakken/[slug]", "page");
 }

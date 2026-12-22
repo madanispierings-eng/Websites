@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight, FileText, GraduationCap, Landmark, Lock } from "lucide-react";
+import { ChevronRight, FileText, GraduationCap, Landmark, Lock, Star } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { courseCards, isForSale } from "@/components/course/course-sections";
 import { StudyProgress } from "@/components/course/study-progress";
@@ -13,7 +13,7 @@ import { VisitBeacon } from "@/components/course/visit-beacon";
 import { EmptyState } from "@/components/empty-state";
 import { getCourse, getTopicsWithSummary, getTopicTree } from "@/lib/data/catalog";
 import { getCourseOverview, getCoursePreview, getCourseProgress } from "@/lib/data/learning";
-import { getMyReview } from "@/lib/data/reviews";
+import { getMyReview, getPublishedReviews } from "@/lib/data/reviews";
 import { courseImage } from "@/lib/course-visuals";
 import { container, buyHref, contentSoon, coursePrice, ecLabel, pricing, yearLabel } from "@/lib/site";
 import { getViewer } from "@/lib/supabase/server";
@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CoursePage({ params }: Props) {
   const course = await getCourse((await params).slug);
   if (!course) notFound();
-  const [overview, allTopics, withSummary, viewer, progress, myReview, preview] = await Promise.all([
+  const [overview, allTopics, withSummary, viewer, progress, myReview, preview, reviews] = await Promise.all([
     getCourseOverview(course.id),
     getTopicTree(course.id),
     getTopicsWithSummary(course.id),
@@ -45,6 +45,7 @@ export default async function CoursePage({ params }: Props) {
     getCourseProgress(course.id),
     getMyReview(course.id),
     getCoursePreview(course.id),
+    getPublishedReviews(course.id),
   ]);
   // Topics that only group exam questions have no summary to link to; leave them out (unless none has one yet).
   const topics = withSummary.size ? allTopics.filter((t) => withSummary.has(t.id)) : allTopics;
@@ -237,6 +238,26 @@ export default async function CoursePage({ params }: Props) {
           <StudyProgress progress={progress} courseTitle={course.title} courseSlug={course.slug} base={base} />
         </div>
       </div>
+
+      {reviews.length ? (
+        <section aria-labelledby="reviews-titel" className="mt-6 rounded-xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-6">
+          <h2 id="reviews-titel" className="text-lg font-semibold text-navy">Wat studenten zeggen over {course.title}</h2>
+          <ul className="mt-4 grid gap-4 md:grid-cols-2">
+            {reviews.map((r) => (
+              <li key={r.id} className="rounded-lg border border-line bg-canvas p-4">
+                <p className="flex items-center gap-2 text-sm font-semibold text-navy">
+                  <span className="flex gap-0.5 text-[#f5b301]" aria-hidden="true">
+                    {Array.from({ length: 5 }).map((_, k) => <Star key={k} className={cn("size-3.5", k < Math.round(r.rating / 2) ? "fill-current" : "text-line")} />)}
+                  </span>
+                  {r.rating}/10
+                </p>
+                <p className="mt-2 text-[0.95rem] italic leading-relaxed text-navy/90">“{r.body}”</p>
+                <p className="mt-2 text-xs font-medium text-muted-ink">{r.displayName ?? "Student Geneeskunde"}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {locked ? <CourseAbout title={course.title} seo={seo} /> : null}
     </main>

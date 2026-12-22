@@ -82,7 +82,7 @@ export default async function BuyPage({ params, searchParams }: Props) {
             </ul>
             {contentSoon.includes(course.slug) ? (
               <p className="mt-5 rounded-lg border border-line bg-canvas px-4 py-3 text-sm leading-relaxed text-navy">
-                De inhoud van dit vak is binnenkort beschikbaar. We leggen er de laatste hand aan; zodra het klaarstaat, kun je direct aan de slag.
+                De inhoud van dit vak is binnenkort beschikbaar. We leggen er de laatste hand aan; zodra het klaarstaat, kun je direct aan de slag. Je {pricing.accessMonths} maanden toegang gaan pas in op die dag.
               </p>
             ) : comingSoon ? (
               <p className="mt-5 text-xs leading-relaxed text-muted-ink">
@@ -99,7 +99,7 @@ export default async function BuyPage({ params, searchParams }: Props) {
                   {paymentNote === "verwerkt" ? "Betaling gelukt" : "Je hebt toegang"}
                 </h2>
                 <p className="text-sm leading-relaxed text-muted-ink">
-                  {until ? <>Je hebt toegang tot {course.title} tot en met <strong className="text-navy">{date(until)}</strong>.</> : <>Je hebt toegang tot {course.title}.</>}
+                  {contentSoon.includes(course.slug) ? <>Je hebt {course.title} gekocht. Je {pricing.accessMonths} maanden toegang gaan in op de dag dat de inhoud beschikbaar komt.</> : until ? <>Je hebt toegang tot {course.title} tot en met <strong className="text-navy">{date(until)}</strong>.</> : <>Je hebt toegang tot {course.title}.</>}
                   {paymentNote === "verwerkt" ? " Je ontvangt ook een betaalbewijs per e-mail." : null}
                 </p>
                 <Button asChild className="h-auto min-h-11 whitespace-normal py-2.5 text-center font-semibold"><Link href={`/vakken/${course.slug}`}>Naar {course.title}</Link></Button>
@@ -123,7 +123,11 @@ export default async function BuyPage({ params, searchParams }: Props) {
                     {price.original ? <span className="text-base text-muted-ink line-through">{price.original}</span> : null}
                   </p>
                   <p className="mt-1 text-sm text-muted-ink">Eenmalig, inclusief btw.</p>
-                  <p className="mt-1 text-xs text-muted-ink">Je hebt {pricing.accessMonths} maanden toegang, gerekend vanaf de betaling.</p>
+                  <p className="mt-1 text-xs text-muted-ink">
+                    {contentSoon.includes(course.slug)
+                      ? `Je hebt ${pricing.accessMonths} maanden toegang, gerekend vanaf de dag dat de inhoud beschikbaar komt.`
+                      : `Je hebt ${pricing.accessMonths} maanden toegang, gerekend vanaf de betaling.`}
+                  </p>
                   <p className="mt-1 text-xs text-muted-ink">De inhoud is persoonlijk: doorsturen of op sites als Studeersnel of Stuvia zetten is niet toegestaan (zie de <Link href="/voorwaarden" className="underline underline-offset-2">voorwaarden</Link>).</p>
                 </div>
                 {status === "geannuleerd" ? (

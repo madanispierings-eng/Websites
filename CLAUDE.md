@@ -24,6 +24,7 @@ Gebruik voor het binnenhalen van (complete) websites de `website-scraper` agent.
 - Nieuwe migraties in `medivo/supabase/migrations/` mag je zelf op de live database uitvoeren, zonder eerst te vragen, mits ze eerst lokaal slagen met `scripts/test-db.sh` en als één transactie. Draai daarna `scripts/build-setup-sql.sh`.
 - Inhoud (samenvattingen, oefenvragen, tentamens) direct publiceren, geen concepten. Zet `reviewed_at` en `reviewed_by` op het admin-account van de eigenaar.
 - Vraag wel eerst bij migraties die gegevens verwijderen of overschrijven.
+- Vakken in `contentSoon` (`medivo/src/lib/site.ts`) zijn te koop, maar de inhoud is nog dicht. Vrijgeven = de slug uit `contentSoon` halen, live zetten, en op dezelfde dag `medivo/scripts/release-course-sql.sh <slug>` uitvoeren (als query via de Management API), zodat de 4 maanden toegang van eerdere kopers vanaf de vrijgave tellen. Dit verlengt alleen; vragen is niet nodig.
 
 # Medivo: stijl van samenvattingen (voor elk vak)
 

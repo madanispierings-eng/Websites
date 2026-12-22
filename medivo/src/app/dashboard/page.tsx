@@ -6,7 +6,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { EmptyState } from "@/components/empty-state";
 import { getDashboard } from "@/lib/data/dashboard";
 import { getPreviewCourses } from "@/lib/data/learning";
-import { container, euro, yearLabel } from "@/lib/site";
+import { container, contentSoon, euro, yearLabel } from "@/lib/site";
 import { getViewer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { DeleteAccountForm } from "./delete-account-form";
@@ -154,7 +154,7 @@ export default async function DashboardPage() {
                         {p.courseSlug && active ? <Link href={`/vakken/${p.courseSlug}`} className="hover:underline">{p.courseTitle}</Link> : p.courseTitle}
                       </p>
                       <p className="text-muted-ink">
-                        {p.refunded ? "Terugbetaald" : active ? `Toegang tot en met ${fullDate(p.accessUntil)}` : `Verlopen op ${fullDate(p.accessUntil)}`}
+                        {p.refunded ? "Terugbetaald" : p.courseSlug && contentSoon.includes(p.courseSlug) ? "Toegang gaat in zodra de inhoud beschikbaar is" : active ? `Toegang tot en met ${fullDate(p.accessUntil)}` : `Verlopen op ${fullDate(p.accessUntil)}`}
                       </p>
                     </div>
                     <p className="shrink-0 tabular-nums text-muted-ink">{euro(p.amount)} · {fullDate(p.boughtAt)}</p>

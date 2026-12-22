@@ -66,7 +66,7 @@ const sections: LegalSection[] = [
   {
     title: "Duur van de toegang",
     items: [
-      `Na aankoop heb je ${pricing.accessMonths} maanden toegang tot de inhoud van het vak, gerekend vanaf het moment van betaling. Daarna vervalt de toegang automatisch, zonder dat je iets hoeft op te zeggen.`,
+      `Na aankoop heb je ${pricing.accessMonths} maanden toegang tot de inhoud van het vak, gerekend vanaf het moment van betaling. Koop je een vak waarvan de inhoud nog niet beschikbaar is, dan gaan de ${pricing.accessMonths} maanden pas in op de dag dat de inhoud beschikbaar komt. Daarna vervalt de toegang automatisch, zonder dat je iets hoeft op te zeggen.`,
       "Inhoud van een vak kan in delen beschikbaar komen. Bij elk vak staat wanneer we verwachten dat de inhoud compleet is; dat is een verwachting en geen toezegging.",
       "We mogen de inhoud tijdens je toegangsperiode bijwerken, aanvullen, verbeteren of herindelen, bijvoorbeeld omdat de opleiding iets verandert.",
     ],

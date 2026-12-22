@@ -15,7 +15,7 @@ import { getCourse, getTopicsWithSummary, getTopicTree } from "@/lib/data/catalo
 import { getCourseOverview, getCoursePreview, getCourseProgress } from "@/lib/data/learning";
 import { getMyReview } from "@/lib/data/reviews";
 import { courseImage } from "@/lib/course-visuals";
-import { container, buyHref, coursePrice, ecLabel, pricing, yearLabel } from "@/lib/site";
+import { container, buyHref, contentSoon, coursePrice, ecLabel, pricing, yearLabel } from "@/lib/site";
 import { getViewer } from "@/lib/supabase/server";
 import { courseLabel, getCourseSeo } from "@/lib/course-seo";
 import { siteUrl } from "@/lib/env";
@@ -53,6 +53,8 @@ export default async function CoursePage({ params }: Props) {
   const locked = !overview.hasAccess;
   const price = coursePrice(course.slug);
   const cards = courseCards(overview);
+  // For sale, but the content is still being finished: the parts are shown, not yet opened (admins can open them).
+  const soon = contentSoon.includes(course.slug) && viewer?.role !== "admin";
   const seo = getCourseSeo(course.slug);
   const jsonLd = [
     {
@@ -116,7 +118,7 @@ export default async function CoursePage({ params }: Props) {
                 >
                   Koop dit vak
                 </Link>
-                {preview ? (
+                {preview && !soon ? (
                   <Link
                     href={`${base}/gratis-kijkje`}
                     className="inline-flex items-center justify-center whitespace-nowrap rounded-full border border-white/40 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
@@ -138,6 +140,9 @@ export default async function CoursePage({ params }: Props) {
               </p>
             </div>
           ) : null}
+          {soon ? (
+            <p className="mt-4 inline-flex w-fit rounded-full bg-white/15 px-3 py-1 text-sm font-semibold text-white">Inhoud binnenkort beschikbaar</p>
+          ) : null}
         </div>
       </section>
 
@@ -148,12 +153,9 @@ export default async function CoursePage({ params }: Props) {
         style={{ "--cards": cards.length > 6 ? Math.ceil(cards.length / 2) : cards.length } as CSSProperties}
         className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:[grid-template-columns:repeat(var(--cards),minmax(0,1fr))]"
       >
-        {cards.map((s) => (
-          <Link
-            key={s.key}
-            href={`${base}/${s.key}`}
-            className="group flex overflow-hidden rounded-xl border border-line bg-white shadow-[var(--shadow-card)] transition-shadow max-sm:flex-row sm:flex-col hover:shadow-[var(--shadow-lift)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue"
-          >
+        {cards.map((s) => {
+          const inner = (
+            <>
             <div className="relative shrink-0 overflow-hidden bg-sky max-sm:w-28 sm:aspect-[16/7]">
               <Image
                 src={s.image}
@@ -162,7 +164,7 @@ export default async function CoursePage({ params }: Props) {
                 sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                 className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
               />
-              {locked ? (
+              {locked && !soon ? (
                 <span
                   className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-white/95 text-navy shadow-[var(--shadow-card)]"
                   title="Beschikbaar na aankoop van dit vak"
@@ -176,14 +178,30 @@ export default async function CoursePage({ params }: Props) {
               <h2 className="font-semibold leading-snug text-navy">{s.title}</h2>
               <p className="mt-1 text-sm text-muted-ink">{s.body}</p>
               <p className="mt-auto flex items-center justify-between gap-3 pt-4 max-sm:pt-2 text-xs font-medium text-muted-ink">
-                {s.n > 0 ? s.countLabel(s.n) : "Wordt voorbereid"}
-                <span className="grid size-8 place-items-center rounded-full bg-sky text-navy transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none">
-                  <ChevronRight className="size-4" aria-hidden="true" />
-                </span>
+                {soon ? "Binnenkort beschikbaar" : s.n > 0 ? s.countLabel(s.n) : "Wordt voorbereid"}
+                {soon ? null : (
+                  <span className="grid size-8 place-items-center rounded-full bg-sky text-navy transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none">
+                    <ChevronRight className="size-4" aria-hidden="true" />
+                  </span>
+                )}
               </p>
             </div>
-          </Link>
-        ))}
+            </>
+          );
+          return soon ? (
+            <div key={s.key} className="group flex overflow-hidden rounded-xl border border-line bg-white shadow-[var(--shadow-card)] max-sm:flex-row sm:flex-col">
+              {inner}
+            </div>
+          ) : (
+            <Link
+              key={s.key}
+              href={`${base}/${s.key}`}
+              className="group flex overflow-hidden rounded-xl border border-line bg-white shadow-[var(--shadow-card)] transition-shadow max-sm:flex-row sm:flex-col hover:shadow-[var(--shadow-lift)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-blue"
+            >
+              {inner}
+            </Link>
+          );
+        })}
       </section>
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start">

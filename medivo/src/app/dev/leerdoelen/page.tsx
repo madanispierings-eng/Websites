@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ObjectiveExplanation } from "@/components/objectives/objective-explanation";
-import { ObjectiveItem } from "@/app/vakken/[slug]/leerdoelen/objective-item";
-import { ObjectivesProgressProvider, ObjectivesProgressSummary } from "@/app/vakken/[slug]/leerdoelen/objectives-progress";
+import { ObjectiveItem } from "@/app/vakken/[slug]/(onderdelen)/leerdoelen/objective-item";
+import { ObjectivesProgressProvider, ObjectivesProgressSummary } from "@/app/vakken/[slug]/(onderdelen)/leerdoelen/objectives-progress";
 import { parseMarkup } from "@/lib/content/markup";
 import { isLaunched } from "@/lib/env";
 import { container } from "@/lib/site";

@@ -1,22 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BookOpenText, Layers, ListChecks, Target } from "lucide-react";
+import { Bone, BookOpenText, Layers, ListChecks, Pill, Stethoscope, Target } from "lucide-react";
+import { AnatomyStudio } from "@/components/anatomy/anatomy-studio";
 import { ContentBlocks } from "@/components/content-blocks";
 import { CourseSubheader } from "@/components/course/course-subheader";
+import { DisorderStudio } from "@/components/disorders/disorder-studio";
+import { MedicationStudio } from "@/components/medications/medication-studio";
 import { isForSale } from "@/components/course/course-sections";
 import { FlashcardStudio } from "@/components/flashcards/flashcard-studio";
 import { ObjectiveExplanation } from "@/components/objectives/objective-explanation";
 import { PracticeWorkspace } from "@/components/practice/practice-workspace";
+import { getAnatomy, getAnatomyProgress } from "@/lib/data/anatomy";
 import { getCourse, getLearningObjectives, getTopicTree } from "@/lib/data/catalog";
+import { getCoreMedications, groupMedications } from "@/lib/data/core-medications";
+import { getDisorderScheme, getDisorderThemes } from "@/lib/data/disorders";
 import { getCourseOverview, getCoursePreview, getFreeQuestionCount, getObjectiveExplanations, getTopicStats } from "@/lib/data/learning";
 import { getFlashcardDeck } from "@/lib/flashcards/server";
 import { courseLabel, getCourseSeo } from "@/lib/course-seo";
 import { buyHref, container, coursePrice, pricing } from "@/lib/site";
 import { getViewer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
-import { reviewFlashcard } from "../flashcards/actions";
-import { finishSession, resumeSession, revealAnswer, selfGrade, startSession, submitAnswer, toggleBookmark } from "../oefenen/actions";
+import { reviewFlashcard } from "../(onderdelen)/flashcards/actions";
+import { finishSession, resumeSession, revealAnswer, selfGrade, startSession, submitAnswer, toggleBookmark } from "../(onderdelen)/oefenen/actions";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -31,6 +37,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { canonical: `/vakken/${course.slug}/gratis-kijkje` },
   };
 }
+
+const listJoin = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} en ${xs[xs.length - 1]}`);
 
 const card = "rounded-xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-8";
 
@@ -64,16 +72,44 @@ export default async function PreviewPage({ params }: Props) {
   const lecture = parent?.children.find((c) => c.id === preview.topicId) ?? parent;
   const themeNumber = parent ? topics.indexOf(parent) + 1 : 1;
 
-  const [objectives, explanations, questionCount, stats, deck] = await Promise.all([
+  const [objectives, explanations, questionCount, stats, deck, allMeds, allThemes, scheme, anatomy, anatomyProgress] = await Promise.all([
     preview.objectiveId ? getLearningObjectives(course.id) : Promise.resolve([]),
     preview.objectiveId ? getObjectiveExplanations(course.id) : Promise.resolve(new Map()),
     getFreeQuestionCount(preview.topicId),
     viewer ? getTopicStats(course.id) : Promise.resolve({}),
     viewer ? getFlashcardDeck(course.id) : Promise.resolve(null),
+    preview.medicationIds.length ? getCoreMedications(course.id) : Promise.resolve([]),
+    preview.disorderIds.length ? getDisorderThemes(course.id) : Promise.resolve([]),
+    preview.disorderIds.length ? getDisorderScheme(course.id) : Promise.resolve(null),
+    preview.anatomyImageId ? getAnatomy(course.id) : Promise.resolve(null),
+    preview.anatomyImageId && viewer ? getAnatomyProgress() : Promise.resolve({}),
   ]);
   const objective = objectives.find((o) => o.id === preview.objectiveId) ?? null;
   const explanation = objective ? explanations.get(objective.id) : undefined;
   const cards = (deck?.cards ?? []).filter((c) => c.topicId === preview.topicId);
+
+  // The other modes show only the rows the preview points at, also to students who bought the course.
+  const meds = allMeds.filter((m) => preview.medicationIds.includes(m.id));
+  const medGroups = groupMedications(meds);
+  const disorderThemes = allThemes
+    .map((t) => ({ ...t, disorders: t.disorders.filter((d) => preview.disorderIds.includes(d.id)) }))
+    .filter((t) => t.disorders.length);
+  const nDisorders = new Set(disorderThemes.flatMap((t) => t.disorders.map((d) => d.id))).size;
+  const nCases = [...new Map(disorderThemes.flatMap((t) => t.disorders).map((d) => [d.id, d])).values()].reduce((n, d) => n + d.cases.length, 0);
+  const plate = anatomy?.images.find((i) => i.id === preview.anatomyImageId) ?? null;
+  const plateUnit = plate ? anatomy?.units.find((u) => u.id === plate.unitId) : undefined;
+  const plateIds = new Set((plate?.markers ?? []).flatMap((m) => (m.structureId ? [m.structureId] : [])));
+  const plateStructures = (anatomy?.structures ?? []).filter((x) => plateIds.has(x.id));
+  const kijkjeUnit = plate
+    ? {
+        id: "kijkje",
+        slug: "kijkje",
+        title: plate.title,
+        subtitle: null,
+        mustKnow: null,
+        items: plateStructures.map((x) => ({ structureId: x.id, category: plateUnit?.items.find((i) => i.structureId === x.id)?.category ?? "Structuren" })),
+      }
+    : null;
 
   const price = coursePrice(course.slug);
   const forSale = !overview.hasAccess && isForSale(overview, course.slug);
@@ -109,7 +145,7 @@ export default async function PreviewPage({ params }: Props) {
   );
 
   const accountNeeded = (what: string) => (
-    <div className="rounded-lg border border-dashed border-[#c3d3e6] bg-canvas px-5 py-6 text-center">
+    <div key={what} className="rounded-lg border border-dashed border-[#c3d3e6] bg-canvas px-5 py-6 text-center">
       <p className="font-semibold text-navy">Maak een gratis account om {what}</p>
       <p className="mt-1 text-sm text-muted-ink">Je betaalt niets. Zo bewaren we je antwoorden en voortgang.</p>
       <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
@@ -121,11 +157,17 @@ export default async function PreviewPage({ params }: Props) {
     </div>
   );
 
+  const extras = [meds.length ? "de kernmedicatielijst" : "", nDisorders ? "de ziektebeelden" : "", plate ? "de anatomie" : ""].filter(Boolean);
+  const practiceGate = (what: string) => (viewer ? undefined : accountNeeded(what));
+
   const nav = [
     { href: "#samenvatting", label: "Samenvatting" },
     ...(objective ? [{ href: "#leerdoel", label: "Leerdoel" }] : []),
     ...(questionCount ? [{ href: "#oefenvragen", label: "Oefenvragen" }] : []),
     { href: "#flashcards", label: "Flashcards" },
+    ...(meds.length ? [{ href: "#kernmedicatie", label: "Kernmedicatie" }] : []),
+    ...(nDisorders ? [{ href: "#ziektebeelden", label: nCases ? "Ziektebeelden en casussen" : "Ziektebeelden" }] : []),
+    ...(plate && kijkjeUnit ? [{ href: "#anatomie", label: "Anatomie" }] : []),
   ];
 
   return (
@@ -135,7 +177,7 @@ export default async function PreviewPage({ params }: Props) {
         active="gratis-kijkje"
         title="Gratis kijkje"
         heading={`Gratis kijkje ${courseLabel(course.title, course.slug)}`}
-        intro={`Probeer ${course.title} gratis uit met één compleet college: ${preview.title}. Lees de samenvatting met controlevragen, bekijk een uitgewerkt leerdoel en maak de oefenvragen en flashcards.`}
+        intro={`Probeer ${course.title} gratis uit met één compleet college: ${preview.title}. Lees de samenvatting met controlevragen, bekijk een uitgewerkt leerdoel en maak de oefenvragen en flashcards.${extras.length ? ` Daarnaast een klein deel van ${listJoin(extras)}.` : ""}`}
       />
       <div className={cn(container, "space-y-6 py-8 lg:py-10")}>
         {buyBox}
@@ -217,6 +259,46 @@ export default async function PreviewPage({ params }: Props) {
             <p className="text-muted-ink">De flashcards van dit college worden nog aangevuld.</p>
           )}
         </section>
+
+        {meds.length ? (
+          <section aria-labelledby="kernmedicatie" className={cn(card, "scroll-mt-24")}>
+            <SectionTitle id="kernmedicatie" icon={Pill} kicker="Kernmedicatielijst" title={`${meds.length} middelen uit de kernmedicatielijst`}>
+              Per middel het werkingsmechanisme, de indicaties en de bijwerkingen. Lees de uitleg of leer ze met flashcards.
+            </SectionTitle>
+            <MedicationStudio groups={medGroups} total={meds.length} practiceGate={practiceGate("de kernmedicatie met flashcards te oefenen")} />
+          </section>
+        ) : null}
+
+        {nDisorders ? (
+          <section aria-labelledby="ziektebeelden" className={cn(card, "scroll-mt-24")}>
+            <SectionTitle id="ziektebeelden" icon={Stethoscope} kicker="Ziektebeelden" title={nCases ? `${nDisorders} ziektebeelden met ${nCases} casussen` : `${nDisorders} ziektebeelden`}>
+              Elk ziektebeeld op het niveau dat je moet kennen. Oefen ze met flashcards en met casussen zoals op het tentamen.
+            </SectionTitle>
+            <DisorderStudio themes={disorderThemes} scheme={scheme} storageKey={`${course.slug}-kijkje`} practiceGate={practiceGate("de casussen en flashcards te oefenen")} />
+          </section>
+        ) : null}
+
+        {plate && kijkjeUnit ? (
+          <section aria-labelledby="anatomie" className={cn(card, "scroll-mt-24")}>
+            <SectionTitle id="anatomie" icon={Bone} kicker="Anatomie" title="Oefen structuren op een anatomische plaat">
+              Per practicum oefen je precies de structuren die je moet kennen. Wat je fout hebt of nog niet zeker weet, komt vaker terug.
+            </SectionTitle>
+            {viewer ? (
+              <AnatomyStudio units={[kijkjeUnit]} structures={plateStructures} images={[{ ...plate, unitId: kijkjeUnit.id }]} initialProgress={anatomyProgress} initialUnit={kijkjeUnit.slug} />
+            ) : (
+              <div className="grid gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-center">
+                <figure className="overflow-hidden rounded-lg border border-line bg-white">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={plate.url} alt={plate.title} width={plate.width} height={plate.height} className="h-auto w-full" loading="lazy" />
+                  <figcaption className="border-t border-line px-4 py-2.5 text-sm text-muted-ink">
+                    <span className="font-semibold text-navy">{plate.title}.</span> {plateStructures.length} structuren om te oefenen.
+                  </figcaption>
+                </figure>
+                {accountNeeded("de structuren op deze plaat te oefenen")}
+              </div>
+            )}
+          </section>
+        ) : null}
 
         {buyBox}
       </div>

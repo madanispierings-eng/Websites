@@ -192,6 +192,10 @@ export type CoursePreview = {
   title: string;
   blocks: ContentBlock[];
   imageUrls: Record<string, string>;
+  /** Free rows of the other modes shown in the preview. */
+  medicationIds: string[];
+  disorderIds: string[];
+  anatomyImageId: string | null;
 };
 
 /** The free look inside a course ("Gratis kijkje"): one lecture from the summary, readable by everyone. */
@@ -200,7 +204,7 @@ export const getCoursePreview = cache(async (courseId: string): Promise<CoursePr
   if (!supabase) return null;
   const { data, error } = await supabase
     .from("course_previews")
-    .select("topic_id, objective_id, title, summary")
+    .select("topic_id, objective_id, title, summary, medication_ids, disorder_ids, anatomy_image_id")
     .eq("course_id", courseId)
     .eq("status", "published")
     .maybeSingle();
@@ -208,7 +212,16 @@ export const getCoursePreview = cache(async (courseId: string): Promise<CoursePr
   if (!data) return null;
   const blocks = blocksSchema.safeParse(data.summary);
   if (!blocks.success) return null;
-  return { topicId: data.topic_id, objectiveId: data.objective_id, title: data.title, blocks: blocks.data, imageUrls: imageUrlsFor(blocks.data) };
+  return {
+    topicId: data.topic_id,
+    objectiveId: data.objective_id,
+    title: data.title,
+    blocks: blocks.data,
+    imageUrls: imageUrlsFor(blocks.data),
+    medicationIds: (data.medication_ids as string[] | null) ?? [],
+    disorderIds: (data.disorder_ids as string[] | null) ?? [],
+    anatomyImageId: (data.anatomy_image_id as string | null) ?? null,
+  };
 });
 
 /** Free practice questions of a preview topic (a topic can hold more than the one free lecture). */

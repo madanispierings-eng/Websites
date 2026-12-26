@@ -10,11 +10,16 @@ import { KernBar, SheetBody, SheetCard, SheetHeader, splitSections } from "@/com
 
 type Mode = "kies" | "flashcards" | "uitleg";
 
-export function MedicationStudio({ groups, total }: { groups: MedicationGroup[]; total: number }) {
+/**
+ * `practiceGate`: shown instead of the flashcards when practising needs an account (the free preview for
+ * visitors); the explanations stay readable.
+ */
+export function MedicationStudio({ groups, total, practiceGate }: { groups: MedicationGroup[]; total: number; practiceGate?: React.ReactNode }) {
   const [mode, setMode] = useState<Mode>("kies");
   const all = useMemo(() => groups.flatMap((g) => g.medications), [groups]);
   const categories = useMemo(() => groups.map((g) => g.category), [groups]);
 
+  if (mode === "flashcards" && practiceGate) return <GateView onBack={() => setMode("kies")}>{practiceGate}</GateView>;
   if (mode === "flashcards") return <Flashcards all={all} categories={categories} onBack={() => setMode("kies")} />;
   if (mode === "uitleg") return <Uitleg groups={groups} onBack={() => setMode("kies")} />;
 
@@ -37,6 +42,19 @@ export function MedicationStudio({ groups, total }: { groups: MedicationGroup[];
         />
       </div>
       <p className="mt-4 text-sm text-muted-ink">{total} middelen in {groups.length} groepen.</p>
+    </div>
+  );
+}
+
+export function GateView({ onBack, children }: { onBack: () => void; children: React.ReactNode }) {
+  return (
+    <div>
+      <div className="mb-5">
+        <Button type="button" variant="ghost" onClick={onBack} className="text-navy">
+          <ArrowLeft aria-hidden="true" /> Andere modus
+        </Button>
+      </div>
+      {children}
     </div>
   );
 }

@@ -45,7 +45,7 @@ export default async function KernmedicatiePage({ params }: Props) {
           </EmptyState>
         ) : !viewer ? (
           <AccessNotice course={course} signedIn={false} next={`/vakken/${course.slug}/kernmedicatie`} />
-        ) : !meds.length ? (
+        ) : !meds.length || !overview.hasAccess ? (
           <AccessNotice course={course} signedIn next={`/vakken/${course.slug}/kernmedicatie`} />
         ) : (
           <MedicationStudio groups={groupMedications(meds)} total={meds.length} />

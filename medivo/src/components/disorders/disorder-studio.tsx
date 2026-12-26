@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleCheck, CircleX, Rotate
 import { MarkupText } from "@/components/markup-text";
 import { Button } from "@/components/ui/button";
 import type { Disorder, DisorderLevel, DisorderScheme, DisorderTheme, ExamCase } from "@/lib/data/disorders";
+import { GateView } from "@/components/medications/medication-studio";
 import { KernBar, SheetBody, SheetCard, SheetHeader, isWarning, splitSections } from "@/components/study/info-sheet";
 import { cn } from "@/lib/utils";
 
@@ -29,19 +30,20 @@ const SchemeCtx = createContext<Ctx>({ levels: DEFAULT_LEVELS, one: "thema", man
 const useScheme = () => useContext(SchemeCtx);
 const levelKeys = (levels: Ctx["levels"]) => ([1, 2, 3] as const).filter((l) => levels[l]);
 
-export function DisorderStudio({ themes, scheme, storageKey }: { themes: DisorderTheme[]; scheme?: DisorderScheme | null; storageKey: string }) {
+/** `practiceGate`: shown instead of the flashcards and cases when practising needs an account; the overview stays readable. */
+export function DisorderStudio({ themes, scheme, storageKey, practiceGate }: { themes: DisorderTheme[]; scheme?: DisorderScheme | null; storageKey: string; practiceGate?: React.ReactNode }) {
   const ctx = useMemo<Ctx>(
     () => ({ levels: scheme?.levels ?? DEFAULT_LEVELS, one: scheme?.groupNoun?.[0] ?? "thema", many: scheme?.groupNoun?.[1] ?? "thema's" }),
     [scheme],
   );
   return (
     <SchemeCtx.Provider value={ctx}>
-      <Studio themes={themes} storageKey={storageKey} />
+      <Studio themes={themes} storageKey={storageKey} practiceGate={practiceGate} />
     </SchemeCtx.Provider>
   );
 }
 
-function Studio({ themes, storageKey }: { themes: DisorderTheme[]; storageKey: string }) {
+function Studio({ themes, storageKey, practiceGate }: { themes: DisorderTheme[]; storageKey: string; practiceGate?: React.ReactNode }) {
   const { levels, one, many } = useScheme();
   const keys = levelKeys(levels);
   const [mode, setMode] = useState<Mode>("kies");
@@ -59,6 +61,7 @@ function Studio({ themes, storageKey }: { themes: DisorderTheme[]; storageKey: s
   const themeLabels = useMemo(() => new Map(themes.map((t) => [t.id, t.label])), [themes]);
 
   if (mode === "overzicht") return <Overzicht themes={themes} themeLabels={themeLabels} onBack={() => setMode("kies")} />;
+  if ((mode === "flashcards" || mode === "casussen") && practiceGate) return <GateView onBack={() => setMode("kies")}>{practiceGate}</GateView>;
   if (mode === "flashcards") return <Flashcards themes={themes} all={unique} themeLabels={themeLabels} onBack={() => setMode("kies")} />;
   if (mode === "casussen") return <Cases themes={themes} all={unique} roundKey={roundKey} onBack={() => setMode("kies")} />;
 

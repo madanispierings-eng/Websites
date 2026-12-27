@@ -6,7 +6,7 @@ import { site } from "@/lib/site";
 
 // Sends a one-off mail (see lib/email/campaigns.ts) to every account with a confirmed e-mail address.
 // Started with a one-time token whose hash is stored in public.email_campaigns (service role only).
-// { test: true } sends one copy to the site's own mailbox, immediately. Each account gets at most one
+// { test: true } sends one copy immediately, to `testTo` or else the site's own mailbox. Each account gets at most one
 // mail per campaign, so calling it twice is safe.
 export const maxDuration = 60;
 
@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
   const key = process.env.SUPABASE_SECRET_KEY;
   const resendKey = process.env.RESEND_API_KEY;
   if (!url || !key || !resendKey) return NextResponse.json({ error: "not configured" }, { status: 503 });
-  const body = (await request.json().catch(() => null)) as { campaign?: string; token?: string; test?: boolean } | null;
+  const body = (await request.json().catch(() => null)) as { campaign?: string; token?: string; test?: boolean; testTo?: string } | null;
   const campaign = body?.campaign ? campaigns[body.campaign] : undefined;
   if (!body?.campaign || !campaign || typeof body.token !== "string") return NextResponse.json({ error: "bad request" }, { status: 400 });
 
@@ -52,7 +52,8 @@ export async function POST(request: NextRequest) {
 
   if (body.test) {
     const { data: admin } = await db.from("profiles").select("full_name").eq("role", "admin").limit(1).maybeSingle();
-    const r = await send(site.email, ((admin?.full_name as string | null) ?? "").trim().split(/\s+/)[0] || null, null);
+    const to = typeof body.testTo === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.testTo) ? body.testTo : site.email;
+    const r = await send(to, ((admin?.full_name as string | null) ?? "").trim().split(/\s+/)[0] || null, null);
     return NextResponse.json({ test: true, ...r });
   }
 

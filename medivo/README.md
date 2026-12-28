@@ -20,7 +20,7 @@ shadcn/ui, Motion, Supabase (Postgres, Auth, Storage) en Zod.
 | Stripe Checkout, webhooks, Customer Portal | volgende fase (schema `subscriptions`, `entitlements`, `products` staat klaar) |
 | Account verwijderen vanuit het dashboard | volgende fase (vereist een server-side service-role functie) |
 
-Er staat **geen medische inhoud** in de code of de seed. Onderwerpen, samenvattingen, leerdoelen en vragen worden via de
+Er staat **geen medische inhoud** in de code of de seed, op één uitzondering na: MijnMedivo City (`src/lib/city/packs`), waar alle stof als concept is gemarkeerd. Onderwerpen, samenvattingen, leerdoelen en vragen worden via de
 database toegevoegd en kunnen pas gepubliceerd worden na een vastgelegde review (`reviewed_at`). Tentamens en vragen
 kunnen alleen gepubliceerd worden met geregelde rechten (`licensed`, `own_work` of `public_domain`); de database dwingt dat af.
 
@@ -80,6 +80,38 @@ PGHOST=localhost PGPORT=5432 PGUSER=postgres scripts/test-db.sh   # migraties + 
 dat studenten geen antwoorden kunnen lezen, hun rol niet kunnen wijzigen, geen data van anderen zien, dubbele inzendingen
 geen resultaten veranderen en tentamenmodus geen feedback lekt. Nooit tegen een echt Supabase-project draaien.
 
+## MijnMedivo City (`/stad`)
+
+Een stad die groeit door geneeskunde te oefenen. Alle leerstof is nog concept, daarom is `/stad` in productie alleen zichtbaar
+voor beheerders. `CITY_PREVIEW=1` opent hem voor iedereen; lokaal staat hij altijd open.
+
+```bash
+npm run dev                          # http://localhost:3000/stad en http://localhost:3000/stad/teststand
+npx vitest run tests/city            # spelregels, inhoud, spelvormen en patiëntenroutes
+npm run stad:rapport                 # inhoudsrapport; met "-- --schrijf" naar docs/stad-voortgang.md
+```
+
+- **Spelregels** staan in `src/lib/city` en kennen geen scherm. Bedragen staan alleen in `economy.ts`. Elke wijziging loopt via een
+  functie die een nieuwe stand of een foutmelding teruggeeft; `storage.ts` leest, rekent en schrijft in één IndexedDB-transactie.
+- **Opslag** is lokaal in de browser (gastmodus), met export en import bij Profiel. Er is geen koppeling met studievoortgang of
+  accounts. Voor online spelen moeten beoordeling, prijzen en uitbetaling eerst naar de server.
+- **Teststand** (`/stad/teststand`): voorbeeldsteden (nieuw, 195 botten, 996 munten, proeve klaar, gestopt bij vraag 137, herhalen,
+  buikroute), het spelvormenlab en alle gebouwen. Bestaat niet op de productiesite.
+
+**Inhoud toevoegen.** Maak `src/lib/city/packs/<gebouw>.ts` met `export const pack: ContentPack` en meld het aan in `packs/index.ts`.
+Elk begrip heeft een vast id, één gebied, minstens twee varianten, een uitleg en een bron. Tien begrippen met een werkende opdracht
+maken een gebouw koopbaar; de proeve opent pas als de hele kernset uit de catalogus een toetsvraag heeft. Wijzig nooit een bestaand id:
+daar hangt de voortgang van spelers aan. `validatePack` controleert sleutels, beelden en bronnen. Patiëntenroutes staan in
+`src/lib/city/routes-data` en worden gecontroleerd door `validateRoute`.
+
+**Publiceren.** `reviewStatus` gaat van `draft` naar `reviewed` naar `published`. Dat doet een mens die de vraag, het beeld
+(`reviewedAt`) en de bron heeft nagekeken. In de publieke stand telt alleen `published`; testinhoud heeft altijd een eigen opslag.
+
+**Openstaand.** Medische beoordeling van alle vragen, beelden en casussen. De volledige stand per gebouw staat in
+`docs/stad-voortgang.md`. Volgende mijlpaal: de skeletset laten nakijken en publiceren, en de kernset van de Spierarena afmaken
+zodat ook daar de proeve opengaat.
+
 ## Beeld
 
 Foto's van Unsplash (Unsplash-licentie); naamsvermelding staat in de footer (`src/lib/site.ts`).
+De anatomische beelden in de stad zijn eigen weergaven van BodyParts3D 4.0 (CC BY 4.0); zie `scripts/stad/beelden/README.md`.

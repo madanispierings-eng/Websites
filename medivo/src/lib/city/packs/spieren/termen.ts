@@ -1,0 +1,42 @@
+import { translator } from "./kit";
+
+/** Latijn -> Nederlands voor aanhechtingen en zenuwen in de Spierarena. */
+export const t = translator({
+  de: {
+    ulna: "ellepijp", costae: "ribben", "arcus zygomaticus": "jukboog", "fossa temporalis": "slaapgroeve", "angulus mandibulae": "kaakhoek",
+    "protuberantia occipitalis externa": "achterhoofdsknobbel", "processus transversi": "dwarsuitsteeksels", "processus spinosi": "doornuitsteeksels",
+    "spina scapulae": "schouderbladkam", acromion: "schoudertop", "angulus superior scapulae": "bovenhoek van het schouderblad",
+    "margo medialis scapulae": "binnenrand van het schouderblad", "angulus inferior scapulae": "onderhoek van het schouderblad",
+    "margo lateralis scapulae": "buitenrand van het schouderblad", "fossa supraspinata": "groeve boven de schouderbladkam",
+    "fossa infraspinata": "groeve onder de schouderbladkam", "tuberculum majus": "grote knobbel van het opperarmbeen",
+    "tuberculum minus": "kleine knobbel van het opperarmbeen", "crista tuberculi majoris": "kam onder de grote knobbel van het opperarmbeen",
+    "crista tuberculi minoris": "kam onder de kleine knobbel van het opperarmbeen", "tuberositas deltoidea": "ruwe plek aan de buitenkant van het opperarmbeen",
+    "tuberositas radii": "knobbel van het spaakbeen", "tuberositas ulnae": "knobbel van de ellepijp", olecranon: "elleboogpunt",
+    "epicondylus medialis humeri": "binnenste elleboogknobbel", "epicondylus lateralis humeri": "buitenste elleboogknobbel",
+    "aponeurosis palmaris": "peesplaat van de handpalm", "crista iliaca": "darmbeenkam", "fossa iliaca": "darmbeengroeve",
+    "spina iliaca anterior superior": "voorste bovenste darmbeendoorn", "spina iliaca anterior inferior": "voorste onderste darmbeendoorn",
+    "tuber ischiadicum": "zitbeenknobbel", "trochanter major": "grote dijbeenknobbel", "trochanter minor": "kleine dijbeenknobbel",
+    "tuberositas glutea": "ruwe bilspierlijn op het dijbeen", "linea aspera": "ruwe lijn achter op het dijbeen",
+    "tractus iliotibialis": "peesplaat aan de buitenkant van het bovenbeen", "caput fibulae": "kuitbeenkop", "tendo calcaneus": "achillespees",
+    "vertebrae lumbales": "lendenwervels", "ligamentum nuchae": "nekband", "linea alba": "witte lijn", "centrum tendineum": "centrale peesplaat",
+    "ligamentum patellae": "kniepees", "nervus facialis": "aangezichtszenuw", "nervus mandibularis": "onderkaakzenuw", "nervus maxillaris": "bovenkaakzenuw",
+    "nervus accessorius": "bijkomende zenuw", "nervus hypoglossus": "ondertongzenuw", "nervus vagus": "zwervende zenuw",
+    "nervus dorsalis scapulae": "achterste schouderbladzenuw", "nervus thoracodorsalis": "thoracodorsale zenuw", "nervus thoracicus longus": "lange borstkaszenuw",
+    "nervi pectorales": "borstzenuwen", "nervus phrenicus": "phrenicuszenuw", "nervi intercostales": "tussenribzenuwen",
+    "rami dorsales": "achterste takken van de ruggenmergzenuwen", "nervus axillaris": "okselzenuw", "nervus suprascapularis": "suprascapulaire zenuw",
+    "nervi subscapulares": "subscapulaire zenuwen", "nervus musculocutaneus": "spier-huidzenuw", "nervus radialis": "spaakbeenzenuw",
+    "nervus medianus": "middelste armzenuw", "nervus ulnaris": "ellepijpzenuw", "nervus gluteus superior": "bovenste bilzenuw",
+    "nervus gluteus inferior": "onderste bilzenuw", "nervus femoralis": "dijbeenzenuw", "nervus obturatorius": "obturatoriuszenuw",
+    "nervus ischiadicus": "grote beenzenuw", "nervus tibialis": "scheenbeenzenuw", "nervus fibularis profundus": "diepe kuitbeenzenuw",
+    "nervus fibularis superficialis": "oppervlakkige kuitbeenzenuw",
+  },
+  het: {
+    clavicula: "sleutelbeen", sternum: "borstbeen", humerus: "opperarmbeen", radius: "spaakbeen", femur: "dijbeen", tibia: "scheenbeen", fibula: "kuitbeen",
+    sacrum: "heiligbeen", "os pubis": "schaambeen", "processus mastoideus": "tepelvormige uitsteeksel",
+    "processus coronoideus mandibulae": "kroonuitsteeksel van de onderkaak", "processus coracoideus": "ravenbekuitsteeksel",
+    "fossa subscapularis": "voorvlak van het schouderblad", "processus styloideus radii": "priemvormige uitsteeksel van het spaakbeen", "os pisiforme": "erwtenbeentje",
+    "processus xiphoideus": "zwaardvormige aanhangsel", "os cuneiforme mediale": "binnenste wigvormige been", "os naviculare": "scheepvormige been",
+    "fascia thoracolumbalis": "peesblad van de onderrug", "membrana interossea": "tussenbeenvlies", "plexus lumbalis": "lendenvlechtwerk",
+    "plexus sacralis": "heiligbeenvlechtwerk",
+  },
+});

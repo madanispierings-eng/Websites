@@ -1,0 +1,18 @@
+/* Beweging van gebouwen: alleen transform en opacity. Zonder animate-prop krijgt niets deze klassen. */
+.ca-vlag { animation: ca-vlag 2.6s ease-in-out infinite alternate; }
+.ca-dein { animation: ca-dein 3.4s ease-in-out infinite alternate; }
+.ca-puls { animation: ca-puls 1.7s ease-in-out infinite alternate; }
+.ca-wieg { animation: ca-wieg 3.8s ease-in-out infinite alternate; }
+.ca-draai { animation: ca-draai 14s linear infinite; }
+.ca-adem { animation: ca-adem 2.8s ease-in-out infinite alternate; }
+.ca-licht { animation: ca-licht 1.8s ease-in-out infinite alternate; }
+.ca-schuif { animation: ca-schuif 4.6s ease-in-out infinite alternate; }
+@keyframes ca-vlag { from { transform: skewY(-5deg) scaleX(1); } to { transform: skewY(7deg) scaleX(.9); } }
+@keyframes ca-dein { to { transform: translateY(-3.5px); } }
+@keyframes ca-puls { to { transform: scale(1.07); } }
+@keyframes ca-wieg { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes ca-draai { to { transform: rotate(360deg); } }
+@keyframes ca-adem { to { transform: scale(1.03, 1.06); } }
+@keyframes ca-licht { from { opacity: 1; } to { opacity: .25; } }
+@keyframes ca-schuif { to { transform: translate(var(--dx, 0), var(--dy, 0)); } }
+@media (prefers-reduced-motion: reduce) { [class^="ca-"] { animation: none; } }

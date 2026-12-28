@@ -1,0 +1,224 @@
+import { hasBuilding } from "./catalog";
+import { evaluate } from "./evaluate";
+import type { Media, Medal, Question, Result, RouteRun, Save, TaskResponse } from "./types";
+
+/** Een route is een gerichte boom zonder lussen; herstel gebeurt binnen de knoop zelf. */
+export interface RouteTask extends Pick<Question, "steps" | "mediaId" | "highlight" | "figures" | "table" | "context" | "hint"> { stem: string; explanation: string }
+
+export type RouteNode =
+  | {
+    id: string; kind: "opdracht"; buildingId: string; title: string; scene: string; objectiveId: string; task: RouteTask;
+    /** Oefenknop in de eindbespreking. */
+    practiceLabel: string;
+    critical?: boolean;
+    /** Wat de patiënt zegt na een goede of andere eerste keuze. */
+    replyRight?: string; replyWrong?: string;
+    reveals?: string[];
+    remediation: { text: string; task: RouteTask };
+    next: string;
+  }
+  | { id: string; kind: "gesprek"; buildingId: string; title: string; scene: string; choices: { id: string; label: string; next: string; reply?: string; reveals?: string[] }[] }
+  | { id: string; kind: "einde"; buildingId: string; title: string; scene: string };
+
+export interface RouteDefinition {
+  routeId: string;
+  version: number;
+  title: string;
+  kind: "kennismaking" | "regulier" | "overleg";
+  minutes: [number, number];
+  complaint: string;
+  requiredBuildings: string[];
+  patient: { name: string; age: number; opening: string };
+  objectives: { id: string; label: string }[];
+  /** Vaste patiëntfeiten per variant; teksten verwijzen met {{sleutel}}. */
+  variants: { variantId: string; facts: Record<string, string> }[];
+  startNode: string;
+  nodes: Record<string, RouteNode>;
+  /** Eindbespreking per variant. */
+  endSummary: Record<string, string>;
+  alternative: string;
+  sourceIds: string[];
+  reviewStatus: Question["reviewStatus"];
+  /** Alleen in de teststand. */
+  testOnly?: boolean;
+}
+
+const fail = (error: string): { ok: false; error: string } => ({ ok: false, error });
+export const MAX_REMEDIATION = 2;
+
+export const missingBuildings = (save: Save, r: RouteDefinition) => r.requiredBuildings.filter((b) => !save.buildings[b]);
+export const factsOf = (r: RouteDefinition, run: RouteRun) => r.variants.find((v) => v.variantId === run.variantId)!.facts;
+
+/** Vult patiëntfeiten in; een feit dat nog niet onthuld is, komt er als open plek in te staan. */
+export function fillFacts(text: string, r: RouteDefinition, run: RouteRun, extra: string[] = []): string {
+  const facts = factsOf(r, run);
+  return text.replace(/\{\{([\w-]+)\}\}/g, (_, key: string) => (run.revealedFacts.includes(key) || extra.includes(key) ? (facts[key] ?? "?") : "nog niet bekend"));
+}
+
+export function startRoute(save: Save, r: RouteDefinition, now: string, seed: number, guided: boolean): Result {
+  const missing = missingBuildings(save, r);
+  if (missing.length) return fail("Voor deze route ontbreekt nog een gebouw.");
+  const open = save.routeRuns[r.routeId];
+  if (open && !open.finishedAt) return { ok: true, value: save };
+  const run: RouteRun = {
+    routeId: r.routeId, version: r.version, variantId: r.variants[seed % r.variants.length].variantId, guided, nodeId: r.startNode, visited: [r.startNode],
+    revealedFacts: [], firstChoices: {}, assistedObjectives: [], recoveredObjectives: [], remediationAttempts: {}, log: [], partial: null, startedAt: now, finishedAt: null,
+  };
+  return { ok: true, value: { ...save, routeRuns: { ...save.routeRuns, [r.routeId]: run } } };
+}
+
+const put = (save: Save, run: RouteRun): Result => ({ ok: true, value: { ...save, routeRuns: { ...save.routeRuns, [run.routeId]: run } } });
+const unique = (xs: string[]) => [...new Set(xs)];
+
+/** Fase binnen een opdrachtknoop. */
+export function nodePhase(run: RouteRun, node: RouteNode): "eerste" | "herstel" | "klaar" | "demonstratie" {
+  if (node.kind !== "opdracht") return "eerste";
+  const first = run.firstChoices[node.objectiveId];
+  if (!first || !run.log.some((l) => l.nodeId === node.id)) return "eerste";
+  if (first.independent || run.assistedObjectives.includes(node.objectiveId) || run.recoveredObjectives.includes(node.objectiveId)) return "klaar";
+  return (run.remediationAttempts[node.id] ?? 0) >= MAX_REMEDIATION ? "demonstratie" : "herstel";
+}
+
+/** Antwoord op een opdracht: eerste keuze of herstelkeuze. Alleen de eerste zelfstandige keuze telt voor de score. */
+export function answerNode(save: Save, r: RouteDefinition, response: TaskResponse, assisted: boolean): Result {
+  const run = save.routeRuns[r.routeId];
+  if (!run || run.finishedAt) return fail("Deze route is niet gestart.");
+  const node = r.nodes[run.nodeId];
+  if (node.kind !== "opdracht") return fail("Hier valt niets te beoordelen.");
+  const phase = nodePhase(run, node);
+  if (phase === "klaar" || phase === "demonstratie") return { ok: true, value: save };
+  if (phase === "eerste") {
+    const merged = { ...response };
+    for (const step of run.partial?.lockedSteps ?? []) merged[step] = run.partial!.response[step];
+    const { verdict } = evaluate(node.task, merged, { assisted });
+    if (verdict === "onbeoordeelbaar") return fail("Deze stap is nu niet te beoordelen. Je route blijft bewaard.");
+    const right = verdict !== "fout";
+    return put(save, {
+      ...run, partial: null,
+      firstChoices: { ...run.firstChoices, [node.objectiveId]: { response: merged, independent: verdict === "zelfstandig" } },
+      assistedObjectives: verdict === "met-hulp" ? unique([...run.assistedObjectives, node.objectiveId]) : run.assistedObjectives,
+      revealedFacts: right ? unique([...run.revealedFacts, ...(node.reveals ?? [])]) : run.revealedFacts,
+      log: [...run.log, { nodeId: node.id, choice: "eerste keuze", correct: right }],
+    });
+  }
+  const { verdict } = evaluate(node.remediation.task, response);
+  const right = verdict === "zelfstandig";
+  const tries = (run.remediationAttempts[node.id] ?? 0) + (right ? 0 : 1);
+  const opened = right || tries >= MAX_REMEDIATION;
+  return put(save, {
+    ...run, partial: null,
+    remediationAttempts: { ...run.remediationAttempts, [node.id]: tries },
+    recoveredObjectives: right ? unique([...run.recoveredObjectives, node.objectiveId]) : run.recoveredObjectives,
+    revealedFacts: opened ? unique([...run.revealedFacts, ...(node.reveals ?? [])]) : run.revealedFacts,
+    log: [...run.log, { nodeId: node.id, choice: "herstel", correct: right }],
+  });
+}
+
+export function saveRoutePartial(save: Save, r: RouteDefinition, partial: NonNullable<RouteRun["partial"]>): Result {
+  const run = save.routeRuns[r.routeId];
+  if (!run || run.finishedAt) return { ok: true, value: save };
+  const response = { ...partial.response };
+  for (const step of run.partial?.lockedSteps ?? []) response[step] = run.partial!.response[step];
+  return put(save, { ...run, partial: { response, lockedSteps: unique([...(run.partial?.lockedSteps ?? []), ...partial.lockedSteps]) } });
+}
+
+/** Naar de volgende halte. Bij een gesprek hoort een keuze; bij het einde volgt de medaille. */
+export function advance(save: Save, r: RouteDefinition, now: string, choiceId?: string): Result {
+  const run = save.routeRuns[r.routeId];
+  if (!run || run.finishedAt) return fail("Deze route is niet gestart.");
+  const node = r.nodes[run.nodeId];
+  if (node.kind === "einde") return finish(save, r, run, now);
+  if (node.kind === "gesprek") {
+    const choice = node.choices.find((c) => c.id === choiceId);
+    if (!choice) return fail("Kies eerst een vervolg.");
+    return put(save, { ...run, partial: null, nodeId: choice.next, visited: [...run.visited, choice.next], revealedFacts: unique([...run.revealedFacts, ...(choice.reveals ?? [])]), log: [...run.log, { nodeId: node.id, choice: choice.id, correct: true }] });
+  }
+  const phase = nodePhase(run, node);
+  if (phase === "eerste" || phase === "herstel") return fail("Rond deze halte eerst af.");
+  return put(save, { ...run, partial: null, nodeId: node.next, visited: [...run.visited, node.next] });
+}
+
+export interface RouteScore { score: number; total: number; medal: Medal; missedCritical: boolean }
+export function scoreRoute(r: RouteDefinition, run: RouteRun): RouteScore {
+  const total = r.objectives.length;
+  const score = r.objectives.filter((o) => run.firstChoices[o.id]?.independent).length;
+  const missedCritical = run.visited.some((id) => {
+    const n = r.nodes[id];
+    return n?.kind === "opdracht" && n.critical && !run.firstChoices[n.objectiveId]?.independent;
+  });
+  const medal: Medal = score === total ? "goud" : score * 100 >= total * 80 && !missedCritical ? "zilver" : "brons";
+  return { score, total, medal, missedCritical };
+}
+
+const MEDALS: Medal[] = ["brons", "zilver", "goud"];
+function finish(save: Save, r: RouteDefinition, run: RouteRun, now: string): Result {
+  const { score, total, medal } = scoreRoute(r, run);
+  const old = save.routes[r.routeId];
+  const better = !old || MEDALS.indexOf(medal) > MEDALS.indexOf(old.medal);
+  const best = better ? medal : old.medal;
+  return { ok: true, value: {
+    ...save,
+    routeRuns: { ...save.routeRuns, [r.routeId]: { ...run, finishedAt: now } },
+    // Eén record per route: hetzelfde haltebord kan nooit twee keer in de stad komen.
+    routes: { ...save.routes, [r.routeId]: { routeId: r.routeId, medal: best, bestScore: Math.max(score, old?.bestScore ?? 0), total, boardStyle: best === "brons" ? "standaard" : best, completedAt: old?.completedAt ?? now } },
+  } };
+}
+
+/** Alle paden vanaf de start. */
+function paths(r: RouteDefinition): { path: string[]; problem?: string }[] {
+  const out: { path: string[]; problem?: string }[] = [];
+  const walk = (id: string, path: string[]) => {
+    const node = r.nodes[id];
+    if (!node) return void out.push({ path, problem: `knoop ${id} bestaat niet` });
+    if (path.includes(id)) return void out.push({ path, problem: `lus bij ${id}` });
+    const here = [...path, id];
+    if (node.kind === "einde") return void out.push({ path: here });
+    if (node.kind === "opdracht") return walk(node.next, here);
+    if (!node.choices.length) return void out.push({ path: here, problem: `${id} heeft geen vervolg` });
+    for (const c of node.choices) walk(c.next, here);
+  };
+  walk(r.startNode, []);
+  return out;
+}
+
+/** Controle vóór publicatie: elk pad eindigt, toetst alle vaste doelen precies één keer en verraadt niets. */
+export function validateRoute(r: RouteDefinition, media?: ReadonlyMap<string, Media>): string[] {
+  const errors: string[] = [];
+  const all = paths(r);
+  const reached = new Set(all.flatMap((p) => p.path));
+  for (const id of Object.keys(r.nodes)) {
+    if (r.nodes[id].id !== id) errors.push(`${id}: id klopt niet met de sleutel`);
+    if (!reached.has(id)) errors.push(`${id}: onbereikbaar`);
+    const b = r.nodes[id].buildingId;
+    if (b !== "plein" && !r.requiredBuildings.includes(b)) errors.push(`${id}: ${b} staat niet bij de vereiste gebouwen`);
+  }
+  for (const b of r.requiredBuildings) if (!hasBuilding(b)) errors.push(`onbekend gebouw ${b}`);
+  if (!r.variants.length) errors.push("geen variant");
+  const keys = JSON.stringify(Object.keys(r.variants[0]?.facts ?? {}).sort());
+  for (const v of r.variants) {
+    if (JSON.stringify(Object.keys(v.facts).sort()) !== keys) errors.push(`variant ${v.variantId} heeft andere feiten`);
+    if (!r.endSummary[v.variantId]) errors.push(`variant ${v.variantId} heeft geen eindbespreking`);
+  }
+  const facts = new Set(Object.keys(r.variants[0]?.facts ?? {}));
+  for (const p of all) {
+    if (p.problem) { errors.push(p.problem); continue; }
+    const seen: string[] = [];
+    const known = new Set<string>();
+    for (const [i, id] of p.path.entries()) {
+      const n = r.nodes[id];
+      const now = [n.scene, ...(n.kind === "opdracht" ? [n.task.stem, n.task.context ?? "", ...n.task.steps.map((s) => s.prompt), n.replyWrong ?? "", n.task.hint ?? ""] : n.kind === "gesprek" ? n.choices.map((c) => c.label) : [])].join(" ");
+      for (const [, key] of now.matchAll(/\{\{([\w-]+)\}\}/g)) {
+        if (!facts.has(key)) errors.push(`${id}: onbekend feit ${key}`);
+        else if (!known.has(key)) errors.push(`${id}: verraadt ${key} voordat het onthuld is`);
+      }
+      if (n.kind === "opdracht") { seen.push(n.objectiveId); for (const f of n.reveals ?? []) known.add(f); }
+      if (n.kind === "gesprek") for (const f of n.choices.find((c) => c.next === p.path[i + 1])?.reveals ?? []) known.add(f);
+    }
+    const expected = r.objectives.map((o) => o.id);
+    if (seen.length !== expected.length || expected.some((o) => seen.filter((x) => x === o).length !== 1)) errors.push(`pad ${p.path.join(" → ")} toetst niet precies alle vaste doelen`);
+  }
+  if (media) for (const n of Object.values(r.nodes)) if (n.kind === "opdracht") for (const t of [n.task, n.remediation.task]) {
+    for (const id of [t.mediaId, ...t.steps.map((s) => (s.kind === "hotspot" ? s.mediaId : undefined))]) if (id && !media.has(id)) errors.push(`${n.id}: beeld ${id} ontbreekt`);
+  }
+  return [...new Set(errors)];
+}

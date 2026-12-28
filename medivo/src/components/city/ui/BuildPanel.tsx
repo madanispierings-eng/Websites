@@ -9,6 +9,7 @@ import { DECORATION_PRICE, priceOf } from "@/lib/city/economy";
 import type { DecorationKind } from "@/lib/city/types";
 import { BuildingThumb, DecorationArt } from "../art";
 import { MODES } from "../task/modes";
+import { theBuilding } from "./names";
 import { Btn, coins, Fold, H3, nf, Panel, Pick } from "./parts";
 import type { PracticePreset } from "./PracticePanel";
 import type { ReadyCity } from "./useCity";
@@ -29,13 +30,15 @@ export function BuildPanel({ city, first, detail, onDetail, onPlace, onDecorate,
   if (detail) return <Detail {...{ city, id: detail, onBack: () => onDetail(null), onDetail, onPlace, onPractice, onOpen, onClose }} />;
 
   const tips = suggestions(save, content);
+  const goal = everything ? null : currentGoal(save, content);
+  const plan = goal ? gapPlan(save, content, goal) : null;
   const hits = query.trim().length > 1 ? search(null, query).buildings : null;
   return (
     <Panel title={first && !everything ? "Je eerste vervolggebouw" : "Bouwboek"} sub={`${coins(save.balance)} te besteden`} onClose={onClose}>
       {!(first && !everything) && (
         <div className="mb-4 flex flex-wrap gap-2 *:flex-[1_1_45%]">
           <Pick on={tab === "gebouwen"} onClick={() => setTab("gebouwen")} className="justify-center">Gebouwen</Pick>
-          <Pick on={tab === "versiering"} onClick={() => setTab("versiering")} className="justify-center">Versiering en paden</Pick>
+          <Pick on={tab === "versiering"} onClick={() => setTab("versiering")} className="justify-center text-center">Versiering en paden</Pick>
         </div>
       )}
       {tab === "versiering" ? (
@@ -61,19 +64,19 @@ export function BuildPanel({ city, first, detail, onDetail, onPlace, onDecorate,
               <div className="space-y-2">{tips.map(({ b }) => <Row key={b.id} city={city} id={b.id} onDetail={onDetail} big />)}</div>
             </>
           )}
-          {!everything ? <Btn className="mt-4 w-full" onClick={() => setEverything(true)}>Bekijk alle bouwopties</Btn> : (
+          {!everything ? <>{goal && plan && (plan.fresh || plan.repeat) && <GapAdvice plan={plan} goal={goal} onPractice={onPractice} />}<Btn className="mt-4 w-full" onClick={() => setEverything(true)}>Bekijk alle bouwopties</Btn></> : (
             <>
               <label className="mt-5 block text-[0.9375rem] font-semibold" htmlFor="bouwzoek">Zoek een gebouw of onderwerp</label>
               <input id="bouwzoek" value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" className="mt-1 h-11 w-full rounded-[10px] border-2 border-(--stad-paper-3) bg-white px-3 text-[1rem] outline-none focus:border-(--stad-action)" />
               {hits ? (
                 <div className="mt-3 space-y-2" aria-live="polite">{hits.length ? hits.map((id) => <Row key={id} city={city} id={id} onDetail={onDetail} />) : <p className="text-[0.9375rem]">Niets gevonden. Probeer een ander woord.</p>}</div>
-              ) : districts.map((d) => {
-                const own = buildings.filter((b) => b.districtId === d.id && !save.buildings[b.id]);
+              ) : <>{!tips.length && <p className="mt-3 text-[0.9375rem] text-(--stad-ink-soft)">Alles waarvoor al oefenstof is, staat in je stad. De andere gebouwen volgen later.</p>}{districts.map((d) => {
+                const own = buildings.filter((b) => b.districtId === d.id && !save.buildings[b.id] && !tips.some((t) => t.b.id === b.id));
                 const ready = own.filter((b) => isPlayable(content, b.id));
                 const later = own.filter((b) => !ready.includes(b));
                 if (!own.length) return null;
                 return (
-                  <section key={d.id}>
+                  <section key={d.id} className="mt-6">
                     <H3>{d.title}</H3>
                     <div className="space-y-2">
                       {ready.map((b) => <Row key={b.id} city={city} id={b.id} onDetail={onDetail} />)}
@@ -81,7 +84,7 @@ export function BuildPanel({ city, first, detail, onDetail, onPlace, onDecorate,
                     </div>
                   </section>
                 );
-              })}
+              })}</>}
             </>
           )}
         </>
@@ -95,7 +98,7 @@ function stateText(city: ReadyCity, id: string) {
   if (st.state === "gebouwd") return "Staat in je stad";
   if (city.missing.includes(id)) return "Oefenstof niet geladen";
   if (st.state === "inhoud") return "Inhoud volgt nog";
-  if (st.state === "route") return `Eerst ${getBuilding(st.chain[0]).title}`;
+  if (st.state === "route") return `Eerst ${theBuilding(getBuilding(st.chain[0]).title)}`;
   return st.state === "koopbaar" ? "Je kunt dit nu bouwen" : `Nog ${coins(st.missingCoins)}`;
 }
 
@@ -154,11 +157,11 @@ export function GapAdvice({ plan, goal, onPractice }: { plan: ReturnType<typeof 
   const { fresh, repeat } = plan;
   return (
     <div className="mt-4 rounded-[12px] bg-(--stad-action-soft) px-4 py-3 text-[0.9375rem]">
-      <p className="font-semibold">Nog {coins(plan.missing)} voor {getBuilding(goal).title}.</p>
-      {(fresh || repeat) && <p className="mt-1">{fresh ? `${fresh.count === 1 ? "Eén nieuw begrip" : `${nf.format(fresh.count)} nieuwe begrippen`} in ${getBuilding(fresh.buildingId).title}` : ""}{fresh && repeat ? " of " : ""}{repeat ? `${nf.format(repeat.count)} bekende opnieuw goed in ${getBuilding(repeat.buildingId).title}` : ""} is genoeg.</p>}
+      <p className="font-semibold">Nog {coins(plan.missing)} voor {theBuilding(getBuilding(goal).title)}.</p>
+      {(fresh || repeat) && <p className="mt-1">{fresh ? `${fresh.count === 1 ? "Eén nieuw begrip" : `${nf.format(fresh.count)} nieuwe begrippen`} in ${theBuilding(getBuilding(fresh.buildingId).title)}` : ""}{fresh && repeat ? " of " : ""}{repeat ? `${nf.format(repeat.count)} bekende opnieuw goed${repeat.buildingId === fresh?.buildingId ? "" : ` in ${theBuilding(getBuilding(repeat.buildingId).title)}`}` : ""} is genoeg.</p>}
       <div className="mt-3 flex flex-wrap gap-2">
         {fresh && <Btn look="actie" onClick={() => onPractice(fresh.buildingId, { onlyNew: true, scopes: [], count: fresh.count <= 5 ? 5 : fresh.count <= 10 ? 10 : 20 })}>Nieuwe stof oefenen</Btn>}
-        {repeat && <Btn onClick={() => onPractice(repeat.buildingId, { onlyKnown: true, label: "Begrippen die je al kent", count: repeat.count <= 5 ? 5 : repeat.count <= 10 ? 10 : 20 })}>Bekende stof herhalen</Btn>}
+        {repeat && <Btn className="bg-(--stad-paper)" onClick={() => onPractice(repeat.buildingId, { onlyKnown: true, label: "Begrippen die je al kent", count: repeat.count <= 5 ? 5 : repeat.count <= 10 ? 10 : 20 })}>Bekende stof herhalen</Btn>}
       </div>
     </div>
   );

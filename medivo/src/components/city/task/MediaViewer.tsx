@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { regionAt } from "@/lib/city/media";
+import { regionNear } from "@/lib/city/media";
 import type { Media, MediaRegion } from "@/lib/city/types";
 import { nl, type RegionName } from "./text";
 import { BTN_QUIET, SOFT, useSize } from "./ui";
@@ -66,6 +66,7 @@ export function MediaViewer({ media, highlight, chosen, onChoose, accepted, regi
   const [hover, setHover] = useState<string | null>(null);
   const [cursor, setCursor] = useState(-1);
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const [show, setShow] = useState<"beide" | "goed" | "fout">("beide");
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const gesture = useRef({ moved: false, multi: false, x: 0, y: 0 });
@@ -122,7 +123,7 @@ export function MediaViewer({ media, highlight, chosen, onChoose, accepted, regi
       if (cam.s <= 1 && e.deltaY > 0) return;
       e.preventDefault();
       const r = el.getBoundingClientRect();
-      zoomAt(Math.exp(-e.deltaY * 0.0022), e.clientX - r.left, e.clientY - r.top, false);
+      zoomAt(Math.exp(-e.deltaY * 0.0022), e.clientX - r.left - el.clientLeft, e.clientY - r.top - el.clientTop, false);
     };
     const two = (e: TouchEvent) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); };
     el.addEventListener("wheel", wheel, { passive: false });
@@ -131,14 +132,10 @@ export function MediaViewer({ media, highlight, chosen, onChoose, accepted, regi
     return () => { el.removeEventListener("wheel", wheel); el.removeEventListener("touchstart", two); el.removeEventListener("touchmove", two); };
   }, [stage, cam.s, zoomAt]);
 
-  const local = (e: React.PointerEvent) => { const r = stage.current!.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-  /** Vlak onder een punt; vlak ernaast telt binnen een kleine marge, verder is lege ruimte gewoon leeg. */
-  const pick = (x: number, y: number, slack: number) => {
-    const at = (px: number, py: number) => regionAt(media, (px - cam.x) / k / media.width, (py - cam.y) / k / media.height);
-    let found = at(x, y);
-    for (let r = 3; !found && r <= slack; r += 3) for (let a = 0; !found && a < 12; a++) found = at(x + r * Math.cos((a * Math.PI) / 6), y + r * Math.sin((a * Math.PI) / 6));
-    return found;
-  };
+  /** Plek binnen het kader: de rand van het kader hoort niet bij het beeld. */
+  const local = (e: { clientX: number; clientY: number }) => { const el = stage.current!; const r = el.getBoundingClientRect(); return { x: e.clientX - r.left - el.clientLeft, y: e.clientY - r.top - el.clientTop }; };
+  /** Vlak onder een punt, met een kleine marge in schermpixels; verder is lege ruimte gewoon leeg. */
+  const pick = (x: number, y: number, slack: number) => regionNear(media, (x - cam.x) / k / media.width, (y - cam.y) / k / media.height, slack / k);
 
   const down = (e: React.PointerEvent) => {
     if (e.button !== 0) return;
@@ -226,17 +223,20 @@ export function MediaViewer({ media, highlight, chosen, onChoose, accepted, regi
     // Vast bestand uit public; zoomen vraagt om het origineel.
     // eslint-disable-next-line @next/next/no-img-element
     <img src={media.src} alt="" width={media.width} height={media.height} draggable={false} className="block max-w-none select-none" style={{ width: media.width, height: media.height }}
-      onError={() => setFailed(true)} ref={(el) => { if (el?.complete && !el.naturalWidth) setFailed(true); }} />
+      onError={() => setFailed(true)} onLoad={() => setLoaded(true)} ref={(el) => { if (el?.complete) (el.naturalWidth ? setLoaded : setFailed)(true); }} />
   );
 
   if (failed) return <Broken onUnusable={onUnusable} />;
-  const legend = (tone: "goed" | "fout", title: string, ids: string[]) => (
-    <button type="button" aria-pressed={show === tone} onClick={() => { setShow(show === tone ? "beide" : tone); focusOn(ids.flatMap((id) => find(id) ?? []), 0.5, 5); }}
-      className={cn("flex min-h-11 items-center gap-3 rounded-[10px] border-2 px-3 py-2 text-left", tone === "goed" ? "border-[var(--stad-goed)]" : "border-dashed border-[var(--stad-fout)]", show === tone && "bg-[var(--stad-paper-2)]")}>
-      <svg width="26" height="26" aria-hidden className="shrink-0"><rect width="26" height="26" rx="4" fill={`url(#${tone === "goed" ? "g" : "f"}${uid}l)`} /></svg>
-      <span className="min-w-0 break-words"><span className="block text-sm font-medium">{title}</span>{ids.map((id) => regionName?.(id)).filter(Boolean).map((n) => nl(n!)).join(" of ") || "In het beeld gemarkeerd"}</span>
-    </button>
-  );
+  const legend = (tone: "goed" | "fout", title: string, ids: string[]) => {
+    const named = [...new Set(ids.flatMap((id) => regionName?.(id) ?? []).map(nl))];
+    return (
+      <button type="button" aria-pressed={show === tone} onClick={() => { setShow(show === tone ? "beide" : tone); focusOn(ids.flatMap((id) => find(id) ?? []), 0.5, 5); }}
+        className={cn("flex min-h-11 items-center gap-3 rounded-[10px] border-2 px-3 py-2 text-left", tone === "goed" ? "border-[var(--stad-goed)]" : "border-dashed border-[var(--stad-fout)]", show === tone && "bg-[var(--stad-paper-2)]")}>
+        <svg width="26" height="26" aria-hidden className="shrink-0"><rect width="26" height="26" rx="4" fill={`url(#${tone === "goed" ? "g" : "f"}${uid}l)`} /></svg>
+        <span className="min-w-0 break-words"><span className="block text-sm font-medium">{title}</span>{named.map((n, i) => <span key={n} className="block">{i > 0 && "of: "}{n}</span>)}{!named.length && "In het beeld gemarkeerd"}</span>
+      </button>
+    );
+  };
 
   return (
     <figure className="grid min-w-0 gap-2">
@@ -248,10 +248,11 @@ export function MediaViewer({ media, highlight, chosen, onChoose, accepted, regi
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={() => { setHover(null); if (!pointers.current.size) setLens(null); }}
         onKeyDown={key} onBlur={() => setCursor(-1)}
       >
-        <div className={cn("absolute left-0 top-0 origin-top-left", glide && !reducedMotion && "transition-transform duration-200 ease-out", !fit && "opacity-0")} style={{ width: media.width, height: media.height, transform: `translate(${cam.x}px, ${cam.y}px) scale(${k || 1})` }}>
+        <div className={cn("absolute left-0 top-0 origin-top-left", glide && !reducedMotion && "transition-transform duration-200 ease-out", (!fit || !loaded) && "opacity-0")} style={{ width: media.width, height: media.height, transform: `translate(${cam.x}px, ${cam.y}px) scale(${k || 1})` }}>
           {picture}
           {overlay(k || 1, "b")}
         </div>
+        {!loaded && <p className={cn("absolute inset-0 grid place-content-center text-sm", SOFT)}>Beeld laden</p>}
         {lensOn && lens && (
           <div aria-hidden className="pointer-events-none absolute overflow-hidden rounded-full border-4 border-[var(--stad-ink)] bg-white" style={{ width: LENS, height: LENS, left: Math.min(size.w - LENS, Math.max(0, lens.x - LENS / 2)), top: lens.touch ? (lens.y > LENS + 30 ? lens.y - LENS - 30 : lens.y + 40) : lens.y - LENS / 2 }}>
             <div className="absolute left-0 top-0 origin-top-left" style={{ width: media.width, height: media.height, transform: `translate(${LENS / 2 - 4 - (lens.x - cam.x) * 3}px, ${LENS / 2 - 4 - (lens.y - cam.y) * 3}px) scale(${k * 3})` }}>
@@ -271,7 +272,7 @@ export function MediaViewer({ media, highlight, chosen, onChoose, accepted, regi
           {!onChoose ? "" : cursor >= 0 ? `Vlak ${cursor + 1} van ${places.length}${chosen === places[cursor].id ? ", gekozen" : ""}` : chosen ? "Vlak gekozen. Wisselen kan nog." : "Nog geen vlak gekozen."}
         </span>
       </div>
-      {accepted && <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-2">{legend("goed", wrong ? "Juiste plek" : "Juiste plek, jouw keuze", accepted)}{wrong && legend("fout", "Jouw keuze", [wrong])}
+      {accepted && <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-2">{legend("goed", wrong || !chosen ? "Juiste plek" : "Juiste plek, jouw keuze", accepted)}{wrong && legend("fout", "Jouw keuze", [wrong])}
         <svg width="0" height="0" className="absolute" aria-hidden><defs>
           <pattern id={`g${uid}l`} width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="var(--stad-goed-soft)" /><rect width="4" height="9" fill="var(--stad-goed)" /></pattern>
           <pattern id={`f${uid}l`} width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="var(--stad-fout-soft)" /><circle cx="4.5" cy="4.5" r="2.4" fill="var(--stad-fout)" /></pattern>

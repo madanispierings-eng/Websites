@@ -39,7 +39,7 @@ export function ModeFrame({ modeId, stem, source, stage, work, pair, credit }: P
   return (
     <article className="@container min-w-0 text-base text-[var(--stad-ink)]">
       <header className="mb-5 grid gap-1">
-        {mode && <p className={cn("text-sm", SOFT)}><span className="font-semibold text-[var(--stad-ink)]">{mode.title}.</span> <span className={cn(layout === "beeld" && "@max-3xl:hidden")}>{mode.intro}</span></p>}
+        {mode && <p className={cn("text-sm", SOFT)}><span className="font-semibold text-[var(--stad-ink)]">{mode.title}<span className={cn(layout === "beeld" && "@max-3xl:hidden")}>.</span></span> <span className={cn(layout === "beeld" && "@max-3xl:hidden")}>{mode.intro}</span></p>}
         <h2 className="max-w-[60ch] text-xl font-semibold leading-snug">{stem}</h2>
       </header>
       {layout === "beeld" && (
@@ -53,9 +53,9 @@ export function ModeFrame({ modeId, stem, source, stage, work, pair, credit }: P
       )}
       {layout === "bord" && <div className="grid gap-5">{sourceBox}{stageBox}{workBox}</div>}
       {layout === "kamer" && (
-        <div className={cn(column, "@3xl:grid-cols-[2fr_3fr] @3xl:grid-rows-[auto_1fr]")}>
+        <div className={cn(column, stage && "@3xl:grid-cols-[2fr_3fr] @3xl:grid-rows-[auto_1fr]")}>
           {sourceBox}
-          <section className="min-w-0 @max-3xl:contents @3xl:col-start-2 @3xl:row-span-2 @3xl:row-start-1 @3xl:self-stretch"><div className="top-4 @max-3xl:contents @3xl:sticky">{head("Uitkomst")}<div className={cn(open, "gap-5 @3xl:grid")}>{stage}</div></div></section>
+          {stage && <section className="min-w-0 @max-3xl:contents @3xl:col-start-2 @3xl:row-span-2 @3xl:row-start-1 @3xl:self-stretch"><div className="top-4 @max-3xl:contents @3xl:sticky">{head("Uitkomst")}<div className={cn(open, "gap-5 @3xl:grid")}>{stage}</div></div></section>}
           <section className="min-w-0 @max-3xl:contents">{head(mode?.work)}{work}</section>
         </div>
       )}

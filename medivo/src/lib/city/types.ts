@@ -252,6 +252,10 @@ export interface Attempt {
 export interface Session {
   id: string;
   type: RoundType;
+  /** Oefenmix: geen oordeel, hulp of herkansing tot de hele ronde is ingeleverd. */
+  feedback?: "achteraf";
+  /** Optionele klok van een Oefenmix. Hij loopt alleen terwijl er een vraag op het scherm staat. */
+  clock?: { minutes: number; leftMs: number };
   buildingIds: string[];
   edition: Record<string, string>;
   filter: RoundFilter;
@@ -284,6 +288,8 @@ export interface SessionResult {
   /** Eerste poging, zelfstandig. */
   correct: number;
   total: number;
+  /** Alleen bij een Oefenmix: niet beantwoord, wel meegeteld in `total`. */
+  unanswered?: number;
   recovered: number;
   stillWrong: number;
   assisted: number;

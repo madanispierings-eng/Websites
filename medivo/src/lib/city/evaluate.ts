@@ -74,7 +74,10 @@ export function checkStep(step: TaskStep, response: StepResponse | undefined): {
     case "text": {
       const r = response as Extract<StepResponse, { kind: "text" }>;
       const given = bareName(r.text);
-      return { passed: given !== "" && step.accepted.some((a) => bareName(a) === given), key: given };
+      const known = (name: string) => bareName(name) !== "" && step.accepted.some((a) => bareName(a) === bareName(name));
+      // "kleine hersenen (cerebellum)", zoals het spel het zelf schrijft: goed als beide namen kloppen.
+      const both = /^([^()]+)\(([^()]+)\)\s*$/.exec(r.text);
+      return { passed: known(r.text) || Boolean(both && known(both[1]) && known(both[2])), key: given };
     }
     case "number": {
       const r = response as Extract<StepResponse, { kind: "number" }>;

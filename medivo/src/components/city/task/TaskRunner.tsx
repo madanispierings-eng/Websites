@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { isComplete } from "@/lib/city/evaluate";
+import type { RouteTask } from "@/lib/city/routes";
 import type { Evaluation, StepResponse, TaskResponse, TaskStep } from "@/lib/city/types";
 import type { TaskRunnerProps, TaskView } from "../contracts";
 import { CurveControls, FigureView, type CurveUi, type Draft } from "./FigureView";
@@ -14,12 +15,14 @@ import { NumberStepView, TextStepView } from "./steps/Input";
 import { ChoiceStepView, marksRows, MultiStepView, PredictStepView } from "./steps/Options";
 import { OrderStepView } from "./steps/Order";
 import type { ResponseOf } from "./steps/types";
+import { motionsFor } from "./motions";
 import { layoutFor, showsMain, stageShots } from "./stage";
 import { TableView } from "./TableView";
 import { cellValue, describe, fallbackFeedback, isFreeOrder, nl, solution, type RegionName, type Token } from "./text";
 import { BTN_MAIN, BTN_QUIET, Mark, SOFT } from "./ui";
 
 export interface TaskRunnerViewProps extends TaskRunnerProps {
+  task: TaskView & Pick<RouteTask, "motions">;
   /** Naam van een structuur op het beeld; wordt alleen na de beoordeling gebruikt. */
   regionName?: RegionName;
 }
@@ -145,7 +148,7 @@ function Runner({ task, optionOrder, media, initial, onPartial, onSubmit, onSkip
   const content = (s: TaskStep, labelledBy: string) => {
     const common = { order: optionOrder?.[s.id], disabled: isLocked(s.id), result: resultOf(s.id), labelledBy, onChange: answer(s) };
     switch (s.kind) {
-      case "choice": return <ChoiceStepView {...common} step={s} value={get(response, s)} />;
+      case "choice": return <ChoiceStepView {...common} step={s} value={get(response, s)} motions={motionsFor(task.motions, s.options)} reducedMotion={reducedMotion} />;
       case "multi": return <MultiStepView {...common} step={s} value={get(response, s)} table={task.table} />;
       case "predict": return <PredictStepView {...common} step={s} value={get(response, s)} />;
       case "text": return <TextStepView {...common} step={s} value={get(response, s)} />;
@@ -281,14 +284,16 @@ function Feedback({ ref, task, response, evaluation, regionName, onPicture }: { 
   const good = evaluation.verdict === "zelfstandig" || evaluation.verdict === "met-hulp";
   const failed = evaluation.checks.filter((c) => !c.passed);
   const rankings = task.modeId === "12" ? task.steps.filter((s) => s.kind === "order") : [];
+  // Staat de uitleg al helemaal in de feedback, dan volgt hij niet nog een keer.
+  const told = failed.some((c) => c.feedback?.includes(task.explanation));
   const answers = (step: TaskStep): StepResponse[] => step.kind === "choice" ? step.accepted.map((optionId) => ({ kind: "choice", optionId }))
     : step.kind === "hotspot" ? step.accepted.map((regionId) => ({ kind: "hotspot", regionId })) : [solution(step, response[step.id])];
   const explain = (stepId: string) => {
     const step = task.steps.find((s) => s.id === stepId)!;
     const r = response[stepId];
     const given = isComplete(step, r);
-    // Borden laten hun fouten al op de kaarten zelf zien.
-    const onBoard = step.kind === "order" || step.kind === "classify" || step.kind === "graph";
+    // Borden en voorspellingen laten hun fouten al per kaart of regel zien.
+    const onBoard = step.kind === "order" || step.kind === "classify" || step.kind === "graph" || step.kind === "predict";
     const check = failed.find((c) => c.stepId === stepId)!;
     const unitOf = step.kind === "curve" ? ` ${task.figures?.find((f) => f.id === step.figureId)?.x.unit ?? ""}` : "";
     return (
@@ -297,7 +302,7 @@ function Feedback({ ref, task, response, evaluation, regionName, onPicture }: { 
         {!onBoard && (
           <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
             {given && <><dt className={SOFT}>Jouw antwoord</dt><dd>{describe(step, r, regionName)}{unitOf}</dd></>}
-            <dt className={SOFT}>Goed antwoord</dt><dd className="font-medium">{answers(step).map((x) => describe(step, x, regionName)).filter((x, i, all) => all.indexOf(x) === i).join(", of ")}{unitOf}</dd>
+            <dt className={SOFT}>Goed antwoord</dt><dd className="font-medium">{[...new Set(answers(step).map((x) => describe(step, x, regionName)))].map((x, i) => <span key={x} className="block">{i > 0 && <span className={cn("font-normal", SOFT)}>of: </span>}{x}{unitOf}</span>)}</dd>
           </dl>
         )}
         {check.critical && <p className="mt-2 text-sm font-medium">Dit was een kritieke stap.</p>}
@@ -320,7 +325,7 @@ function Feedback({ ref, task, response, evaluation, regionName, onPicture }: { 
           ))}
         </div>
       )}
-      <div><p className="font-semibold">Uitleg</p><p className="max-w-[65ch] whitespace-pre-line leading-relaxed">{nl(task.explanation)}</p></div>
+      {!told && <div><p className="font-semibold">Uitleg</p><p className="max-w-[65ch] whitespace-pre-line leading-relaxed">{nl(task.explanation)}</p></div>}
       {onPicture && <button type="button" className={cn(BTN_QUIET, "justify-self-start @3xl:hidden")} onClick={onPicture}>Terug naar het beeld</button>}
     </section>
   );

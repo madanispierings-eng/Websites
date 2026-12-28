@@ -4,8 +4,8 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 
-export const BTN = "inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] px-4 text-base font-medium disabled:cursor-not-allowed disabled:opacity-50";
-export const BTN_QUIET = cn(BTN, "border border-[var(--stad-kade)] bg-[var(--stad-paper)] hover:bg-[var(--stad-paper-2)] disabled:hover:bg-[var(--stad-paper)]");
+export const BTN = "inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] px-4 text-base font-medium disabled:cursor-not-allowed disabled:border-transparent disabled:bg-[var(--stad-paper-2)] disabled:text-[var(--stad-ink-soft)]";
+export const BTN_QUIET = cn(BTN, "border border-[var(--stad-kade)] bg-[var(--stad-paper)] hover:bg-[var(--stad-paper-2)] disabled:hover:bg-[var(--stad-paper-2)]");
 export const BTN_MAIN = cn(BTN, "bg-[var(--stad-action)] px-5 text-[var(--stad-action-ink)]");
 export const SOFT = "text-[var(--stad-ink-soft)]";
 /** Kaart die je kunt vastpakken of aantikken. */
@@ -14,8 +14,9 @@ export const GOED = "border-[var(--stad-goed)] bg-[var(--stad-goed-soft)]";
 export const FOUT = "border-dashed border-[var(--stad-fout)] bg-[var(--stad-fout-soft)]";
 
 /** Oordeel in woorden, zodat kleur nooit de enige aanwijzing is. */
-export function Mark({ good, children }: { good: boolean; children: React.ReactNode }) {
-  return <span className={cn("text-sm font-semibold", good ? "text-[var(--stad-goed)]" : "text-[var(--stad-fout)]")}>{children}</span>;
+export function Mark({ good, children }: { good: boolean | null; children: React.ReactNode }) {
+  // Iets donkerder groen, zodat het ook op een groen vlak goed leesbaar is.
+  return <span className={cn("text-sm font-semibold", good === null ? SOFT : good ? "text-[color-mix(in_srgb,var(--stad-goed)_90%,black)]" : "text-[var(--stad-fout)]")}>{children}</span>;
 }
 
 /** Zichtbaar grijpvlak; alleen hier houdt slepen op een aanraakscherm het scrollen tegen. */

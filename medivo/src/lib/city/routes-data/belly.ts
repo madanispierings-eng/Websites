@@ -204,7 +204,7 @@ const all: RouteNode[] = [
 const steps = "Verhaal: voldoende voor een tijdlijn, omdat je zowel het begin als de huidige plek kent. Plaats: voldoende om gebieden aan te wijzen, onvoldoende om een orgaan te noemen. Pijnverloop: voldoende voor een mogelijke uitleg, geen bewijs voor een oorzaak. ";
 
 export const belly: RouteDefinition = {
-  routeId: "het-begon-ergens-anders", version: 2, title: "Het begon ergens anders", kind: "overleg", minutes: [15, 25], complaint: "Buikpijn die van plek veranderde",
+  routeId: "het-begon-ergens-anders", version: 2, title: "Het begon ergens anders", kind: "overleg", minutes: [15, 25], complaint: "Buikpijn die van plek veranderde", theme: "Buikpijn", level: 3,
   requiredBuildings: ["gesprek", "organen", "darm", "reden", "lab", "beeld", "chir"],
   patient: { name: "Ties", age: 22, opening: "Ik heb buikpijn, maar het begon ergens anders dan waar ik het nu voel." },
   objectives: [
@@ -273,7 +273,7 @@ const early: RouteNode[] = [
 const EARLY_FACTS = ["begin", "nu", "beloop", "bijkomend", "onderzoek"];
 
 export const bellyCompact: RouteDefinition = {
-  ...belly, routeId: "een-plek-die-verschuift", version: 1, title: "Een plek die verschuift", kind: "regulier", minutes: [8, 12], compactRouteId: undefined,
+  ...belly, routeId: "een-plek-die-verschuift", version: 1, title: "Een plek die verschuift", kind: "regulier", level: 2, minutes: [8, 12], compactRouteId: undefined,
   requiredBuildings: ["gesprek", "organen", "darm", "reden"],
   objectives: [...belly.objectives.slice(0, 4), { id: "b8", label: "Weten en vermoeden scheiden" }],
   variants: belly.variants.map((v) => ({ ...v, facts: Object.fromEntries(EARLY_FACTS.map((key) => [key, v.facts[key]])) })),

@@ -8,7 +8,7 @@ import { fillLanguage } from "@/lib/city/packs/skelet/language";
 import { targetsInFilter } from "@/lib/city/selection";
 import { EXAM_BLOCK, expectedPayout, startExam } from "@/lib/city/sessions";
 import type { LearningTarget, Media, RoundFilter, Save } from "@/lib/city/types";
-import { regionNamer, targetName } from "./names";
+import { regionNamer, targetName, theBuilding } from "./names";
 import { Btn, coins, H3, nf, Panel, Pick, plural } from "./parts";
 import { estimate, type PracticePreset } from "./PracticePanel";
 import type { ReadyCity } from "./useCity";
@@ -56,7 +56,7 @@ export function ExploreScreen({ city, filter, onPractice, onClose }: { city: Rea
   const targetAt = (regionId: string) => targets.find((t) => byTarget.get(t.id)!.includes(regionId)) ?? null;
 
   return (
-    <Screen title={`Verkennen in ${getBuilding(id).title}`} sub={`${plural(targets.length, "begrip", "begrippen")}, zonder punten`} onClose={onClose}>
+    <Screen title={`Verkennen in ${theBuilding(getBuilding(id).title)}`} sub={`${plural(targets.length, "begrip", "begrippen")}, zonder punten`} onClose={onClose}>
       <div className="grid gap-6 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         {m ? (
           <div>
@@ -168,7 +168,7 @@ export function CollectionPanel({ city, buildingId, onBack, onClose, onPractice 
         const own = all.filter((t) => t.regionId === r.id);
         if (!own.length) return null;
         return (
-          <section key={r.id}><H3>{r.title} <span className="font-normal text-(--stad-ink-soft)">{own.filter((t) => known.has(t.id)).length}/{own.length}</span></H3>
+          <section key={r.id} className="mb-6"><H3>{r.title} <span className="font-normal text-(--stad-ink-soft)">{own.filter((t) => known.has(t.id)).length}/{own.length}</span></H3>
             <div className="flex flex-wrap gap-1.5">{own.map((t) => {
               const look = !known.has(t.id) ? "donker" : save.progress[t.id]?.open ? "gemist" : "verlicht";
               return <button key={t.id} type="button" onClick={() => setChosen(t)} aria-pressed={chosen?.id === t.id} aria-label={`${targetName(t, lang)}, ${CELL_TEXT[look]}`} className={`grid size-11 place-items-center rounded-[8px] focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-(--stad-action) ${chosen?.id === t.id ? "ring-3 ring-(--stad-ink)" : ""}`}><Cell look={look} /></button>;

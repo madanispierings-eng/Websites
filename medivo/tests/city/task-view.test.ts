@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { restAfter, tempo } from "@/components/city/scene/ambient";
 import { offeredPlots, tileReport } from "@/components/city/scene/geometry";
 import { showsMain, stageShots } from "@/components/city/task/stage";
-import { isFreeOrder, roundingNote } from "@/components/city/task/text";
+import { describe as describeAnswer, isFreeOrder, nl, optionVerdict, roundingNote } from "@/components/city/task/text";
 import { buildContentIndex } from "@/lib/city/content";
 import { fixtures } from "@/lib/city/fixtures";
 import { decorationProblem, layoutOf } from "@/lib/city/map";
@@ -45,6 +45,25 @@ describe("werkblad", () => {
     expect(isFreeOrder({ ...step, before: [["c", "a"]] })).toBe(false);
     // Moet je ook kiezen welke kaarten meedoen, dan is er wel iets te beoordelen.
     expect(isFreeOrder({ ...step, required: ["a", "b"] })).toBe(false);
+  });
+  it("noemt een optie uit een andere goede combinatie niet zonder meer fout", () => {
+    const accepted = [["oefenen", "brace"], ["oefenen", "tape"]];
+    const good = accepted[0];
+    expect(optionVerdict(accepted, good, "oefenen", false)).toEqual({ text: "Gemist", good: true });
+    expect(optionVerdict(accepted, good, "brace", true)).toEqual({ text: "Gekozen, juist", good: true });
+    expect(optionVerdict(accepted, good, "tape", true)).toEqual({ text: "Past niet in deze combinatie", good: false });
+    expect(optionVerdict(accepted, good, "tape", false)).toEqual({ text: "Kan ook, in een andere combinatie", good: null });
+    expect(optionVerdict(accepted, good, "gips", true)).toEqual({ text: "Hoort er niet bij", good: false });
+    expect(optionVerdict(accepted, good, "gips", false)).toBeNull();
+  });
+  it("houdt achtervoegsels en woorden als p-waarde op één regel en laat gewone koppeltekens met rust", () => {
+    expect(nl("Het achtervoegsel (-itis) en de p-waarde")).toBe("Het achtervoegsel (\u2011itis) en de p\u2011waarde");
+    expect(nl("Het vlies ([[wandvlies (peritoneum parietale)|x]])")).toBe("Het vlies (wandvlies, peritoneum parietale)");
+    expect(nl("renine-angiotensine en [[bot|os]] -12")).toBe("renine-angiotensine en bot -12");
+  });
+  it("zet geen punt vlak voor een puntkomma als hele zinnen achter elkaar staan", () => {
+    const step: TaskStep = { id: "s", prompt: "", criterion: "", errorTag: "x", feedback: {}, kind: "multi", options: [{ id: "a", label: "Rechts is jouw rechterkant." }, { id: "b", label: "Het dijbeen is een bot." }], accepted: [["a", "b"]] } as unknown as TaskStep;
+    expect(describeAnswer(step, { kind: "multi", optionIds: ["a", "b"] })).toBe("Rechts is jouw rechterkant; Het dijbeen is een bot.");
   });
   it("schrijft elke afrondregel als gewone zin", () => {
     const notes = [...questions, ...fixtures.map((f) => f.question)].flatMap((q) => q.steps).flatMap((s) => (s.kind === "number" ? [roundingNote(s.rounding)] : []));

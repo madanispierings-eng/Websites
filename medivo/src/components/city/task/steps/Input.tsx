@@ -7,7 +7,7 @@ import { calculate, fmt, nl, roundingNote, type Token } from "../text";
 import { BTN_QUIET, FOUT, GOED, SOFT } from "../ui";
 import type { StepProps } from "./types";
 
-const field = "min-h-11 w-full rounded-[10px] border border-[var(--stad-kade)] bg-[var(--stad-paper)] px-3 text-base disabled:opacity-100";
+const field = "min-h-11 w-full rounded-[10px] border border-[var(--stad-kade)] bg-[var(--stad-paper)] px-3 text-base placeholder:text-[var(--stad-ink-soft)] disabled:opacity-100";
 const plain = { autoComplete: "off", autoCorrect: "off", autoCapitalize: "none", spellCheck: false } as const;
 
 export function TextStepView({ step, value, onChange, disabled, result, labelledBy }: StepProps<"text">) {
@@ -41,7 +41,7 @@ export function NumberStepView({ step, value, onChange, disabled, result, labell
             <legend className="mb-1 text-sm font-medium">Eenheid</legend>
             <div className="flex flex-wrap gap-2">
               {units.map((u) => (
-                <label key={u} className={cn(BTN_QUIET, "cursor-pointer has-checked:border-[var(--stad-action)] has-checked:bg-[var(--stad-action-soft)] has-focus-visible:outline-2 has-focus-visible:outline-[var(--stad-action)]")}>
+                <label key={u} className={cn(BTN_QUIET, "min-w-11 cursor-pointer has-checked:border-[var(--stad-action)] has-checked:bg-[var(--stad-action-soft)] has-focus-visible:outline-2 has-focus-visible:outline-[var(--stad-action)]")}>
                   <input type="radio" name={name} className="sr-only" checked={now.unit === u} disabled={disabled} onChange={() => onChange({ kind: "number", ...now, unit: u })} />
                   {u}
                 </label>

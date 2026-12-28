@@ -9,7 +9,7 @@ import type { OwnedBuilding, PlacedDecoration } from "@/lib/city/types";
 import { Ambience, drawWater, restAfter, tempo } from "./ambient";
 import { CameraRig, FAR_ZOOM, type Bounds } from "./camera";
 import { DistrictObjects, PATIENT, type Ghost } from "./DistrictObjects";
-import { offeredPlots, tileReport } from "./geometry";
+import { offeredPlots, tileReport, firstLawn } from "./geometry";
 import { Marks, RouteLine, TileCursor } from "./Marks";
 import * as P from "./props";
 import { DistantIsland, DistrictLinks, DistrictTerrain, SceneDefs, Shallows } from "./Terrain";
@@ -390,7 +390,8 @@ export const CityScene = forwardRef<CitySceneHandle, CitySceneProps>(function Ci
     const m = rig.center;
     if (arrow && mode.kind === "versier") {
       // Pijlen schuiven de aanwijzer langs het raster: rechts en links langs de kolommen, omhoog en omlaag langs de rijen.
-      const from = cursor ?? { districtId: save.settings.lastDistrict, tile: { col: 11, row: 11 } }, clamp = (v: number) => Math.min(DISTRICT_SIZE - 1, Math.max(0, v));
+      const seen = locate(rig.cam.x, rig.cam.y), home = seen && save.districts.includes(seen.districtId) ? seen : { districtId: save.settings.lastDistrict, tile: undefined };
+      const from = cursor ?? { districtId: home.districtId, tile: firstLawn(save, home.districtId, home.tile) }, clamp = (v: number) => Math.min(DISTRICT_SIZE - 1, Math.max(0, v));
       const next = { districtId: from.districtId, tile: cursor ? { col: clamp(from.tile.col + arrow[0]), row: clamp(from.tile.row + arrow[1]) } : from.tile };
       setCursor({ ...next, keys: true });
       const at = worldOf(next.districtId, next.tile.col, next.tile.row), q = rig.toScreen(at.x, at.y);

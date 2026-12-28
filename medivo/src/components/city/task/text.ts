@@ -4,7 +4,11 @@ import type { StepResponse, TaskStep } from "@/lib/city/types";
 export type RegionName = (regionId: string) => string | null;
 
 /** Vangnet: `[[Nederlands|Latijn]]` hoort al vertaald te zijn; toon anders het Nederlands. */
-export const nl = (text: string) => text.replace(/\[\[([^\]|]*)(?:\|[^\]]*)?\]\]/g, "$1");
+export const nl = (text: string) => text.replace(/\[\[([^\]|]*)(?:\|[^\]]*)?\]\]/g, "$1")
+  // Een Latijnse naam binnen een toevoeging geeft anders dubbele haakjes: "(wandvlies (peritoneum))".
+  .replace(/\(([^()]+) \(([^()]+)\)\)/g, "($1, $2)")
+  // "-itis" en "p-waarde" breken niet af na hun streepje.
+  .replace(/(?<![\p{L}\p{N}])(\p{L}?)-(?=\p{L})/gu, "$1\u2011");
 
 export const fmt = (n: number) => n.toLocaleString("nl-NL", { maximumSignificantDigits: 8, useGrouping: false }).replace("-", "−");
 export const TREND = { up: "stijgt", down: "daalt", same: "blijft gelijk" } as const;
@@ -23,6 +27,14 @@ export function arrange<T extends { id: string }>(items: T[], order?: string[]):
 export function closest<T>(accepted: T[][], given: T[], same: (a: T, b: T) => boolean): T[] {
   const score = (set: T[]) => set.filter((x) => given.some((g) => same(x, g))).length * 2 - set.length;
   return [...accepted].sort((a, b) => score(b) - score(a))[0] ?? [];
+}
+
+/** Oordeel bij één optie van een meervoudige keuze. Wat in een andere goede combinatie past, heet nooit zonder meer fout. */
+export function optionVerdict(accepted: string[][], good: string[], id: string, on: boolean): { text: string; good: boolean | null } | null {
+  if (good.includes(id)) return { text: on ? "Gekozen, juist" : "Gemist", good: true };
+  const elsewhere = accepted.some((set) => set.includes(id));
+  if (on) return { text: elsewhere ? "Past niet in deze combinatie" : "Hoort er niet bij", good: false };
+  return elsewhere ? { text: "Kan ook, in een andere combinatie", good: null } : null;
 }
 
 /** Een rangorde waarin elke volgorde telt; daar past geen oordeel bij. */
@@ -45,8 +57,10 @@ export function validOrder(step: Extract<TaskStep, { kind: "order" }>, given: st
   return out;
 }
 
-/** Een antwoord als leesbare tekst. Alleen tonen wat de speler zelf koos, of na de beoordeling. */
-export function describe(step: TaskStep, r: StepResponse | undefined, regionName?: RegionName): string {
+/** Een antwoord als leesbare tekst, zonder punt vlak voor een scheidingsteken. Alleen tonen wat de speler zelf koos, of na de beoordeling. */
+export const describe = (step: TaskStep, r: StepResponse | undefined, regionName?: RegionName) => answerText(step, r, regionName).replace(/\.(?=[:;]| →)/g, "");
+
+function answerText(step: TaskStep, r: StepResponse | undefined, regionName?: RegionName): string {
   if (!r || r.kind !== step.kind) return "Niet beantwoord";
   const from = (list: { id: string; label: string }[], id: string) => nl(list.find((o) => o.id === id)?.label ?? "");
   switch (step.kind) {
@@ -86,7 +100,7 @@ const NUMBER_HELP: Record<string, string> = {
   eenheid: "De eenheid past niet bij deze grootheid.",
   schaal: "Je zit een macht van tien ernaast. Controleer de omrekening van de eenheden.",
   afronding: "Je zit er dichtbij. Reken met alle cijfers door en rond pas aan het eind af.",
-  waarde: "De berekening klopt niet. Controleer welke waarde boven en welke onder de deelstreep hoort.",
+  waarde: "De uitkomst klopt niet. Controleer welke waarden je gebruikt en hoe je ermee rekent.",
 };
 
 /** Algemene uitleg als de opdracht zelf geen tekst voor deze fout heeft. */

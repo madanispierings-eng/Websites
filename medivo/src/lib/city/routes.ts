@@ -2,8 +2,18 @@ import { hasBuilding } from "./catalog";
 import { evaluate } from "./evaluate";
 import type { Media, Medal, Question, Result, RouteRun, Save, TaskResponse } from "./types";
 
+export interface RouteMotion {
+  optionId: string; hip: [from: number, to: number]; knee: [from: number, to: number];
+  /** Wat er te zien is, voor wie het beeld niet ziet. Noemt nooit de gevraagde beweging. */
+  description?: string;
+}
+
 /** Een route is een gerichte boom zonder lussen; herstel gebeurt binnen de knoop zelf. */
-export interface RouteTask extends Pick<Question, "steps" | "mediaId" | "highlight" | "figures" | "table" | "context" | "hint"> { stem: string; explanation: string }
+export interface RouteTask extends Pick<Question, "steps" | "mediaId" | "highlight" | "figures" | "table" | "context" | "hint"> {
+  stem: string; explanation: string;
+  /** Bewegende beelden bij de opties van een keuzestap, per optie-id. Hoeken in graden: 0 = gestrekt, positief = buigen (heup naar voren, knie hiel naar achteren). */
+  motions?: RouteMotion[];
+}
 
 export type RouteNode =
   | {
@@ -20,6 +30,16 @@ export type RouteNode =
   | { id: string; kind: "gesprek"; buildingId: string; title: string; scene: string; choices: { id: string; label: string; next: string; reply?: string; reveals?: string[] }[] }
   | { id: string; kind: "einde"; buildingId: string; title: string; scene: string };
 
+/** Onderwerp voor het filter op het plein; noemt nooit een uitkomst. */
+export type RouteTheme = "Bewegen" | "Bouw van het lichaam" | "Processen in het lichaam" | "Taal en cijfers" | "Buikpijn";
+
+export interface RouteVariant {
+  variantId: string; facts: Record<string, string>;
+  /** Eigen inhoud van deze variant per halte; wat ontbreekt, komt uit de route zelf. Lees een lopende route altijd via `routeFor`. */
+  nodes?: Record<string, RouteNode>;
+  alternative?: string;
+}
+
 export interface RouteDefinition {
   routeId: string;
   version: number;
@@ -27,11 +47,14 @@ export interface RouteDefinition {
   kind: "kennismaking" | "regulier" | "overleg";
   minutes: [number, number];
   complaint: string;
+  theme?: RouteTheme;
+  /** Moeilijkheid: 1 instap, 2 gemiddeld, 3 pittig. */
+  level?: 1 | 2 | 3;
   requiredBuildings: string[];
   patient: { name: string; age: number; opening: string };
   objectives: { id: string; label: string }[];
-  /** Vaste patiëntfeiten per variant; teksten verwijzen met {{sleutel}}. */
-  variants: { variantId: string; facts: Record<string, string> }[];
+  /** Vaste patiëntfeiten per variant; teksten verwijzen met {{sleutel}}. Een variant kan ook eigen opdrachten hebben. */
+  variants: RouteVariant[];
   startNode: string;
   nodes: Record<string, RouteNode>;
   /** Eindbespreking per variant. */
@@ -50,6 +73,11 @@ export const MAX_REMEDIATION = 2;
 
 export const missingBuildings = (save: Save, r: RouteDefinition) => r.requiredBuildings.filter((b) => !save.buildings[b]);
 export const factsOf = (r: RouteDefinition, run: RouteRun) => r.variants.find((v) => v.variantId === run.variantId)?.facts ?? {};
+/** De route zoals deze variant hem speelt. Nog een keer toepassen verandert niets. */
+export function routeFor(r: RouteDefinition, variantId: string | undefined): RouteDefinition {
+  const v = r.variants.find((x) => x.variantId === variantId);
+  return v?.nodes || v?.alternative ? { ...r, nodes: { ...r.nodes, ...v.nodes }, alternative: v.alternative ?? r.alternative } : r;
+}
 /** Past een bewaarde poging nog bij deze routeversie? Zo niet, dan begint de route opnieuw; de medaille blijft. */
 export const isCurrentRun = (r: RouteDefinition, run: RouteRun) =>
   run.version === r.version && r.variants.some((v) => v.variantId === run.variantId) && [run.nodeId, ...run.visited].every((id) => r.nodes[id]);
@@ -102,7 +130,7 @@ export function answerNode(save: Save, r: RouteDefinition, response: TaskRespons
   if (!isCurrentRun(r, run)) return fail(RENEWED);
   const now = answerSpot(run);
   if (spot && (spot.nodeId !== now.nodeId || spot.answers !== now.answers)) return { ok: true, value: save };
-  const node = r.nodes[run.nodeId];
+  const node = routeFor(r, run.variantId).nodes[run.nodeId];
   if (node.kind !== "opdracht") return fail("Hier valt niets te beoordelen.");
   const phase = nodePhase(run, node);
   if (phase === "klaar" || phase === "demonstratie") return { ok: true, value: save };
@@ -146,7 +174,7 @@ export function advance(save: Save, r: RouteDefinition, now: string, choiceId?: 
   const run = save.routeRuns[r.routeId];
   if (!run || run.finishedAt) return fail("Deze route is niet gestart.");
   if (!isCurrentRun(r, run)) return fail(RENEWED);
-  const node = r.nodes[run.nodeId];
+  const node = routeFor(r, run.variantId).nodes[run.nodeId];
   if (node.kind === "einde") return finish(save, r, run, now);
   if (node.kind === "gesprek") {
     const choice = node.choices.find((c) => c.id === choiceId);
@@ -160,10 +188,11 @@ export function advance(save: Save, r: RouteDefinition, now: string, choiceId?: 
 
 export interface RouteScore { score: number; total: number; medal: Medal; missedCritical: boolean }
 export function scoreRoute(r: RouteDefinition, run: RouteRun): RouteScore {
+  const { nodes } = routeFor(r, run.variantId);
   const total = r.objectives.length;
   const score = r.objectives.filter((o) => run.firstChoices[o.id]?.independent).length;
   const missedCritical = run.visited.some((id) => {
-    const n = r.nodes[id];
+    const n = nodes[id];
     // Alleen de kritieke controle zelf telt: een misser ernaast of een aanwijzing kost een punt, geen zilver.
     return n?.kind === "opdracht" && n.critical && evaluate(n.task, run.firstChoices[n.objectiveId]?.response ?? {}).checks.some((c) => c.critical && !c.passed);
   });
@@ -203,8 +232,22 @@ function paths(r: RouteDefinition): { path: string[]; problem?: string }[] {
   return out;
 }
 
-/** Controle vóór publicatie: elk pad eindigt, toetst alle vaste doelen precies één keer en verraadt niets. */
+/** Controle vóór publicatie van elke variant: elk pad eindigt, toetst alle vaste doelen precies één keer en verraadt niets. */
 export function validateRoute(r: RouteDefinition, media?: ReadonlyMap<string, Media>): string[] {
+  const errors = r.variants.length ? [] : ["geen variant"];
+  for (const v of r.variants) {
+    errors.push(...checkNodes(routeFor(r, v.variantId), media));
+    for (const [id, own] of Object.entries(v.nodes ?? {})) {
+      const base = r.nodes[id];
+      const same = base && own.kind === base.kind && own.buildingId === base.buildingId
+        && (own.kind !== "opdracht" || base.kind !== "opdracht" || (own.objectiveId === base.objectiveId && Boolean(own.critical) === Boolean(base.critical)));
+      if (!same) errors.push(`variant ${v.variantId}: ${id} heeft een ander gebouw, doel of soort dan de route`);
+    }
+  }
+  return [...new Set(errors)];
+}
+
+function checkNodes(r: RouteDefinition, media?: ReadonlyMap<string, Media>): string[] {
   const errors: string[] = [];
   const all = paths(r);
   const reached = new Set(all.flatMap((p) => p.path));
@@ -217,7 +260,6 @@ export function validateRoute(r: RouteDefinition, media?: ReadonlyMap<string, Me
     if (b !== "plein" && !r.requiredBuildings.includes(b)) errors.push(`${id}: ${b} staat niet bij de vereiste gebouwen`);
   }
   for (const b of r.requiredBuildings) if (!hasBuilding(b)) errors.push(`onbekend gebouw ${b}`);
-  if (!r.variants.length) errors.push("geen variant");
   const keys = JSON.stringify(Object.keys(r.variants[0]?.facts ?? {}).sort());
   for (const v of r.variants) {
     if (JSON.stringify(Object.keys(v.facts).sort()) !== keys) errors.push(`variant ${v.variantId} heeft andere feiten`);
@@ -241,8 +283,12 @@ export function validateRoute(r: RouteDefinition, media?: ReadonlyMap<string, Me
     const expected = r.objectives.map((o) => o.id);
     if (seen.length !== expected.length || expected.some((o) => seen.filter((x) => x === o).length !== 1)) errors.push(`pad ${p.path.join(" → ")} toetst niet precies alle vaste doelen`);
   }
+  for (const n of Object.values(r.nodes)) if (n.kind === "opdracht") for (const t of [n.task, n.remediation.task]) if (t.motions) {
+    const shown = t.motions.map((m) => m.optionId).sort().join();
+    if (t.steps.filter((s) => s.kind === "choice" && s.options.map((o) => o.id).sort().join() === shown).length !== 1) errors.push(`${n.id}: bewegingen horen niet bij de opties van één keuzestap`);
+  }
   if (media) for (const n of Object.values(r.nodes)) if (n.kind === "opdracht") for (const t of [n.task, n.remediation.task]) {
     for (const id of [t.mediaId, ...t.steps.map((s) => (s.kind === "hotspot" ? s.mediaId : undefined))]) if (id && !media.has(id)) errors.push(`${n.id}: beeld ${id} ontbreekt`);
   }
-  return [...new Set(errors)];
+  return errors;
 }

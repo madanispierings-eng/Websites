@@ -11,6 +11,7 @@ import { expectedPayout, openExam } from "@/lib/city/sessions";
 import type { OwnedBuilding } from "@/lib/city/types";
 import { BuildingThumb } from "../art";
 import { MODES } from "../task/modes";
+import { theBuilding } from "./names";
 import { Bar, Btn, coins, Fold, H3, nf, Panel, Pick, plural } from "./parts";
 import type { ReadyCity } from "./useCity";
 
@@ -89,7 +90,7 @@ export function BuildingPanel(p: BuildingPanelProps) {
         : <p className="mt-1 text-[0.9375rem] text-(--stad-ink-soft)">{extra > 0 ? `Nog mogelijk: ${coins(extra)} extra.` : "Je hebt het volledige kennisbedrag van dit gebouw al ontvangen."}</p>}
 
       <div className="mt-5 space-y-2">
-        <Fold summary={<><span className="mb-1.5 block">Kennisroute {nf.format(cov.known)}/{nf.format(cov.threshold)} • alle regio’s</span><Bar value={cov.known} max={cov.threshold} label="Kennisroute" /></>}>
+        <Fold summary={<><span className="mb-1.5 block">{reward?.routeAchievedAt ? "Kennisroute behaald" : <>Kennisroute {nf.format(cov.known)}/{nf.format(cov.threshold)} • alle regio’s</>}</span><Bar value={cov.known} max={cov.threshold} label="Kennisroute" /></>}>
           {reward?.routeAchievedAt
             ? <p>{reward.routeVia === "proeve" ? "In één proeve behaald." : "Verspreid geleerd."} Deze route is klaar.</p>
             : <ul className="list-disc space-y-1 pl-5">{missing.map((m) => <li key={m}>{m}</li>)}</ul>}
@@ -100,7 +101,7 @@ export function BuildingPanel(p: BuildingPanelProps) {
         </Fold>
         {goal && (
           <Fold summary={<><span className="mb-1.5 block">Spaarroute {nf.format(Math.min(save.balance, goalPrice))}/{nf.format(goalPrice)} munten</span><Bar value={save.balance} max={goalPrice} label="Spaarroute" tone="coin" /></>}>
-            <p>Je spaart voor {getBuilding(goal).title}. Daar is geen toets of kennisniveau voor nodig{getBuilding(goal).parentId ? `, alleen ${getBuilding(getBuilding(goal).parentId!).title} in je stad` : ""}.</p>
+            <p>Je spaart voor {theBuilding(getBuilding(goal).title)}. Daar is geen toets of kennisniveau voor nodig{getBuilding(goal).parentId ? `, alleen ${theBuilding(getBuilding(getBuilding(goal).parentId!).title)} in je stad` : ""}.</p>
             {plan && plan.missing > 0 && <p className="mt-2">Nog {coins(plan.missing)}. {plan.fresh && plan.fresh.count <= 60 ? `Genoeg zijn ${plan.fresh.count} nieuwe begrippen` : ""}{plan.fresh && plan.fresh.count <= 60 && plan.repeat ? " of " : ""}{plan.repeat ? `${plan.repeat.count} bekende begrippen opnieuw goed` : ""}{(plan.fresh && plan.fresh.count <= 60) || plan.repeat ? "." : ""}</p>}
             {plan?.missing === 0 && <p className="mt-2">Je hebt genoeg. Open Bouwen om het te plaatsen.</p>}
           </Fold>
@@ -148,7 +149,7 @@ function Rebuild({ buildingId, city, owned, sub, act, onBack, onClose, onPreview
         <div className="mb-2 space-y-1 empty:hidden text-[0.9375rem]" aria-live="polite">
           {st.nextPhase && buyable && !st.levelOk && <p>Hiervoor heb je kennisniveau {st.needsLevel} nodig: {LEVEL_NEEDS[st.needsLevel].toLowerCase()}</p>}
           {st.nextPhase && buyable && st.levelOk && st.missingCoins > 0 && <p>Je hebt nog {coins(st.missingCoins)} nodig.</p>}
-          {buyable && st.levelOk && !st.missingCoins && goal && shortAfter > 0 && <p>Let op: na deze verbouwing mis je nog {coins(shortAfter)} voor {getBuilding(goal).title}.</p>}
+          {buyable && st.levelOk && !st.missingCoins && goal && shortAfter > 0 && <p>Let op: na deze verbouwing mis je nog {coins(shortAfter)} voor {theBuilding(getBuilding(goal).title)}.</p>}
           {st.nextPhase && shown.phase > st.nextPhase && <p>Koop eerst bouwfase {st.nextPhase}.</p>}
         </div>
         <div className="flex flex-wrap gap-2">

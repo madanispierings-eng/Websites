@@ -36,9 +36,12 @@ export const task = (stem: string, steps: TaskStep[], explanation: string, extra
 
 export const nodes = (all: RouteNode[]): Record<string, RouteNode> => Object.fromEntries(all.map((n) => [n.id, n]));
 
-type Intro = Omit<RouteDefinition, "version" | "kind" | "variants" | "nodes" | "startNode" | "endSummary" | "reviewStatus" | "minutes"> & { version?: number; summary: string; nodes: RouteNode[] };
-/** Kennismaking: twee gebouwen, één variant, drie tot vijf minuten. */
-export const introduction = ({ version = 1, summary, nodes: all, ...rest }: Intro): RouteDefinition => ({
-  ...rest, version, kind: "kennismaking", minutes: [3, 5], variants: [{ variantId: "a", facts: {} }], startNode: all[0].id, nodes: nodes(all),
-  endSummary: { a: summary }, reviewStatus: "draft",
+/** Eigen inhoud van de tweede variant; de samenvatting noemt geen antwoorden, want hij is ook na variant a te lezen. */
+export interface Second { nodes: RouteNode[]; summary: string; alternative: string }
+type Intro = Omit<RouteDefinition, "version" | "kind" | "variants" | "nodes" | "startNode" | "endSummary" | "reviewStatus" | "minutes"> & { version?: number; summary: string; nodes: RouteNode[]; second: Second };
+/** Kennismaking: twee gebouwen, twee onafhankelijke varianten, drie tot vijf minuten. */
+export const introduction = ({ version = 1, summary, nodes: all, second, ...rest }: Intro): RouteDefinition => ({
+  ...rest, version, kind: "kennismaking", minutes: [3, 5], startNode: all[0].id, nodes: nodes(all),
+  variants: [{ variantId: "a", facts: {} }, { variantId: "b", facts: {}, nodes: nodes(second.nodes), alternative: second.alternative }],
+  endSummary: { a: summary, b: second.summary }, reviewStatus: "draft",
 });

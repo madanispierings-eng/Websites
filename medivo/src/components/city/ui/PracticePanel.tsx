@@ -6,12 +6,13 @@ import { getBuilding } from "@/lib/city/catalog";
 import { MIN_ROUND_FOR_REPEATS } from "@/lib/city/economy";
 import { knownTargets } from "@/lib/city/knowledge";
 import { filterTree, targetsInFilter } from "@/lib/city/selection";
-import { startRound, type Ctx } from "@/lib/city/sessions";
+import { splitEvenly, startRound, type Ctx } from "@/lib/city/sessions";
 import { factorOf } from "@/lib/city/economy";
 import type { Language, ModeId, Result, RoundFilter, Save, Side } from "@/lib/city/types";
 import { MODES } from "../task/modes";
 import { BodyMap } from "./BodyMap";
-import { Btn, H3, nf, Panel, Pick, plural } from "./parts";
+import { theBuilding } from "./names";
+import { Btn, Fold, H3, nf, Panel, Pick, plural } from "./parts";
 import { practicalTargets, startPractical } from "./rounds";
 import type { ReadyCity } from "./useCity";
 
@@ -21,6 +22,39 @@ export interface PracticePreset { scopes?: string[]; targetIds?: string[]; label
 const SECONDS_PER_TASK = 20;
 export const estimate = (n: number) => { const m = Math.max(1, Math.round((n * SECONDS_PER_TASK) / 60)); return m >= 60 ? `ongeveer ${Math.floor(m / 60)} uur${m % 60 ? ` en ${m % 60} min` : ""}` : `ongeveer ${m} min`; };
 export const LANGUAGES: { id: Language; label: string }[] = [{ id: "nl", label: "Nederlands" }, { id: "la", label: "Latijn" }, { id: "beide", label: "Beide" }];
+
+const MIX_SIZES = [10, 20, 40];
+/** Keuzes voor een Oefenmix: aantal en klok. `groups` zijn de gekozen gebouwen met het aantal beschikbare begrippen. */
+export function MixForm({ groups, busy, onStart }: { groups: { buildingId: string; available: number }[]; busy: boolean; onStart: (count: number, clock?: number) => void }) {
+  const [count, setCount] = useState(20);
+  const [pace, setPace] = useState<"geen" | "rustig" | "vlot">("geen");
+  const available = groups.reduce((n, g) => n + g.available, 0);
+  const size = Math.min(count, available);
+  const minutes = { rustig: size, vlot: Math.ceil(size / 2) };
+  const shares = splitEvenly(size, groups.map((g) => g.available));
+  const few = shares.some((n) => n > 0 && n < MIN_ROUND_FOR_REPEATS);
+  return (
+    <div>
+      <p>Je krijgt geen hints of oordeel tijdens de ronde. Na het inleveren zie je de uitslag per vraag en per onderdeel.</p>
+      <p className="mt-3 mb-1.5 font-semibold">Aantal vragen</p>
+      <div className="flex flex-wrap gap-2 *:flex-[1_1_25%]" role="group" aria-label="Aantal vragen in de Oefenmix">
+        {MIX_SIZES.map((n, i) => <Pick key={n} on={count === n} disabled={count !== n && i > 0 && available <= MIX_SIZES[i - 1]} onClick={() => setCount(n)} className="justify-center bg-(--stad-paper) aria-pressed:bg-(--stad-action-soft)">{n}</Pick>)}
+      </div>
+      <p className="mt-3 mb-1.5 font-semibold">Klok</p>
+      <div className="flex flex-wrap gap-2 *:flex-[1_1_25%]" role="group" aria-label="Klok">
+        {([["geen", "Geen"], ["rustig", `${minutes.rustig} min`], ["vlot", `${minutes.vlot} min`]] as const).map(([id, label]) => <Pick key={id} on={pace === id} disabled={!size} onClick={() => setPace(id)} className="justify-center bg-(--stad-paper) aria-pressed:bg-(--stad-action-soft)">{label}</Pick>)}
+      </div>
+      <p className="mt-3" aria-live="polite">
+        {!groups.length ? "Kies minstens één gebouw." : !size ? "Deze selectie heeft nog geen vragen." : <>
+          {plural(size, "vraag", "vragen")}{groups.length > 1 ? `: ${groups.map((g, i) => `${getBuilding(g.buildingId).title} ${shares[i]}`).join(", ")}` : ""}.{size < count ? " Meer zijn er niet in deze selectie." : ""}
+          {few ? ` Bij minder dan ${MIN_ROUND_FOR_REPEATS} begrippen per gebouw tellen herhalingen niet voor munten.` : ""}
+          {pace !== "geen" ? " De klok staat stil als je pauzeert of de pagina sluit. Is de tijd om, dan wordt je ronde ingeleverd." : ""}
+        </>}
+      </p>
+      <Btn look="actie" className="mt-3 w-full" disabled={busy || !size} onClick={() => onStart(size, pace === "geen" ? undefined : minutes[pace])}>Start Oefenmix</Btn>
+    </div>
+  );
+}
 
 export function PracticePanel({ city, buildingId, preset, onBack, onClose, onStarted, onExplore, onCards }: {
   city: ReadyCity; buildingId: string; preset?: PracticePreset; onBack: () => void; onClose: () => void;
@@ -75,7 +109,7 @@ export function PracticePanel({ city, buildingId, preset, onBack, onClose, onSta
   const practical = practicalTargets(content, save, filter).length;
 
   return (
-    <Panel title={`Oefenen in ${def.title}`} sub={preset?.label ?? (scopes.length ? undefined : def.id === "skelet" && count === 20 ? "Mix van 20 uit het hele skelet" : "Kies wat je wilt oefenen")} onClose={onClose} footer={
+    <Panel title={`Oefenen in ${theBuilding(def.title)}`} sub={preset?.label ?? (scopes.length ? undefined : def.id === "skelet" && count === 20 ? "Mix van 20 uit het hele skelet" : "Kies wat je wilt oefenen")} onClose={onClose} footer={
       <div>
         <p className="mb-2 text-[0.9375rem]" aria-live="polite">
           {size === 0
@@ -85,7 +119,7 @@ export function PracticePanel({ city, buildingId, preset, onBack, onClose, onSta
         <div className="flex gap-2"><Btn onClick={onBack}>Terug</Btn><Btn look="actie" className="flex-1" disabled={busy || !size} onClick={start}>Start ronde</Btn></div>
       </div>
     }>
-      <div className="flex flex-wrap gap-2 *:flex-[1_1_30%]" role="group" aria-label="Soort ronde">
+      <div className="flex flex-wrap gap-2 *:flex-auto *:whitespace-nowrap" role="group" aria-label="Soort ronde">
         <Pick on={kind === "oefenen"} onClick={() => setKind("oefenen")} className="justify-center text-center">Gericht</Pick>
         <Pick on={kind === "fouten"} onClick={() => setKind("fouten")} className="justify-center text-center">Mijn fouten {wrong.size}</Pick>
         <Pick on={kind === "herhalen"} onClick={() => setKind("herhalen")} className="justify-center text-center">Herhalen {due.size}</Pick>
@@ -142,6 +176,11 @@ export function PracticePanel({ city, buildingId, preset, onBack, onClose, onSta
       <p className="mb-2 text-[0.9375rem]">Eén groter probleem met meerdere handelingen uit deze selectie. Na afloop zie je waar de eerste denkfout zat.</p>
       <Btn disabled={busy || !practical} onClick={() => begin((s, ctx) => startPractical(s, ctx, filter))}>Start uitdaging</Btn>
       {!practical && <p className="mt-2 text-[0.9375rem] text-(--stad-ink-soft)">In deze selectie staat nog geen opdracht met meerdere stappen.</p>}
+
+      <H3>Oefenmix</H3>
+      <Fold summary="Uitslag pas aan het eind, met of zonder klok">
+        <MixForm groups={[{ buildingId, available: inFilter.length }]} busy={busy} onStart={(n, clock) => begin((s, ctx) => startRound(s, ctx, { type: "mix", feedback: "achteraf", filter, count: n, clock }))} />
+      </Fold>
 
       <H3>Zonder punten</H3>
       <p className="mb-2 text-[0.9375rem]">Hier verdien je geen munten of vinkjes. Een nieuw begrip levert in een ronde {4 * factorOf(buildingId) === 4 ? "4 munten" : "kennismunten"} op, een herhaling {factorOf(buildingId) === 1 ? "1 munt" : `${factorOf(buildingId)} munten`}.</p>

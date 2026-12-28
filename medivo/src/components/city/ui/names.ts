@@ -3,13 +3,18 @@ import { normalizeText } from "@/lib/city/evaluate";
 import { withLanguage } from "@/lib/city/packs/skelet/language";
 import type { Language, LearningTarget, Question } from "@/lib/city/types";
 
+const HET = /(paviljoen|museum|station|atelier|huis|lab|laboratorium|fort|centrum|instituut|forum|filter|hospice|tumorberaad)$/i;
+const DE = /(arena|kas|koepel|brug|zaal|centrale|bibliotheek|fabriek|toren|tuin|werkplaats|pomp|serre|hal|bank|apotheek|kliniek|praktijk|kamer|studio|poli|post|care)$/i;
+/** Gebouwnaam met lidwoord voor in een zin; vakgebieden zoals Hematologie krijgen er geen. */
+export const theBuilding = (title: string) => (HET.test(title) ? `het ${title}` : DE.test(title) ? `de ${title}` : title);
+
 const SIDE = { L: "links", R: "rechts" } as const;
 /** Zet de zijde achter de naam, tenzij de naam hem al noemt. */
 const withSide = (name: string, side: "L" | "R" | null) =>
   side && !new RegExp(`\\b${SIDE[side]}|linker|rechter|sinist|dext`, "i").test(name) ? `${name}, ${SIDE[side]}` : name;
 
 /** Nederlandse en Latijnse naam in de gekozen taal, zonder zijde. */
-const both = (nl: string, la: string, lang: Language) => (lang === "nl" || !la ? nl : lang === "la" ? la : nl.toLowerCase() === la.toLowerCase() ? nl : `${nl} (${la})`);
+const both = (nl: string, la: string, lang: Language) => (lang === "nl" || !la ? nl : lang === "la" ? la : nl.toLowerCase() === la.toLowerCase() ? nl : `${nl} (${la.replace(/^[A-Z](?=[a-z])/, (l) => l.toLowerCase())})`);
 
 export const targetName = (t: Pick<LearningTarget, "nameNl" | "nameLa" | "side">, lang: Language) => withSide(both(t.nameNl, t.nameLa, lang), t.side);
 

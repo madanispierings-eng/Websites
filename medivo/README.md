@@ -104,6 +104,9 @@ maken een gebouw koopbaar; de proeve opent pas als de hele kernset uit de catalo
 daar hangt de voortgang van spelers aan. `validatePack` controleert sleutels, beelden en bronnen. Patiëntenroutes staan in
 `src/lib/city/routes-data` en worden gecontroleerd door `validateRoute`.
 
+**Rondes en routes.** Oefenronde, mix, herhalen, fouten, praktijkuitdaging, grote proeve en oefenmix (uitslag achteraf, met optionele klok).
+Een tentamenmodus bestaat niet: daarvoor is een gecontroleerde toetsmatrijs nodig. Elke kennismakingsroute heeft twee varianten.
+
 **Publiceren.** `reviewStatus` gaat van `draft` naar `reviewed` naar `published`. Dat doet een mens die de vraag, het beeld
 (`reviewedAt`) en de bron heeft nagekeken. In de publieke stand telt alleen `published`; testinhoud heeft altijd een eigen opslag.
 

@@ -1,9 +1,10 @@
 import { buyStatus } from "@/lib/city/actions";
 import { currentGoal, dueTargets, gapPlan, openMistakes } from "@/lib/city/advice";
-import { getBuilding } from "@/lib/city/catalog";
+import { getBuilding, START_BUILDING } from "@/lib/city/catalog";
 import { isPlayable, playableTargets, type ContentIndex } from "@/lib/city/content";
 import { knownTargets } from "@/lib/city/knowledge";
 import type { Save, Session } from "@/lib/city/types";
+import { theBuilding } from "./names";
 import type { PracticePreset } from "./PracticePanel";
 
 export type NextAction = { label: string } & (
@@ -17,6 +18,7 @@ export const openSession = (save: Save): Session | undefined => (save.activeSess
 /** Hooguit drie vervolgstappen voor terug in de stad, het dringendste eerst. Er is altijd minstens één. */
 export function nextActions(save: Save, c: ContentIndex, now: string, route: { routeId: string; name: string } | null): NextAction[] {
   const out: NextAction[] = [];
+  if (!Object.keys(save.sessions).length && !Object.keys(save.progress).length && save.buildings[START_BUILDING]) return [{ kind: "oefenen", buildingId: START_BUILDING, label: `Begin in ${theBuilding(getBuilding(START_BUILDING).title)}` }];
   const active = openSession(save);
   if (active) out.push({ kind: "ronde", sessionId: active.id, label: active.type === "proeve" ? "Verder met je proeve" : "Verder met je ronde" });
   if (route) out.push({ kind: "route", routeId: route.routeId, label: `Terug naar ${route.name}` });
@@ -31,13 +33,13 @@ export function nextActions(save: Save, c: ContentIndex, now: string, route: { r
   if (most) out.push({ kind: "oefenen", buildingId: most[0], preset: { kind: "fouten", scopes: [], count: roundSize(most[1]) }, label: `Oefen je fouten: ${most[1]}` });
   if (goal && state !== "koopbaar") {
     const { fresh, repeat } = gapPlan(save, c, goal);
-    const label = `Spaar voor ${getBuilding(goal).title}`;
+    const label = `Spaar voor ${theBuilding(getBuilding(goal).title)}`;
     if (fresh) out.push({ kind: "oefenen", buildingId: fresh.buildingId, preset: { onlyNew: true, scopes: [], count: roundSize(fresh.count) }, label });
     else if (repeat) out.push({ kind: "oefenen", buildingId: repeat.buildingId, preset: { onlyKnown: true, label: "Begrippen die je al kent", count: roundSize(repeat.count) }, label });
   }
   // Zonder iets dringends: het gebouw waar nog het meeste te ontdekken is.
   const left = (b: string) => { const known = knownTargets(save, c, b); return playableTargets(c, b).filter((t) => !known.has(t.id)).length; };
   const [home] = Object.keys(save.buildings).filter((b) => isPlayable(c, b)).map((b) => ({ b, n: left(b) })).sort((x, y) => y.n - x.n).map((x) => x.b);
-  if (!out.length && home) out.push({ kind: "oefenen", buildingId: home, label: `Oefen in ${getBuilding(home).title}` });
+  if (!out.length && home) out.push({ kind: "oefenen", buildingId: home, label: `Oefen in ${theBuilding(getBuilding(home).title)}` });
   return out.slice(0, 3);
 }

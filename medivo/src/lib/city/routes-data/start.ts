@@ -1,5 +1,5 @@
 import type { RouteDefinition } from "../routes";
-import type { Figure } from "../types";
+import { alexB, samB } from "./second-body";
 import { chain, choice, classify, each, hotspot, introduction, multi, order, sides, task } from "./build";
 
 const QUADRICEPS = ["m.rectus.femoris", "m.vastus.lateralis", "m.vastus.medialis", "m.vastus.intermedius"];
@@ -14,18 +14,8 @@ const thighErrors = {
   "*": "Zoek eerst Sams rechterbovenbeen en kies dan de grote spiergroep tussen heup en knieschijf.",
 };
 
-const kneeAngle: Figure = {
-  id: "kniehoek", title: "Hoek tussen boven- en onderbeen tijdens twee bewegingen",
-  x: { label: "Tijd", unit: "s", min: 0, max: 2, ticks: [0, 0.5, 1, 1.5, 2] },
-  y: { label: "Kniehoek (180 graden is een recht been)", unit: "graden", min: 40, max: 180, ticks: [60, 90, 120, 150, 180] },
-  series: [
-    { id: "lijn1", label: "Lijn 1", points: [[0, 180], [0.5, 165], [1, 130], [1.5, 90], [2, 70]] },
-    { id: "lijn2", label: "Lijn 2", points: [[0, 90], [0.5, 105], [1, 135], [1.5, 165], [2, 180]], dashed: true },
-  ],
-};
-
 export const sam: RouteDefinition = introduction({
-  routeId: "welke-kant", version: 2, title: "Welke kant bedoel je?", complaint: "Een tekening van het been begrijpen",
+  routeId: "welke-kant", version: 3, title: "Welke kant bedoel je?", complaint: "Een tekening van het been begrijpen", theme: "Bewegen", level: 1, second: samB,
   requiredBuildings: ["skelet", "spieren"],
   patient: { name: "Sam", age: 24, opening: "Ik moet voor een sportles de voorkant van mijn rechterbovenbeen kunnen aanwijzen. Op die tekening raak ik links en rechts kwijt." },
   objectives: [
@@ -98,25 +88,31 @@ export const sam: RouteDefinition = introduction({
     },
     {
       id: "s4", kind: "opdracht", buildingId: "spieren", objectiveId: "s4", title: "Van spier naar beweging", practiceLabel: "Beweging koppelen",
-      scene: "\"In de les strekken we de knie,\" vertelt Sam. Je beschrijft drie bewegingen, zodat Sam de juiste kan nadoen.",
+      scene: "\"In de les strekken we de knie,\" vertelt Sam. Je laat drie bewegingen zien, zodat Sam de juiste kan nadoen.",
       task: task("Koppel de gevraagde kniestrekking aan een beweging.", [
-        choice("beweging", "Kies de beweging die bij het strekken van de knie hoort.", {
-          a: "Beweging A: Sam staat en brengt de hiel naar de bil.",
-          b: "Beweging B: Sam ligt op de rug en tilt het been als één geheel op.",
-          c: "Beweging C: Sam zit op een tafel en brengt de voet rustig naar voren.",
-        }, ["c"], {
+        choice("beweging", "Kies de beweging die bij het strekken van de knie hoort.", { a: "Beweging A", b: "Beweging B", c: "Beweging C" }, ["c"], {
           a: "Hier wordt de hoek tussen boven- en onderbeen juist kleiner. Dat is buigen van de knie.",
           b: "De knie doet hier niet mee. Deze beweging vindt plaats in de heup.",
         }),
-      ], "Bij strekken beweegt het onderbeen ten opzichte van het bovenbeen tot ze in één lijn liggen. De spiergroep aan de voorzijde trekt daarbij via de knieschijf aan het scheenbeen.", { hint: "Let alleen op de hoek tussen bovenbeen en onderbeen." }),
+      ], "Bij strekken beweegt het onderbeen ten opzichte van het bovenbeen tot ze in één lijn liggen. De spiergroep aan de voorzijde trekt daarbij via de knieschijf aan het scheenbeen.", {
+        hint: "Let alleen op de hoek tussen bovenbeen en onderbeen.", motions: [
+          { optionId: "a", hip: [0, 0], knee: [0, 110], description: "Sam staat. Het bovenbeen blijft omlaag wijzen en de hiel gaat van de vloer naar de bil." },
+          { optionId: "b", hip: [0, 60], knee: [0, 0], description: "Sam staat. Het hele been gaat als één recht geheel naar voren omhoog." },
+          { optionId: "c", hip: [90, 90], knee: [90, 0], description: "Sam zit. Het bovenbeen blijft liggen en de voet gaat van onder de knie naar voren omhoog." },
+        ],
+      }),
       replyRight: "Zo doen we het in de les ook, zittend op de rand.", replyWrong: "Mijn knie voelde bij jouw voorbeeld anders dan in de les.",
       remediation: {
         text: "Volg de hoek in de knie. Bij een recht been is de hoek tussen boven- en onderbeen 180 graden. Wordt de hoek kleiner, dan buigt de knie. Wordt hij groter, dan strekt de knie.",
-        task: task("De grafiek toont de kniehoek tijdens twee bewegingen.", [
-          choice("lijn", "Bij welke lijn wordt de knie gestrekt?", { a: "Lijn 1", b: "Lijn 2", c: "Bij beide lijnen" }, ["b"], {
-            a: "Lijn 1 begint bij 180 graden en daalt. De knie begint dus recht en buigt.", c: "De lijnen lopen in tegengestelde richting. Alleen bij een stijgende lijn komt het been dichter bij 180 graden.",
+        task: task("Vergelijk drie bewegingen en let alleen op de kniehoek.", [
+          choice("hoek", "Bij welke beweging wordt de kniehoek groter?", { a: "Beweging A", b: "Beweging B", c: "Beweging C" }, ["b"], {
+            a: "Hier begint het been recht. De hoek wordt kleiner, dus de knie buigt.", c: "Het been blijft recht. De hoek in de knie verandert niet, alleen die in de heup.",
           }),
-        ], "Lijn 2 stijgt van 90 naar 180 graden. De knie gaat van gebogen naar recht, en dat is strekken.", { figures: [kneeAngle] }),
+        ], "Bij beweging B gaat de knie van gebogen naar recht. De hoek wordt groter, en dat is strekken.", { motions: [
+          { optionId: "a", hip: [0, 0], knee: [0, 90], description: "Sam staat. Het been begint recht en de hiel gaat naar achteren omhoog." },
+          { optionId: "b", hip: [0, 0], knee: [90, 0], description: "Sam staat. De hiel begint hoog achter het lichaam en de voet zakt naar de vloer." },
+          { optionId: "c", hip: [0, 45], knee: [0, 0], description: "Sam staat. Het hele been zwaait als één recht geheel naar voren." },
+        ] }),
       },
       next: "zijpad",
     },
@@ -162,7 +158,7 @@ const FRONTAL = ["b.gyrus.frontalis.superior", "b.gyrus.frontalis.medius", "b.gy
 const TEMPORAL = ["b.gyrus.temporalis.superior", "b.gyrus.temporalis.medius", "b.gyrus.temporalis.inferior", "b.gyrus.fusiformis"];
 
 export const alex: RouteDefinition = introduction({
-  routeId: "laag-voor-laag", version: 2, title: "Laag voor laag", complaint: "Een doorsnede van het hoofd begrijpen",
+  routeId: "laag-voor-laag", version: 2, title: "Laag voor laag", complaint: "Een doorsnede van het hoofd begrijpen", theme: "Bouw van het lichaam", level: 1, second: alexB,
   requiredBuildings: ["skelet", "brein"],
   patient: { name: "Alex", age: 21, opening: "Ik heb een doorsnede van het hoofd gekregen voor mijn studie. Ik weet niet eens welke kant voor is." },
   objectives: [

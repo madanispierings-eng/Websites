@@ -30,6 +30,14 @@ function route(a: Box, b: Box, others: Box[]) {
   return { d: `M${pts.map((s) => `${s.x.toFixed(1)} ${s.y.toFixed(1)}`).join("L")}`, tip, angle: (Math.atan2(tip.y - before.y, tip.x - before.x) * 180) / Math.PI };
 }
 
+/** Kolommen naast elkaar zodra de kaarten daar breed genoeg voor zijn; anders komen de kolommen als rijen onder elkaar. */
+const WIDE = {
+  board: "@xl:flex-row @xl:gap-12 @xl:px-5", column: "@xl:flex @xl:flex-col @xl:justify-center", tile: "@xl:flex-row @xl:text-base", grip: "@xl:size-11 @xl:shrink-0", label: "@xl:py-2 @xl:pr-3 @xl:text-left", still: "@xl:pl-3", held: "@xl:pl-0",
+};
+const WIDER = {
+  board: "@4xl:flex-row @4xl:gap-12 @4xl:px-5", column: "@4xl:flex @4xl:flex-col @4xl:justify-center", tile: "@4xl:flex-row @4xl:text-base", grip: "@4xl:size-11 @4xl:shrink-0", label: "@4xl:py-2 @4xl:pr-3 @4xl:text-left", still: "@4xl:pl-3", held: "@4xl:pl-0",
+};
+
 /** Verbindingen leggen: tik twee kaarten aan of sleep van de ene naar de andere. */
 export function GraphStepView({ step, value, onChange, disabled, result, labelledBy }: StepProps<"graph">) {
   const uid = useId();
@@ -73,6 +81,9 @@ export function GraphStepView({ step, value, onChange, disabled, result, labelle
   const columns = step.nodes.every((n) => n.column === undefined) ? [step.nodes.filter((_, i) => i % 2 === 0), step.nodes.filter((_, i) => i % 2)]
     : [...new Set(step.nodes.map((n) => n.column ?? 0))].sort((a, b) => a - b).map((c) => step.nodes.filter((n) => (n.column ?? 0) === c));
 
+  const wordy = step.nodes.some((n) => nl(n.label).length > 40);
+  const wide = columns.length > 3 ? WIDER : WIDE;
+
   const line = (e: Edge, tone: "eigen" | "goed" | "fout" | "gemist") => {
     const [a, b] = [boxes[e[0]], boxes[e[1]]];
     if (!a || !b) return null;
@@ -88,21 +99,21 @@ export function GraphStepView({ step, value, onChange, disabled, result, labelle
   };
 
   return (
-    <div className="grid gap-4">
+    <div className="@container grid gap-4">
       {!disabled && <p className={cn("text-sm", SOFT)}>{from ? `Kies nu waar “${label(from)}” ${step.directed ? "naartoe gaat" : "bij hoort"}.` : `Tik eerst ${step.directed ? "het vertrekpunt" : "de ene kaart"} aan en dan ${step.directed ? "de bestemming" : "de andere"}, of sleep. Niet elke kaart hoeft mee te doen.`}</p>}
-      <div ref={board} role="group" aria-labelledby={labelledBy} className="relative flex flex-col justify-between gap-12 rounded-[10px] bg-[var(--stad-paper-2)] px-3 py-5 @2xl:flex-row @2xl:gap-16 @2xl:px-5" onKeyDown={(e) => { if (e.key === "Escape") setFrom(null); }}>
+      <div ref={board} role="group" aria-labelledby={labelledBy} className={cn("relative flex flex-col justify-between gap-12 rounded-[10px] bg-[var(--stad-paper-2)] px-3 py-5", wide.board)} onKeyDown={(e) => { if (e.key === "Escape") setFrom(null); }}>
         <svg className="pointer-events-none absolute inset-0 size-full" aria-hidden>
           {result ? <>{missed.map((e) => line(e, "gemist"))}{edges.map((e) => line(e, good.some((g) => same(g, e)) ? "goed" : "fout"))}</> : edges.map((e) => line(e, "eigen"))}
         </svg>
         {columns.map((col, c) => (
-          <div key={c} className={cn("pointer-events-none relative grid flex-1 items-center justify-items-center gap-x-3 gap-y-8 @2xl:flex @2xl:flex-col @2xl:justify-center", ["", "grid-cols-1", "grid-cols-2", "grid-cols-3"][col.length] ?? "grid-cols-2")}>
+          <div key={c} className={cn("pointer-events-none relative grid flex-1 items-center justify-items-center gap-x-3 gap-y-8", wide.column, ["", "grid-cols-1", "grid-cols-2", wordy ? "grid-cols-2" : "grid-cols-3"][col.length] ?? "grid-cols-2")}>
             {col.map((n) => {
               const index = step.nodes.indexOf(n);
               return (
                 <div key={n.id} data-drop={index} ref={(el) => { if (el) nodeRefs.current.set(n.id, el); else nodeRefs.current.delete(n.id); }} onPointerDown={disabled ? undefined : grab(index)}
-                  className={cn(TILE, "pointer-events-auto flex max-w-full select-none flex-col items-center text-sm hyphens-auto [overflow-wrap:anywhere] @2xl:flex-row @2xl:text-base", (from === n.id || (drag && (drag.over === index || drag.item === index))) && "border-2 border-[var(--stad-action)] bg-[var(--stad-action-soft)]")}>
-                  {!disabled && <Grip className="h-7 w-full @2xl:size-11 @2xl:shrink-0" />}
-                  <button type="button" disabled={disabled} aria-pressed={disabled ? undefined : from === n.id} className={cn("min-h-11 w-full rounded-[10px] px-2 pb-2 text-center @2xl:py-2 @2xl:pr-3 @2xl:text-left", disabled ? "pt-2 @2xl:pl-3" : "@2xl:pl-0")} onClick={() => (from ? connect(from, n.id) : setFrom(n.id))}>{nl(n.label)}</button>
+                  className={cn(TILE, "pointer-events-auto flex max-w-full select-none flex-col items-center text-sm hyphens-auto [overflow-wrap:anywhere]", wide.tile, (from === n.id || (drag && (drag.over === index || drag.item === index))) && "border-2 border-[var(--stad-action)] bg-[var(--stad-action-soft)]")}>
+                  {!disabled && <Grip className={cn("h-7 w-full", wide.grip)} />}
+                  <button type="button" disabled={disabled} aria-pressed={disabled ? undefined : from === n.id} className={cn("min-h-11 w-full min-w-11 rounded-[10px] px-2 pb-2 text-center", wide.label, disabled ? cn("pt-2", wide.still) : wide.held)} onClick={() => (from ? connect(from, n.id) : setFrom(n.id))}>{nl(n.label)}</button>
                 </div>
               );
             })}
@@ -110,11 +121,11 @@ export function GraphStepView({ step, value, onChange, disabled, result, labelle
         ))}
       </div>
       {edges.length > 0 && (
-        <ul ref={list} aria-label="Gelegde verbindingen" className="grid gap-1 @2xl:grid-cols-2 @2xl:gap-x-6">
+        <ul ref={list} aria-label="Gelegde verbindingen" className="grid gap-1 @xl:grid-cols-2 @xl:gap-x-6">
           {edges.map((e, i) => (
             <li key={i} className="flex min-h-11 items-center justify-between gap-3">
               <span>{name(e)}</span>
-              {result ? <Mark good={good.some((g) => same(g, e))}>{good.some((g) => same(g, e)) ? "Juist" : "Klopt niet"}</Mark>
+              {result ? <Mark good={good.some((g) => same(g, e))}>{good.some((g) => same(g, e)) ? "Juist" : "Klopt\u00a0niet"}</Mark>
                 : !disabled && <button type="button" className="min-h-11 shrink-0 whitespace-nowrap rounded-[10px] px-3 text-sm font-medium underline underline-offset-4 hover:bg-[var(--stad-paper-2)]" aria-label={`Maak los: ${name(e)}`} onClick={() => { cut(e); next.current = { row: i, node: e[0] }; }}>Maak los</button>}
             </li>
           ))}

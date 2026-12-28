@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { hasBuilding } from "@/lib/city/catalog";
 import { evaluate, isComplete } from "@/lib/city/evaluate";
 import { regionSize } from "@/lib/city/media";
-import { advance, answerNode, answerSpot, factsOf, fillFacts, nodePhase, saveRoutePartial, scoreRoute, startRoute, validateRoute, type RouteDefinition, type RouteNode, type RouteTask } from "@/lib/city/routes";
+import { advance, answerNode, answerSpot, factsOf, fillFacts, nodePhase, routeFor, saveRoutePartial, scoreRoute, startRoute, validateRoute, type RouteDefinition, type RouteNode, type RouteTask } from "@/lib/city/routes";
 import { routeMedia, routes, routeSources } from "@/lib/city/routes-data";
 import { newSave } from "@/lib/city/save";
 import type { OwnedBuilding, Save, StepResponse, TaskResponse, TaskStep } from "@/lib/city/types";
@@ -15,6 +15,9 @@ const sam = route("welke-kant");
 const belly = route("het-begon-ergens-anders");
 type Opdracht = Extract<RouteNode, { kind: "opdracht" }>;
 const tasksOf = (r: RouteDefinition) => Object.values(r.nodes).filter((n): n is Opdracht => n.kind === "opdracht");
+
+/** Elke route zoals elke variant hem speelt. */
+const played = routes.flatMap((r) => r.variants.map((v) => routeFor(r, v.variantId)));
 
 /** Volgorde die aan alle verplichte paren voldoet; `flip` kiest een andere geldige volgorde als die bestaat. */
 function sorted(ids: string[], before: [string, string][], flip = false): string[] {
@@ -65,7 +68,7 @@ function walk(save: Save, r: RouteDefinition, plan: Plan = {}): Save {
   for (let i = 0; i < 60; i++) {
     const run = cur.routeRuns[r.routeId];
     if (run.finishedAt) return cur;
-    const n = r.nodes[run.nodeId];
+    const n = routeFor(r, run.variantId).nodes[run.nodeId];
     if (n.kind === "opdracht") {
       cur = every(must(answerNode(cur, r, plan.wrong?.includes(n.objectiveId) ? wrong(n.task) : right(n.task, plan.flip), plan.assisted?.includes(n.objectiveId) ?? false)));
       for (let bad = 0; nodePhase(cur.routeRuns[r.routeId], n) === "herstel"; bad++) cur = every(must(answerNode(cur, r, bad < (plan.badRemedies ?? 0) ? wrong(n.remediation.task) : right(n.remediation.task), false)));
@@ -82,15 +85,17 @@ function allChoices(r: RouteDefinition): Record<string, string>[] {
 const strings = (v: unknown): string[] => (typeof v === "string" ? [v] : v && typeof v === "object" ? Object.values(v).flatMap(strings) : []);
 
 describe.each(routes.map((r) => [r.routeId, r] as const))("route %s", (_, r) => {
+  const views = r.variants.map((v) => routeFor(r, v.variantId));
+  const all = views.flatMap(tasksOf);
   it("is technisch in orde", () => {
     expect(validateRoute(r, media)).toEqual([]);
     expect(r.requiredBuildings.every(hasBuilding)).toBe(true);
     expect(r.reviewStatus).toBe("draft");
     expect(r.sourceIds.every((id) => routeSources.some((s) => s.id === id))).toBe(true);
-    expect(tasksOf(r).every((n) => n.practiceLabel && n.replyRight && n.replyWrong)).toBe(true);
+    expect(all.every((n) => n.practiceLabel && n.replyRight && n.replyWrong)).toBe(true);
   });
   it("heeft geldige opdrachten: goed is goed, fout is fout met uitleg", () => {
-    for (const n of tasksOf(r)) for (const t of [n.task, n.remediation.task]) {
+    for (const n of all) for (const t of [n.task, n.remediation.task]) {
       expect(evaluate(t, right(t)).verdict, n.id).toBe("zelfstandig");
       expect(evaluate(t, right(t, true)).verdict, n.id).toBe("zelfstandig");
       for (const s of t.steps) {
@@ -110,7 +115,7 @@ describe.each(routes.map((r) => [r.routeId, r] as const))("route %s", (_, r) => 
     }
   });
   it("wijst alleen vlakken aan die groot genoeg en aanwezig zijn", () => {
-    for (const n of tasksOf(r)) for (const t of [n.task, n.remediation.task]) {
+    for (const n of all) for (const t of [n.task, n.remediation.task]) {
       for (const h of t.highlight ?? []) expect(media.get(t.mediaId!)!.regions.some((x) => x.id === h), h).toBe(true);
       for (const s of t.steps) if (s.kind === "hotspot") {
         const m = media.get(s.mediaId)!;
@@ -129,11 +134,11 @@ describe.each(routes.map((r) => [r.routeId, r] as const))("route %s", (_, r) => 
     }
   });
   it("toont in geen enkele tekst een feit dat nog niet onthuld is", () => {
-    for (const choices of allChoices(r)) {
-      let cur = must(startRoute(city(r), r, NOW, 0, false));
+    for (const choices of allChoices(r)) for (const [seed, view] of views.entries()) {
+      let cur = must(startRoute(city(r), r, NOW, seed, false));
       for (let i = 0; i < 60 && !cur.routeRuns[r.routeId].finishedAt; i++) {
         const run = cur.routeRuns[r.routeId];
-        const n = r.nodes[run.nodeId];
+        const n = view.nodes[run.nodeId];
         const shown = strings(n.kind === "gesprek" ? [n.title, n.scene, n.choices.map((c) => c.label)] : n);
         for (const s of shown) for (const [, key] of s.matchAll(/\{\{([\w-]+)\}\}/g)) expect(run.revealedFacts, `${n.id}: ${s}`).toContain(key);
         expect(fillFacts(shown.join(" "), r, run)).not.toMatch(/nog niet bekend|\{\{/);
@@ -154,13 +159,62 @@ describe("aanbod", () => {
   it("start niet zonder alle gebouwen", () => expect(startRoute(newSave("preview", "speler", NOW), sam, NOW, 0, false).ok).toBe(false));
 });
 
+describe("tweede variant van de kennismakingen", () => {
+  const intros = routes.filter((r) => r.kind === "kennismaking");
+  it.each(intros.map((r) => [r.routeId, r] as const))("%s stelt bij elk doel een andere vraag met een ander antwoord", (_, r) => {
+    expect(r.variants.map((v) => v.variantId)).toEqual(["a", "b"]);
+    const [a, b] = r.variants.map((v) => tasksOf(routeFor(r, v.variantId)));
+    expect(b.map((n) => n.objectiveId)).toEqual(a.map((n) => n.objectiveId));
+    for (const [i, n] of a.entries()) {
+      expect(evaluate(b[i].task, right(n.task)).verdict, n.id).not.toBe("zelfstandig");
+      expect(b[i].task.explanation, n.id).not.toBe(n.task.explanation);
+      const labels = (t: RouteTask) => t.steps.flatMap((s) => (s.kind === "choice" || s.kind === "multi" ? s.options : s.kind === "classify" || s.kind === "order" ? s.items : []).map((o) => o.label));
+      // Alleen de neutrale bewegingsnamen mogen terugkomen.
+      expect(labels(b[i].task).filter((l) => !/^Beweging [ABC]$/.test(l) && labels(n.task).filter((x) => x === l).length === labels(n.task).length), n.id).toEqual([]);
+      expect(b[i].remediation.task, n.id).not.toEqual(n.remediation.task);
+      expect(b[i].practiceLabel).toBe(n.practiceLabel);
+    }
+    expect(r.endSummary.b).not.toBe(r.endSummary.a);
+    expect(routeFor(r, "b").alternative).not.toBe(r.alternative);
+  });
+  it("routeFor is herhaalbaar en laat variant a en onbekende varianten ongemoeid", () => {
+    expect(routeFor(routeFor(sam, "b"), "b")).toEqual(routeFor(sam, "b"));
+    expect(routeFor(sam, "a")).toBe(sam);
+    expect(routeFor(sam, undefined)).toBe(sam);
+  });
+  it("de controle vindt fouten in beide varianten", () => {
+    const b = sam.variants[1];
+    const s2 = b.nodes!.s2 as Opdracht;
+    const change = (node: RouteNode): RouteDefinition => ({ ...sam, variants: [sam.variants[0], { ...b, nodes: { ...b.nodes, [node.id]: node } }] });
+    expect(validateRoute(change({ ...s2, next: "weg" })).join()).toMatch(/weg bestaat niet/);
+    expect(validateRoute(change({ ...s2, critical: false })).join()).toMatch(/variant b: s2/);
+    expect(validateRoute(change({ ...s2, id: "los" })).join()).toMatch(/los/);
+    const s4 = b.nodes!.s4 as Opdracht;
+    expect(validateRoute(change({ ...s4, task: { ...s4.task, motions: s4.task.motions!.slice(1) } })).join()).toMatch(/s4: bewegingen/);
+    const a = sam.nodes.s2 as Opdracht;
+    expect(validateRoute({ ...sam, nodes: { ...sam.nodes, s2: { ...a, next: "weg" } } }).join()).toMatch(/weg bestaat niet/);
+  });
+});
+
+describe("filters", () => {
+  it("elke route heeft onderwerp en moeilijkheid, zonder de uitkomst te noemen", () => {
+    for (const r of routes) {
+      expect(r.theme, r.routeId).toBeTruthy();
+      expect([1, 2, 3]).toContain(r.level);
+      expect([r.title, r.theme, r.complaint].join(" "), r.routeId).not.toMatch(/appendi|blindedarm|infectie|ontsteking|breuk|hamstring|insuline/i);
+    }
+    expect(new Set(routes.map((r) => r.theme)).size).toBeGreaterThan(2);
+    expect(new Set(routes.map((r) => r.level)).size).toBe(3);
+  });
+});
+
 describe("Sam", () => {
   it("S2 en S4 fout geeft 3/5 en brons, met precies twee oefenknoppen", () => {
     const end = walk(city(sam), sam, { wrong: ["s2", "s4"] });
     expect(outcome(end, sam)).toMatchObject({ score: 3, total: 5, medal: "brons" });
     const run = end.routeRuns[sam.routeId];
     expect(run.recoveredObjectives).toEqual(["s2", "s4"]);
-    expect(tasksOf(sam).filter((n) => !run.firstChoices[n.objectiveId].independent).map((n) => n.practiceLabel)).toEqual(["Zijde herkennen", "Beweging koppelen"]);
+    expect(tasksOf(routeFor(sam, run.variantId)).filter((n) => !run.firstChoices[n.objectiveId].independent).map((n) => n.practiceLabel)).toEqual(["Zijde herkennen", "Beweging koppelen"]);
   });
   it("4/5 zonder kritieke misser is zilver, met kritieke misser brons, 5/5 goud", () => {
     for (const id of ["s1", "s3", "s4", "s5"]) expect(outcome(walk(city(sam), sam, { wrong: [id] }), sam)).toMatchObject({ score: 4, medal: "zilver" });
@@ -183,10 +237,10 @@ describe("Sam", () => {
     const gold = walk(city(sam), sam);
     const again = walk(gold, sam, { wrong: ["s1", "s2", "s3"] });
     expect(Object.keys(again.routes)).toEqual([sam.routeId]);
-    expect(again.routes[sam.routeId]).toEqual(gold.routes[sam.routeId]);
+    expect(again.routes[sam.routeId]).toEqual({ ...gold.routes[sam.routeId], playedVariants: ["a", "b"] });
   });
   it("dezelfde variant opnieuw is vrij oefenen; alleen een nieuwe variant kan de medaille verbeteren", () => {
-    const bronze = walk(city(sam), sam, { wrong: ["s2", "s4"] });
+    const bronze = walk(walk(city(sam), sam, { wrong: ["s2", "s4"] }), sam, { wrong: ["s2", "s4"] });
     const same = walk(bronze, sam);
     expect(same.routeRuns[sam.routeId].free).toBe(true);
     expect(same.routes).toEqual(bronze.routes);
@@ -196,6 +250,43 @@ describe("Sam", () => {
     expect(second.routes[belly.routeId]).toMatchObject({ medal: "goud", bestScore: 7, boardStyle: "goud", playedVariants: ["a", "b"] });
     expect(Object.keys(second.routes)).toHaveLength(1);
     expect(must(startRoute(second, belly, NOW, 0, false)).routeRuns[belly.routeId].free).toBe(true);
+  });
+  it("brons op variant a en daarna een foutloze variant b geeft goud, met één haltebord", () => {
+    const bronze = walk(city(sam), sam, { wrong: ["s2", "s4"] });
+    expect(bronze.routes[sam.routeId]).toMatchObject({ medal: "brons", bestScore: 3, playedVariants: ["a"] });
+    const gold = walk(bronze, sam, { seed: 1 });
+    expect(gold.routeRuns[sam.routeId]).toMatchObject({ variantId: "b" });
+    expect(gold.routeRuns[sam.routeId].free).toBeUndefined();
+    expect(Object.keys(gold.routes)).toEqual([sam.routeId]);
+    expect(gold.routes[sam.routeId]).toMatchObject({ medal: "goud", bestScore: 5, total: 5, boardStyle: "goud", playedVariants: ["a", "b"] });
+  });
+  it("variant b volgt dezelfde medailleregels", () => {
+    const b = (plan: Plan) => outcome(walk(city(sam), sam, { ...plan, seed: 1 }), sam);
+    expect(b({ wrong: ["s2", "s4"] })).toMatchObject({ score: 3, medal: "brons" });
+    expect(b({ wrong: ["s4"] })).toMatchObject({ score: 4, medal: "zilver" });
+    expect(b({ wrong: ["s2"] })).toMatchObject({ score: 4, medal: "brons", missedCritical: true });
+    expect(b({ assisted: ["s2"] })).toMatchObject({ score: 4, medal: "zilver" });
+  });
+  it("een antwoord uit variant a is in variant b fout, ook op de kritieke halte", () => {
+    let cur = must(startRoute(city(sam), sam, NOW, 1, false));
+    cur = { ...cur, routeRuns: { [sam.routeId]: { ...cur.routeRuns[sam.routeId], nodeId: "s2", visited: ["s1", "s2"] } } };
+    cur = must(answerNode(cur, sam, { bot: { kind: "hotspot", regionId: "femur.R" } }, false));
+    expect(cur.routeRuns[sam.routeId].firstChoices.s2.independent).toBe(false);
+    expect(outcome(cur, sam).missedCritical).toBe(true);
+  });
+  it("S4 toont bij elke optie een beweging met de juiste hoeken en neutrale namen", () => {
+    for (const [i, v] of sam.variants.entries()) {
+      const s4 = tasksOf(routeFor(sam, v.variantId)).find((n) => n.id === "s4")!;
+      for (const [t, grows] of [[s4.task, i === 0], [s4.remediation.task, i === 0]] as const) {
+        const step = t.steps[0];
+        if (step.kind !== "choice") throw new Error("geen keuzestap");
+        expect(step.options.map((o) => o.label)).toEqual(["Beweging A", "Beweging B", "Beweging C"]);
+        // De motion-hoek is de buiging: bij strekken loopt hij terug naar nul.
+        const fits = t.motions!.filter((m) => (grows ? m.knee[1] < m.knee[0] : m.knee[1] > m.knee[0])).map((m) => m.optionId);
+        expect(fits).toEqual(step.accepted);
+        for (const m of t.motions!) expect(m.description).not.toMatch(/strek|buig|flexie|extensie|kniehoek/i);
+      }
+    }
   });
   it("een gebruikte aanwijzing blijft na herladen tellen", () => {
     const n = tasksOf(sam)[0];
@@ -231,7 +322,7 @@ describe("Sam", () => {
     expect(outcome(walk(city(sam), sam, { assisted: ["s2"] }), sam)).toMatchObject({ score: 4, medal: "zilver", missedCritical: false });
   });
   it("vraagt nergens om een knop die er niet is", () => {
-    for (const r of routes) expect(strings(r).filter((t) => /draaifunctie|oriëntatielaag|aan en uit|vertraagd/i.test(t)), r.routeId).toEqual([]);
+    for (const r of played) expect(strings(r).filter((t) => /draaifunctie|oriëntatielaag|aan en uit|vertraagd/i.test(t)), r.routeId).toEqual([]);
   });
   it("herladen en verplaatsen bij elke stap veranderen niets", () => {
     let shift = 0;

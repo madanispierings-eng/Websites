@@ -14,6 +14,7 @@ import type { CitySceneHandle, CitySceneProps, SceneMode } from "../contracts";
 import { CityScene } from "../scene/CityScene";
 import { BuildingPanel } from "./BuildingPanel";
 import { BuildPanel } from "./BuildPanel";
+import { theBuilding } from "./names";
 import { nextActions, type NextAction } from "./next";
 import { Bar, Btn, Coin, coins, nf, Panel, PanelSize, plural } from "./parts";
 import { RouteScreen, PlazaPanel } from "./Plaza";
@@ -208,7 +209,7 @@ function Game({ city, showTestRoutes }: { city: Omit<ReadyCity, "content"> & { c
   };
 
   // Het paneel meldt zijn echte maat, zodat het gekozen gebouw in het vrije deel van de stad staat.
-  const inset = !panel ? { right: 0, bottom: fresh ? 250 : 72 } : wide ? { right: size.width + 20, bottom: 0 } : { right: 0, bottom: size.height };
+  const inset = !panel ? { right: 0, bottom: fresh ? 250 : !hideWelcome && actions.length ? 150 : 72 } : wide ? { right: size.width + 20, bottom: 0 } : { right: 0, bottom: size.height };
   const selected = panel && "id" in panel ? panel.id : panel?.kind === "academie" ? ACADEMY_ID : null;
   const routeShown = panel?.kind === "plein" && panel.route ? routes.list.find((r) => r.routeId === panel.route) : null;
   const inScreen = screen !== null;
@@ -238,12 +239,12 @@ function Game({ city, showTestRoutes }: { city: Omit<ReadyCity, "content"> & { c
 
         <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex flex-wrap items-start justify-between gap-2 p-2 md:p-4">
           <div className="min-w-0 flex-[2_1_6.5rem]"><div className="pointer-events-auto w-fit rounded-[12px] bg-(--stad-paper) px-3 py-2 md:px-4">
-            <h1 ref={heading} tabIndex={-1} className="line-clamp-3 hyphens-auto wrap-break-word outline-none font-[family-name:var(--font-fraunces)] text-[1.0625rem] leading-tight font-semibold md:text-[1.25rem]">{save.cityName}</h1>
+            <h1 ref={heading} tabIndex={-1} className="line-clamp-3 wrap-break-word outline-none font-[family-name:var(--font-fraunces)] text-[1rem] leading-tight font-semibold md:text-[1.25rem]">{save.cityName}</h1>
             {save.mode === "preview" && <p className="text-[0.875rem] leading-tight font-semibold whitespace-nowrap text-(--stad-fout)">Testinhoud</p>}
           </div></div>
           <div className="pointer-events-auto flex max-w-max min-w-0 flex-[1_1_11rem] items-stretch gap-3 rounded-[12px] bg-(--stad-paper) px-3 py-1 md:flex-initial">
             <p className="flex shrink-0 items-center gap-1.5 text-[1.0625rem] font-semibold tabular-nums"><Coin />{nf.format(save.balance)}<span className="sr-only"> munten</span></p>
-            {goal && <button type="button" onClick={() => setPanel({ kind: "bouwen", first: false, detail: goal })} className="min-h-11 w-28 min-w-0 rounded-[8px] text-left focus-visible:outline-3 focus-visible:outline-(--stad-action) md:w-44"><span className="mb-1 block truncate text-[0.875rem] leading-tight">{getBuilding(goal).title}</span><Bar value={save.balance} max={priceOf(goal)} label={`Gespaard voor ${getBuilding(goal).title}`} tone="coin" /></button>}
+            {goal && <button type="button" onClick={() => setPanel({ kind: "bouwen", first: false, detail: goal })} className="min-h-11 w-24 min-w-0 sm:w-28 rounded-[8px] text-left focus-visible:outline-3 focus-visible:outline-(--stad-action) md:w-44"><span className="mb-1 block truncate text-[0.875rem] leading-tight">{getBuilding(goal).title}</span><Bar value={save.balance} max={priceOf(goal)} label={`Gespaard voor ${theBuilding(getBuilding(goal).title)}`} tone="coin" /></button>}
           </div>
         </header>
 
@@ -256,10 +257,10 @@ function Game({ city, showTestRoutes }: { city: Omit<ReadyCity, "content"> & { c
         {sceneMode.kind === "plaats" && <PlaceBar save={save} mode={sceneMode} busy={busy} onRotate={() => setSceneMode({ ...sceneMode, rotation: sceneMode.rotation ? 0 : 1 })} onNext={() => cycleSpot()} onDistrict={cycleSpot} onConfirm={confirmPlace} onCancel={stopPlacing} />}
         {sceneMode.kind === "versier" && <DecorBar item={sceneMode.item} save={save} map={() => root.current?.querySelector<HTMLElement>(".sb") ?? null} onDone={stopPlacing} />}
 
-        <div className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-3 *:pointer-events-auto md:bottom-4 ${sceneMode.kind !== "bekijk" || (panel && !wide) ? "hidden" : ""}`}>
+        <div className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-3 *:pointer-events-auto md:bottom-4 ${sceneMode.kind !== "bekijk" || (panel && !wide) ? "hidden" : panel ? "md:max-xl:right-[27.625rem] md:max-xl:left-1" : ""}`}>
           {!panel && fresh && (
             <section aria-label="Welkom" className="mx-3 max-w-md rounded-[16px] bg-(--stad-paper) px-5 py-4">
-              <p className="font-[family-name:var(--font-fraunces)] text-[1.375rem] leading-tight font-semibold">Jij bouwt deze stad met wat je weet.</p>
+              <p className="font-[family-name:var(--font-fraunces)] text-[1.375rem] leading-tight font-semibold text-balance">Jij bouwt deze stad met wat je weet.</p>
               <p className="mt-1.5 text-[0.9375rem]">Begin in het Skeletmuseum. Elk bot dat je zelf herkent, levert munten op voor je volgende gebouw.</p>
               <div className="mt-3 flex gap-2"><Btn look="actie" className="flex-1" disabled={!content} onClick={() => { seenIntro(); practise(START_BUILDING); }}>Speel</Btn><Btn onClick={seenIntro}>Sla over</Btn></div>
             </section>
@@ -270,9 +271,9 @@ function Game({ city, showTestRoutes }: { city: Omit<ReadyCity, "content"> & { c
               <button type="button" aria-label="Verberg dit" onClick={() => { setHideWelcome(true); heading.current?.focus(); }} className="absolute top-2.5 right-2.5 grid size-11 place-items-center rounded-[10px] hover:bg-(--stad-paper-2) focus-visible:outline-3 focus-visible:outline-(--stad-action)"><svg viewBox="0 0 20 20" className="size-4" aria-hidden="true"><path d="M4.5 4.5l11 11m0-11l-11 11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></button>
             </section>
           )}
-          <nav aria-label="Stad" className="flex w-full flex-wrap bg-(--stad-paper) px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] md:w-auto md:max-w-[calc(100%-2rem)] md:rounded-[16px] md:p-1.5">
+          <nav aria-label="Stad" className="flex w-full flex-wrap bg-(--stad-paper) px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] md:w-auto md:max-w-full md:rounded-[16px] md:p-1.5">
             {([["Bouwen", openBuildBook, "bouwen"], ["Herhalen", () => setPanel({ kind: "herhalen" }), "herhalen"], ["Kaart", () => setPanel({ kind: "kaart" }), "kaart"], ["Profiel", () => setPanel({ kind: "profiel" }), "profiel"]] as const).map(([label, go, kind]) => (
-              <button key={label} type="button" disabled={!content} aria-pressed={panel?.kind === kind} onClick={go} className="relative min-h-14 flex-[1_1_20%] rounded-[10px] px-1.5 text-[1rem] font-semibold hover:bg-(--stad-paper-2) focus-visible:outline-3 focus-visible:outline-(--stad-action) aria-pressed:bg-(--stad-action-soft) md:min-h-12 md:flex-none md:px-5">
+              <button key={label} type="button" disabled={!content} aria-pressed={panel?.kind === kind} onClick={go} className={`relative min-h-14 flex-[1_1_20%] rounded-[10px] px-1.5 text-[1rem] font-semibold hover:bg-(--stad-paper-2) focus-visible:outline-3 focus-visible:outline-(--stad-action) aria-pressed:bg-(--stad-action-soft) md:min-h-12 md:flex-none ${panel ? "md:px-2 xl:px-5" : "md:px-5"}`}>
                 {label}{kind === "herhalen" && due > 0 && <span className="ml-1 text-[0.875rem] font-semibold text-(--stad-action)">{due}</span>}
               </button>
             ))}
@@ -354,7 +355,7 @@ function PlaceBar({ save, mode, busy, onRotate, onNext, onDistrict, onConfirm, o
         <select value={mode.spot?.districtId ?? "anatomie"} onChange={(e) => onDistrict(e.target.value)} className="h-11 min-w-0 flex-1 rounded-[10px] border-2 border-(--stad-paper-3) bg-white px-2 text-[1rem] font-normal">{districts.map((d) => <option key={d.id} value={d.id}>{d.title}{save.districts.includes(d.id) ? "" : " (nieuw, gratis)"}</option>)}</select></label>
         <Btn className="flex-1 md:flex-none" onClick={onNext}>Volgende kavel</Btn><Btn className="flex-1 md:flex-none" onClick={onRotate}>Draaien</Btn>
       </div>
-      <div className="mt-2 flex flex-wrap gap-2"><Btn className="flex-1" onClick={onCancel}>Annuleren</Btn><Btn look="actie" className="flex-[2_1_10rem]" disabled={Boolean(problem) || busy} onClick={onConfirm}>{mode.moving ? "Hier neerzetten" : `Bouwen voor ${nf.format(price)}`}</Btn></div>
+      <div className="mt-2 flex flex-wrap gap-2"><Btn className="flex-1" onClick={onCancel}>Annuleren</Btn><Btn look="actie" className="flex-[2_1_10rem]" disabled={Boolean(problem) || busy} onClick={onConfirm}>{mode.moving ? "Hier neerzetten" : `Bouwen voor ${coins(price)}`}</Btn></div>
     </section>
   );
 }
@@ -372,7 +373,7 @@ function DecorBar({ item, save, map, onDone }: { item: DecorationKind | "pad"; s
   return (
     <section aria-label="Versieren" className={barClass}>
       <h2 className="text-[1.0625rem] font-semibold">{DECOR_NAME[item]}</h2>
-      <p id="versieruitleg" className="mt-0.5 text-[0.9375rem]">{item === "pad" ? "Tik op gras om een pad te leggen. Nog een keer tikken haalt het weg." : `Tik op een vrij stuk gras. Straten en kavels blijven altijd vrij. Je hebt ${coins(save.balance)}.`} Er {save.decorations.length === 1 ? "staat" : "staan"} {plural(save.decorations.length, "versiering", "versieringen")} in je stad. Met het toetsenbord: kies een plek met de pijltjes, zet neer met Enter en stop met Escape.</p>
+      <p id="versieruitleg" className="mt-0.5 text-[0.9375rem]">{item === "boom" && save.freeTreeAvailable ? "Je eerste boom is gratis. " : ""}{item === "pad" ? "Tik op gras om een pad te leggen. Nog een keer tikken haalt het weg." : `Tik op een vrij stuk gras. Straten en kavels blijven altijd vrij. Je hebt ${coins(save.balance)}.`} {save.decorations.length > 0 && <>Er {save.decorations.length === 1 ? "staat" : "staan"} {plural(save.decorations.length, "versiering", "versieringen")} in je stad.</>}<span className="pointer-coarse:sr-only"> Met het toetsenbord: kies een plek met de pijltjes, zet neer met Enter en stop met Escape.</span></p>
       <Btn look="actie" className="mt-2 w-full" onClick={onDone}>Klaar</Btn>
     </section>
   );

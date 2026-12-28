@@ -164,25 +164,26 @@ export function FigureView({ figure, open, curves, reducedMotion, pin }: { figur
 /** Schuiven en knoppen bij de meetpunten: zelfde punten als in de grafiek, maar met toetsenbord en fijne stapjes. */
 export function CurveControls({ step, axis, draft, onDraft, result }: { step: CurveStep; axis: Figure["x"]; draft: Draft; onDraft?: (d: Draft) => void; result: CheckResult | null }) {
   const r = resolution(step, axis);
+  const withUnit = (text: string) => (axis.unit ? `${text} ${axis.unit}` : text);
   const set = (i: 0 | 1, v: number) => onDraft?.(i === 0 ? [snap(v, step, axis), draft[1]] : [draft[0], snap(v, step, axis)]);
   return (
     <div className="grid gap-3">
-      {onDraft && <p className={cn("text-sm", SOFT)}>{step.mode === "point" ? "Tik of sleep in de grafiek om het meetpunt te plaatsen." : "Sleep in de grafiek van begin tot eind, of tik beide punten aan."} Verfijnen kan met de schuif, de pijltjestoetsen of de knoppen. Stapgrootte {fmt(r)} {axis.unit}.</p>}
+      {onDraft && <p className={cn("text-sm", SOFT)}>{step.mode === "point" ? "Tik of sleep in de grafiek om het meetpunt te plaatsen." : "Sleep in de grafiek van begin tot eind, of tik beide punten aan."} Verfijnen kan met de schuif, de pijltjestoetsen of de knoppen. Stapgrootte {withUnit(fmt(r))}.</p>}
       {(step.mode === "point" ? ["Meetpunt"] : ["Begin", "Eind"]).map((title, n) => {
         const i = n as 0 | 1;
         const v = draft[i];
         return (
           <div key={title} className="grid grid-cols-[2.75rem_1fr_2.75rem] items-center gap-2">
-            <p className="col-span-3 flex justify-between"><span className="font-medium">{title}</span><span className="tabular-nums">{v === null ? "Nog niet geplaatst" : `${fmt(v)} ${axis.unit}`}</span></p>
+            <p className="col-span-3 flex justify-between"><span className="font-medium">{title}</span><span className="tabular-nums">{v === null ? "Nog niet geplaatst" : withUnit(fmt(v))}</span></p>
             {onDraft && <>
               <button type="button" className={cn(BTN_QUIET, "px-0 text-xl")} aria-label={`${title} eerder`} onClick={() => set(i, (v ?? axis.min) - r)}>−</button>
-              <input type="range" className="h-11 w-full accent-[var(--stad-action)]" aria-label={`${title}, ${nl(axis.label)}`} aria-valuetext={v === null ? "Nog niet geplaatst" : `${fmt(v)} ${axis.unit}`} min={axis.min} max={axis.max} step={r} value={v ?? axis.min} onChange={(e) => set(i, Number(e.target.value))} />
+              <input type="range" className="h-11 w-full accent-[var(--stad-action)]" aria-label={`${title}, ${nl(axis.label)}`} aria-valuetext={v === null ? "Nog niet geplaatst" : withUnit(fmt(v))} min={axis.min} max={axis.max} step={r} value={v ?? axis.min} onChange={(e) => set(i, Number(e.target.value))} />
               <button type="button" className={cn(BTN_QUIET, "px-0 text-xl")} aria-label={`${title} later`} onClick={() => set(i, (v ?? axis.min) + r)}>+</button>
             </>}
           </div>
         );
       })}
-      {result && <p className="text-[var(--stad-goed)]">Referentie (gearceerd): {step.mode === "point" ? `${fmt(step.target[0])} ${axis.unit}` : `${fmt(step.target[0])} tot ${fmt(step.target[1])} ${axis.unit}`}, speling {fmt(step.tolerance)} {axis.unit}.</p>}
+      {result && <p className="text-[var(--stad-goed)]">Referentie (gearceerd): {withUnit(step.mode === "point" ? fmt(step.target[0]) : `${fmt(step.target[0])} tot ${fmt(step.target[1])}`)} (± {fmt(step.tolerance)}).</p>}
     </div>
   );
 }

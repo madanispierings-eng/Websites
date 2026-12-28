@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { dossierOf, FACTS, lastReply, rankingOf, talksOf } from "@/components/city/ui/dossier";
-import { localize, regionNamer, targetName } from "@/components/city/ui/names";
+import { firstLawn } from "@/components/city/scene/geometry";
+import { localize, regionNamer, targetName, theBuilding } from "@/components/city/ui/names";
 import { nextActions } from "@/components/city/ui/next";
 import { lostRepeats, startPractical } from "@/components/city/ui/rounds";
 import { solution } from "@/components/city/task/text";
 import { buildContentIndex } from "@/lib/city/content";
 import { evaluate } from "@/lib/city/evaluate";
+import { decorationProblem } from "@/lib/city/map";
 import { loadPacks } from "@/lib/city/packs";
 import { advance, answerNode, startRoute } from "@/lib/city/routes";
 import { routes } from "@/lib/city/routes-data";
@@ -23,7 +25,7 @@ describe("namen", () => {
       const names = sided.map((t) => `${t.buildingId}:${targetName(t, lang)}`);
       expect(new Set(names).size).toBe(names.length);
     }
-    expect(targetName({ nameNl: "kuitbeen", nameLa: "Fibula", side: "R" }, "beide")).toBe("kuitbeen (Fibula), rechts");
+    expect(targetName({ nameNl: "kuitbeen", nameLa: "Fibula", side: "R" }, "beide")).toBe("kuitbeen (fibula), rechts");
     expect(regionNamer(real, "la")("fibula.L")).toMatch(/, links$/);
   });
   it("toont foutuitleg en goed antwoord in de gekozen taal", () => {
@@ -71,6 +73,21 @@ describe("ronden", () => {
     expect(real.questions.get(round.slots[0].questionId)!.steps.length).toBeGreaterThan(1);
     expect(real.targets.get(round.slots[0].targetId)!.regionId).toBe("skelet.4");
     expect(startPractical(save, { ...ctx }, filter).ok).toBe(false);
+  });
+  it("zet het juiste lidwoord voor een gebouw en geen lidwoord voor een vakgebied", () => {
+    expect(["Skeletmuseum", "Spierarena", "Medische bibliotheek", "Klinisch laboratorium", "Nierfilter", "Hematologie"].map(theBuilding))
+      .toEqual(["het Skeletmuseum", "de Spierarena", "de Medische bibliotheek", "het Klinisch laboratorium", "het Nierfilter", "Hematologie"]);
+  });
+  it("wijst een nieuwe speler alleen naar het Skeletmuseum", () => {
+    const { ctx, content, save } = world();
+    const fresh = { ...save, sessions: {}, progress: {} };
+    expect(nextActions(fresh, content, ctx.now, null)).toEqual([{ kind: "oefenen", buildingId: "skelet", label: "Begin in het Skeletmuseum" }]);
+  });
+  it("laat de tegelaanwijzer op een vrij stuk gras beginnen", () => {
+    const { save } = world();
+    for (const d of ["anatomie", "fundamenten"]) expect(decorationProblem(save, d, firstLawn(save, d))).toBeNull();
+    const { tile } = save.buildings.skelet, at = firstLawn(save, "anatomie", { col: tile.col - 1, row: tile.row - 1 });
+    expect(at.col < tile.col - 4 || at.row < tile.row - 4 || at.col > tile.col + 2 || at.row > tile.row + 2).toBe(true);
   });
   it("biedt na de eerste ronde altijd een volgende stap aan, met de fouten voorop", () => {
     const { ctx, content, save } = world();

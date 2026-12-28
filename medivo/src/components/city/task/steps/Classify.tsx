@@ -42,7 +42,7 @@ export function ClassifyStepView({ step, value, onChange, order, disabled, resul
     if (disabled) return (
       <li key={i.id} className={cn(TILE, "px-3 py-2", result && (good ? GOED : FOUT))}>
         {nl(i.label)}
-        {result && <span className="block"><Mark good={good}>{good ? "Juist" : `Hoort bij ${step.accepted[i.id].map(binLabel).join(" of ")}`}</Mark></span>}
+        {result && <span className="block"><Mark good={good}>{good ? "Juist" : `Hoort bij ${step.accepted[i.id].map((b) => `“${binLabel(b)}”`).join(" of ")}`}</Mark></span>}
       </li>
     );
     return (
@@ -55,7 +55,7 @@ export function ClassifyStepView({ step, value, onChange, order, disabled, resul
 
   return (
     <div ref={root} className="grid gap-4" aria-labelledby={labelledBy} role="group">
-      {!disabled && <p className={cn("text-sm", SOFT)}>Tik een kaart aan en daarna het vak, of sleep de kaart. Nog {loose.length} van {items.length} te leggen.</p>}
+      {!disabled && <p className={cn("text-sm", SOFT)}>Tik een kaart aan en daarna het vak, of sleep de kaart. {loose.length ? `Nog ${loose.length} van ${items.length} te leggen.` : "Alle kaarten liggen in een vak."}</p>}
       {!disabled && loose.length > 0 && (
         <ul data-drop={-1} className="grid gap-2 rounded-[10px] bg-[var(--stad-paper-2)] p-3 @xl:grid-cols-2 @4xl:grid-cols-3">{loose.map(card)}</ul>
       )}
@@ -64,13 +64,13 @@ export function ClassifyStepView({ step, value, onChange, order, disabled, resul
           const inside = items.filter((i) => bins[i.id] === b.id);
           const title = nl(b.label);
           return (
-            <div key={b.id} data-drop={n} className={cn("min-w-0 p-3", look === "bord" ? "min-h-36 border-[var(--stad-kade)] bg-[var(--stad-ivoor)] outline outline-1 outline-[var(--stad-kade)]" : "rounded-[10px] border border-[var(--stad-kade)] bg-[var(--stad-paper-2)]", look === "vakken" && "min-h-36", look === "overdracht" && "grid grid-cols-[2.5rem_1fr] gap-3", drag?.over === n && "bg-[var(--stad-action-soft)]")}>
+            <div key={b.id} data-drop={n} className={cn("min-w-0 p-3", look === "bord" ? "@md:min-h-36 border-[var(--stad-kade)] bg-[var(--stad-ivoor)] outline outline-1 outline-[var(--stad-kade)]" : "rounded-[10px] border border-[var(--stad-kade)] bg-[var(--stad-paper-2)]", look === "vakken" && "@md:min-h-36", look === "overdracht" && "grid grid-cols-[2.5rem_1fr] gap-3", drag?.over === n && "bg-[var(--stad-action-soft)]")}>
               {look === "overdracht" && <span aria-hidden className="text-3xl font-semibold leading-none text-[var(--stad-action)]">{n < 4 && title.charAt(0)}</span>}
               <div className="grid content-start gap-2">
                 <p className="font-medium">{title}</p>
                 {inside.length > 0 && <ul className="grid gap-2">{inside.map(card)}</ul>}
                 {!disabled && held && bins[held] !== b.id && <button type="button" className={cn(BTN_QUIET, "border-[var(--stad-action)]")} aria-label={`Leg de gekozen kaart in ${title}`} onClick={() => press(held, b.id)}>Leg hier</button>}
-                {!held && inside.length === 0 && <p className={cn("text-sm", SOFT)}>Nog leeg</p>}
+                {!held && inside.length === 0 && <p className={cn("text-sm", SOFT)}>{disabled ? "Geen kaarten" : "Nog leeg"}</p>}
               </div>
             </div>
           );

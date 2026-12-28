@@ -1,5 +1,7 @@
 import type { RouteDefinition } from "../routes";
 import type { GraphStep } from "../types";
+import { daniB, noorB } from "./second-body";
+import { imaniB, jipB, louB, robinB } from "./second-process";
 import { chain, choice, classify, count, each, hotspot, introduction, multi, order, predict, sides, task } from "./build";
 
 const kneePartners: GraphStep = {
@@ -14,7 +16,7 @@ const kneePartners: GraphStep = {
 };
 
 const noor = introduction({
-  routeId: "wat-beweegt-daar", title: "Wat beweegt daar?", complaint: "Weten hoe een knie beweegt",
+  routeId: "wat-beweegt-daar", title: "Wat beweegt daar?", complaint: "Weten hoe een knie beweegt", theme: "Bewegen", level: 1, second: noorB,
   requiredBuildings: ["skelet", "gewricht"],
   patient: { name: "Noor", age: 26, opening: "Ik buig mijn knie de hele dag, maar ik heb geen idee wat daarbinnen beweegt." },
   objectives: [{ id: "n1", label: "Botten rond de knie aanwijzen" }, { id: "n2", label: "Gewrichtspartners verbinden" }, { id: "n3", label: "Bewegingsrichting kiezen" }, { id: "n4", label: "Bouw en taak koppelen" }, { id: "n5", label: "Kort uitleggen aan Noor" }],
@@ -107,7 +109,7 @@ const noor = introduction({
 });
 
 const dani = introduction({
-  routeId: "achter-de-ribben", title: "Achter de ribben", complaint: "Zien wat er onder een rib ligt",
+  routeId: "achter-de-ribben", title: "Achter de ribben", complaint: "Zien wat er onder een rib ligt", theme: "Bouw van het lichaam", level: 1, second: daniB,
   requiredBuildings: ["skelet", "organen"],
   patient: { name: "Dani", age: 20, opening: "In de anatomieles tikte de docent op een rib en vroeg wat erachter ligt. Ik wist het niet." },
   objectives: [{ id: "d1", label: "Een rib tellen" }, { id: "d2", label: "Orgaan achter de ribben vinden" }, { id: "d3", label: "Links en rechts in een doorsnede" }, { id: "d4", label: "Van voor naar achter ordenen" }, { id: "d5", label: "Kort uitleggen aan Dani" }],
@@ -203,7 +205,7 @@ const dani = introduction({
 });
 
 const jip = introduction({
-  routeId: "nooit-helemaal-klaar", title: "Nooit helemaal klaar", complaint: "Begrijpen hoe bot zich vernieuwt",
+  routeId: "nooit-helemaal-klaar", title: "Nooit helemaal klaar", complaint: "Begrijpen hoe bot zich vernieuwt", theme: "Processen in het lichaam", level: 2, second: jipB,
   requiredBuildings: ["skelet", "cel"],
   patient: { name: "Jip", age: 23, opening: "In een folder staat dat mijn skelet steeds vernieuwd wordt. Hoe kan dat, als bot zo hard is?" },
   objectives: [{ id: "j1", label: "De plek op het skelet vinden" }, { id: "j2", label: "Botcellen en taken koppelen" }, { id: "j3", label: "Vernieuwing op volgorde zetten" }, { id: "j4", label: "Een verandering voorspellen" }, { id: "j5", label: "Kort uitleggen aan Jip" }],
@@ -294,7 +296,7 @@ const jip = introduction({
 });
 
 const imani = introduction({
-  routeId: "stabiel-door-bijsturen", title: "Stabiel door bijsturen", complaint: "Begrijpen hoe het lichaam iets constant houdt",
+  routeId: "stabiel-door-bijsturen", title: "Stabiel door bijsturen", complaint: "Begrijpen hoe het lichaam iets constant houdt", theme: "Processen in het lichaam", level: 2, second: imaniB,
   requiredBuildings: ["skelet", "fysio"],
   patient: { name: "Imani", age: 25, opening: "Ik lees dat het calcium in je bloed steeds bijna gelijk blijft. Wie regelt dat eigenlijk?" },
   objectives: [{ id: "i1", label: "Taken van het skelet herkennen" }, { id: "i2", label: "Onderdelen van een regelkring" }, { id: "i3", label: "De verandering voorspellen" }, { id: "i4", label: "De kring op volgorde zetten" }, { id: "i5", label: "Kort uitleggen aan Imani" }],
@@ -385,7 +387,7 @@ const imani = introduction({
 });
 
 const robin = introduction({
-  routeId: "een-woord-in-het-verslag", title: "Een woord in het verslag", complaint: "Een plaatsaanduiding begrijpen",
+  routeId: "een-woord-in-het-verslag", title: "Een woord in het verslag", complaint: "Een plaatsaanduiding begrijpen", theme: "Taal en cijfers", level: 1, second: robinB,
   requiredBuildings: ["skelet", "taal"],
   patient: { name: "Robin", age: 22, opening: "Ik oefen met een verzonnen verslag. Er staat \"distaal\" en \"lateraal\" en ik weet niet waar ik moet kijken." },
   objectives: [{ id: "r1", label: "De duimzijde vinden" }, { id: "r2", label: "Richtingswoorden vertalen" }, { id: "r3", label: "Een botnaam vertalen" }, { id: "r4", label: "De plek uit het verslag aanwijzen" }, { id: "r5", label: "Kort uitleggen aan Robin" }],
@@ -478,7 +480,7 @@ const robin = introduction({
 
 const card = "Voorlichtingskaart (verzonnen cijfers): \"Wij volgden 400 sporters gedurende één seizoen. 60 van hen kregen een letsel, ieder precies één. Van die letsels zat 45% in het been, 40% in arm of schouder en 15% in romp of hoofd.\"";
 const lou = introduction({
-  routeId: "procent-van-wat", title: "Procent van wat?", complaint: "Een voorlichtingskaart over letsels lezen",
+  routeId: "procent-van-wat", title: "Procent van wat?", complaint: "Een voorlichtingskaart over letsels lezen", theme: "Taal en cijfers", level: 2, second: louB,
   requiredBuildings: ["skelet", "stat"],
   patient: { name: "Lou", age: 28, opening: "Op deze kaart staat dat 40% een letsel aan arm of schouder heeft. Moet bijna de helft van mijn team zich dan zorgen maken?" },
   objectives: [{ id: "l1", label: "Letsels aan een lichaamsdeel koppelen" }, { id: "l2", label: "De noemer kiezen" }, { id: "l3", label: "Het absolute aantal berekenen" }, { id: "l4", label: "Het aandeel van de hele groep" }, { id: "l5", label: "Kort uitleggen aan Lou" }],

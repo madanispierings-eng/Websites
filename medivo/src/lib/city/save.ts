@@ -4,6 +4,9 @@ import { layoutOf } from "./map";
 import { REVIEW_DAYS } from "./review";
 import type { ContentMode, ModeId, OwnedBuilding, Result, RewardState, Save } from "./types";
 
+/** Langste klok van een Oefenmix. */
+export const MAX_CLOCK_MINUTES = 180;
+
 export const emptyReward = (buildingId: string): RewardState => ({
   buildingId, paidKnowledgeEntitlement: 0, routeAchievedAt: null, routeVia: null, perfectExamAt: null, bestExam: null, spacedReviewPassedAt: null,
 });
@@ -46,7 +49,9 @@ const response = z.record(z.string(), z.discriminatedUnion("kind", [
 ]));
 const side = z.enum(["L", "R"]).nullable();
 const session = z.object({
-  id: z.string(), type: z.enum(["oefenen", "fouten", "herhalen", "mix", "proeve", "praktijk"]), buildingIds: z.array(building).min(1), edition: z.record(z.string(), z.string()),
+  id: z.string(), type: z.enum(["oefenen", "fouten", "herhalen", "mix", "proeve", "praktijk"]),
+  feedback: z.literal("achteraf").optional(), clock: z.object({ minutes: z.number().int().min(1).max(MAX_CLOCK_MINUTES), leftMs: count }).refine((c) => c.leftMs <= c.minutes * 60_000, "klok klopt niet").optional(),
+  buildingIds: z.array(building).min(1), edition: z.record(z.string(), z.string()),
   filter: z.object({ buildingIds: z.array(building), scopes: texts, side, onlyNew: z.boolean().optional(), modeId: z.custom<ModeId>((m) => typeof m === "string" && /^(0[1-9]|1[0-8])$/.test(m)).optional(), targetIds: texts.optional() }),
   seed: z.number(),
   slots: z.array(z.object({ slotId: z.string(), buildingId: building, questionId: z.string(), questionVersion: z.number(), targetId: z.string(), optionOrder: z.record(z.string(), texts), isCorrection: z.boolean(), corrects: z.string().optional() })),
@@ -54,10 +59,11 @@ const session = z.object({
   partial: z.object({ slotId: z.string(), response, lockedSteps: texts, assisted: z.boolean() }).nullable(),
   cursor: count, status: z.enum(["actief", "gepauzeerd", "ingeleverd", "geannuleerd"]), startedAt: date, savedAt: date,
   result: z.object({
-    correct: count, total: count, recovered: count, stillWrong: count, assisted: count, coins: count, perfectExam: z.boolean(),
+    correct: count, total: count, unanswered: count.optional(), recovered: count, stillWrong: count, assisted: count, coins: count, perfectExam: z.boolean(),
     payouts: z.array(z.object({ buildingId: building, newTargets: texts, repeatTargets: texts, knowledgeCoins: count, repeatCoins: count, topUp: count, routeAchieved: z.boolean(), levelBefore: level, levelAfter: level })),
   }).nullable(),
-}).refine((s) => s.status !== "ingeleverd" || s.result, "uitslag ontbreekt");
+}).refine((s) => s.status !== "ingeleverd" || s.result, "uitslag ontbreekt")
+  .refine((s) => (s.feedback ? s.type === "mix" && !s.partial?.assisted && s.slots.every((x) => !x.isCorrection) : !s.clock), "oefenmix klopt niet");
 const keyed = <T,>(map: Record<string, T>, id: (x: T) => string) => Object.entries(map).every(([key, x]) => id(x) === key);
 const medal = z.enum(["brons", "zilver", "goud"]);
 

@@ -85,3 +85,13 @@ describe("herhaalplanning", () => {
     expect(new Set(picked.map((t) => t.id)).size).toBe(10);
   });
 });
+
+describe("typen zoals het spel het schrijft", () => {
+  const step: TaskStep = { id: "n", kind: "text", prompt: "Naam", accepted: ["kleine hersenen", "cerebellum"], errors: {} };
+  it("keurt 'Nederlands (Latijn)' goed als beide namen kloppen, anders niet", () => {
+    const passed = (text: string) => checkStep(step, { kind: "text", text }).passed;
+    expect(passed("kleine hersenen (cerebellum)")).toBe(true);
+    expect(passed("kleine hersenen (cerebrum)")).toBe(false);
+    expect(passed("cerebellum")).toBe(true);
+  });
+});

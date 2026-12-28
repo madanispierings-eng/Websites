@@ -1,6 +1,6 @@
 import { districtTitle } from "@/lib/city/catalog";
 import { FIRST_PURCHASE_FLOOR } from "@/lib/city/economy";
-import { decorationProblem, DISTRICT_SIZE, freeSpots, layoutOf, project, tileAt, type Tile } from "@/lib/city/map";
+import { PLOT_SIZE, decorationProblem, DISTRICT_SIZE, freeSpots, layoutOf, project, tileAt, type Tile } from "@/lib/city/map";
 import type { Save } from "@/lib/city/types";
 
 export type Pt = [number, number];
@@ -147,6 +147,15 @@ export function entrance(districtId: string, spot: Tile): { at: Pt; street: Pt }
     { probe: [c + 1, r - 1], at: [c + 1.5, r], street: [c + 1.5, r - 0.5] }, { probe: [c - 1, r + 1], at: [c, r + 1.5], street: [c - 0.5, r + 1.5] },
   ];
   return options.find((o) => "rpq".includes(tileAt(districtId, { col: o.probe[0], row: o.probe[1] }) ?? "x")) ?? options[0];
+}
+
+/** Vrij stuk gras het dichtst bij een plek, en niet verscholen achter een gebouw: daar begint de tegelaanwijzer. */
+export function firstLawn(save: Save, districtId: string, near: Tile = { col: 11, row: 11 }): Tile {
+  const { academy } = layoutOf(districtId), blocks = Object.values(save.buildings).filter((b) => b.districtId === districtId).map((b) => b.tile), away = (t: Tile) => Math.hypot(t.col - near.col, t.row - near.row);
+  const behind = (t: Tile, b: Tile, height: number) => [t.col - b.col, t.row - b.row].every((d) => d >= -height && d < PLOT_SIZE);
+  const hidden = (t: Tile) => (!!academy && behind(t, academy, 6)) || blocks.some((b) => behind(t, b, 4));
+  const all = Array.from({ length: DISTRICT_SIZE ** 2 }, (_, i) => ({ col: i % DISTRICT_SIZE, row: Math.floor(i / DISTRICT_SIZE) }));
+  return all.filter((t) => !hidden(t) && !decorationProblem(save, districtId, t)).sort((a, b) => away(a) - away(b))[0] ?? near;
 }
 
 /** Wat een schermlezer hoort als de tegelaanwijzer met de pijltjes verschuift. */

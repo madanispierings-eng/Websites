@@ -3,9 +3,9 @@ import { examReadiness, isPlayable, type ContentIndex } from "./content";
 import { factorOf, FIRST_PURCHASE_FLOOR, knowledgeEntitlement, MIN_ROUND_FOR_REPEATS } from "./economy";
 import { evaluate } from "./evaluate";
 import { coverageOf, knownTargets, reachableLevel, SPACED_DAYS } from "./knowledge";
-import { rng } from "./random";
+import { rng, shuffle } from "./random";
 import { emptyProgress, recordAttempt } from "./review";
-import { emptyReward } from "./save";
+import { emptyReward, MAX_CLOCK_MINUTES } from "./save";
 import { makeSlot, pickExamQuestions, pickPracticeTargets, pickQuestion, targetsInFilter } from "./selection";
 import type { BuildingPayout, LearningTarget, LedgerEntry, Question, Result, RoundFilter, RoundType, Save, Session, SessionResult, Slot, TaskResponse } from "./types";
 
@@ -13,8 +13,11 @@ export interface Ctx { content: ContentIndex; now: string; id: () => string; see
 
 export const EXAM_BLOCK = 20;
 const KEEP_SESSIONS = 40;
+const NO_HELP = "In deze ronde kun je geen aanwijzing gebruiken.";
 const NO_TEXT = "Voor deze selectie bestaat nog geen tekstvariant. Zet beeldvragen aan bij Profiel.";
 const fail = (error: string): { ok: false; error: string } => ({ ok: false, error });
+/** Proeve en Oefenmix: geen hulp en geen herkansing, het oordeel volgt pas na inleveren. */
+const judgedLater = (s: Session) => s.type === "proeve" || s.feedback === "achteraf";
 const isOpen = (s: Session | undefined) => s?.status === "actief" || s?.status === "gepauzeerd";
 
 /** De vraag zoals hij getrokken is. Een andere versie geldt als vervallen: een oud antwoord past niet bij een nieuwe sleutel. */
@@ -43,10 +46,13 @@ export function splitEvenly(total: number, available: number[]): number[] {
   return out;
 }
 
-export function startRound(save: Save, ctx: Ctx, input: { type: Exclude<RoundType, "proeve">; filter: RoundFilter; count: number }): Result {
-  const { filter, type } = input;
+/** Een mix met `feedback: "achteraf"` is een Oefenmix; alleen die mag één gebouw en een klok (in minuten) hebben. */
+export function startRound(save: Save, ctx: Ctx, input: { type: Exclude<RoundType, "proeve">; filter: RoundFilter; count: number; feedback?: "achteraf"; clock?: number }): Result {
+  const { filter, type, feedback, clock } = input;
+  if (feedback && type !== "mix") return fail("Uitslag achteraf kan alleen in een Oefenmix.");
+  if (clock !== undefined && (!feedback || !Number.isInteger(clock) || clock < 1 || clock > MAX_CLOCK_MINUTES)) return fail("Deze klok kan niet bij deze ronde.");
   if (filter.buildingIds.some((b) => !save.buildings[b])) return fail("Dit gebouw staat nog niet in je stad.");
-  if (type === "mix" && (filter.buildingIds.length < 2 || filter.buildingIds.length > 5)) return fail("Kies twee tot vijf gebouwen voor een mix.");
+  if (type === "mix" && (filter.buildingIds.length < (feedback ? 1 : 2) || filter.buildingIds.length > 5)) return fail(feedback ? "Kies één tot vijf gebouwen voor een Oefenmix." : "Kies twee tot vijf gebouwen voor een mix.");
   const seed = ctx.seed();
   const candidates = targetsInFilter(ctx.content, filter, save);
   let picked: LearningTarget[];
@@ -54,6 +60,8 @@ export function startRound(save: Save, ctx: Ctx, input: { type: Exclude<RoundTyp
     const groups = filter.buildingIds.map((b) => candidates.filter((t) => t.buildingId === b));
     const shares = splitEvenly(input.count, groups.map((g) => g.length));
     picked = groups.flatMap((g, i) => pickPracticeTargets(save, g, shares[i], type, ctx.now, seed + i));
+    // Door elkaar, zodat een aflopende klok niet steeds hetzelfde gebouw treft.
+    if (feedback) picked = shuffle(picked, rng(seed ^ 0x2545f491));
   } else picked = pickPracticeTargets(save, candidates, input.count, type, ctx.now, seed);
   if (!picked.length && save.settings.textOnly && targetsInFilter(ctx.content, filter, { ...save, settings: { ...save.settings, textOnly: false } }).length) return fail(NO_TEXT);
   if (!picked.length) return fail(type === "herhalen" ? "Er staat nu niets klaar om te herhalen." : type === "fouten" ? "Je foutenlijst is leeg voor deze selectie." : "Er zijn geen vragen in deze selectie.");
@@ -67,7 +75,10 @@ export function startRound(save: Save, ctx: Ctx, input: { type: Exclude<RoundTyp
     if (q) slots.push(makeSlot(q, `${id}:${slots.length}`, random));
   }
   if (!slots.length) return fail(NO_TEXT);
-  return { ok: true, value: activate({ ...save, freeTreeAvailable: save.freeTreeAvailable }, makeSession(ctx, id, type, filter, seed, slots)) };
+  const session = makeSession(ctx, id, type, filter, seed, slots);
+  if (feedback) session.feedback = feedback;
+  if (clock !== undefined) session.clock = { minutes: clock, leftMs: clock * 60_000 };
+  return { ok: true, value: activate({ ...save, freeTreeAvailable: save.freeTreeAvailable }, session) };
 }
 
 function makeSession(ctx: Ctx, id: string, type: RoundType, filter: RoundFilter, seed: number, slots: Slot[]): Session {
@@ -102,6 +113,18 @@ export function pauseSession(save: Save, ctx: Ctx, sessionId: string): Result {
   if (!isOpen(s)) return fail("Deze ronde is al afgesloten.");
   return { ok: true, value: { ...save, sessions: { ...save.sessions, [s.id]: { ...s, status: "gepauzeerd", savedAt: ctx.now } }, activeSessionId: save.activeSessionId === s.id ? null : save.activeSessionId } };
 }
+/**
+ * Bewaart de resterende tijd die het scherm meldt. De klok loopt nooit terug, ook niet met twee tabbladen, en tijd
+ * waarin de ronde dicht is telt niet mee. Op nul wordt de ronde meteen ingeleverd met wat er beantwoord is.
+ */
+export function tickClock(save: Save, ctx: Ctx, sessionId: string, leftMs: number): Result {
+  const s = save.sessions[sessionId];
+  if (!isOpen(s) || !s.clock || !Number.isFinite(leftMs)) return { ok: true, value: save };
+  const left = Math.min(s.clock.leftMs, Math.max(0, Math.round(leftMs)));
+  if (left === s.clock.leftMs && left > 0) return { ok: true, value: save };
+  const next = { ...save, sessions: { ...save.sessions, [s.id]: { ...s, clock: { ...s.clock, leftMs: left }, savedAt: ctx.now } } };
+  return left > 0 ? { ok: true, value: next } : completeSession(next, ctx, s.id);
+}
 /** Bewust stoppen zonder beloning. */
 export function cancelSession(save: Save, ctx: Ctx, sessionId: string): Result {
   const s = save.sessions[sessionId];
@@ -114,6 +137,7 @@ export function cancelSession(save: Save, ctx: Ctx, sessionId: string): Result {
 export function savePartial(save: Save, ctx: Ctx, sessionId: string, partial: Session["partial"]): Result {
   const s = save.sessions[sessionId];
   if (!isOpen(s) || !partial || s.attempts[partial.slotId]) return { ok: true, value: save };
+  if (partial.assisted && s.feedback) return fail(NO_HELP);
   const old = s.partial?.slotId === partial.slotId ? s.partial : null;
   const response = { ...partial.response };
   for (const step of old?.lockedSteps ?? []) response[step] = old!.response[step];
@@ -128,17 +152,19 @@ export function answerSlot(save: Save, ctx: Ctx, input: { sessionId: string; slo
   const index = s.slots.findIndex((x) => x.slotId === input.slotId);
   if (index < 0) return fail("Deze opdracht hoort niet bij de ronde.");
   if (s.attempts[input.slotId]) return { ok: true, value: save };
+  if (s.clock?.leftMs === 0) return fail("De tijd is om. Lever je ronde in.");
+  if (input.assisted && s.feedback) return fail(NO_HELP);
   const slot = s.slots[index];
   const question = questionOf(ctx.content, slot);
   if (!question) return fail("Deze opdracht bestaat niet meer. Vervang hem om verder te gaan.");
   const response = { ...input.response };
   if (s.partial?.slotId === slot.slotId) for (const step of s.partial.lockedSteps) response[step] = s.partial.response[step];
-  const assisted = s.type !== "proeve" && (input.assisted || (s.partial?.slotId === slot.slotId && s.partial.assisted));
+  const assisted = !judgedLater(s) && (input.assisted || (s.partial?.slotId === slot.slotId && s.partial.assisted));
   const { verdict } = evaluate(question, response, { assisted });
   const attempts = { ...s.attempts, [slot.slotId]: { slotId: slot.slotId, response, verdict, assisted, skipped: Boolean(input.skipped), at: ctx.now } };
 
   let slots = s.slots;
-  if (s.type !== "proeve" && !slot.isCorrection && verdict === "fout") {
+  if (!judgedLater(s) && !slot.isCorrection && verdict === "fout") {
     const random = rng(s.seed + index * 7919);
     const variant = pickQuestion(ctx.content, slot.targetId, { avoid: [slot.questionId], textOnly: save.settings.textOnly, random });
     if (variant) {
@@ -195,7 +221,7 @@ export function completeSession(save: Save, ctx: Ctx, sessionId: string): Result
   const first = s.slots.filter((x) => !x.isCorrection);
   const answered = first.filter((x) => s.attempts[x.slotId]);
   if (s.type === "proeve" && answered.length < first.length) return fail(`Nog ${first.length - answered.length} vragen te gaan voordat je kunt inleveren.`);
-  if (!answered.length) return fail("Beantwoord eerst een vraag.");
+  if (!answered.length && s.clock?.leftMs !== 0) return fail("Beantwoord eerst een vraag.");
 
   let next: Save = { ...save, progress: { ...save.progress }, rewards: { ...save.rewards }, buildings: { ...save.buildings } };
   const payouts: BuildingPayout[] = [];
@@ -268,7 +294,8 @@ export function completeSession(save: Save, ctx: Ctx, sessionId: string): Result
   const recoveredIds = new Set(s.slots.filter((x) => x.isCorrection && s.attempts[x.slotId]?.verdict === "zelfstandig").map((x) => x.corrects));
   const result: SessionResult = {
     correct: answered.filter((x) => s.attempts[x.slotId].verdict === "zelfstandig").length,
-    total: answered.length,
+    total: s.feedback ? first.length : answered.length,
+    ...(s.feedback ? { unanswered: first.length - answered.length } : {}),
     recovered: wrong.filter((x) => recoveredIds.has(x.slotId)).length,
     stillWrong: wrong.filter((x) => !recoveredIds.has(x.slotId)).length,
     assisted: answered.filter((x) => s.attempts[x.slotId].verdict === "met-hulp").length,
@@ -279,6 +306,24 @@ export function completeSession(save: Save, ctx: Ctx, sessionId: string): Result
   const active = save.activeSessionId === s.id ? null : save.activeSessionId;
   next = { ...activate(next, done), activeSessionId: active };
   return { ok: true, value: next };
+}
+
+export interface PartTally { buildingId: string; scope: string; title: string; correct: number; unanswered: number; total: number }
+/** Uitsplitsing van een Oefenmix per onderdeel; niet beantwoorde vragen staan apart. */
+export function partTally(s: Session, c: ContentIndex): PartTally[] {
+  const out = new Map<string, PartTally>();
+  for (const slot of s.slots) {
+    const t = c.targets.get(slot.targetId);
+    const a = s.attempts[slot.slotId];
+    if (!t || slot.isCorrection || a?.verdict === "onbeoordeelbaar") continue;
+    const scope = `part:${t.buildingId}:${t.part}`;
+    const p = out.get(scope) ?? { buildingId: t.buildingId, scope, title: t.partTitle, correct: 0, unanswered: 0, total: 0 };
+    p.total++;
+    if (!a) p.unanswered++;
+    else if (a.verdict === "zelfstandig") p.correct++;
+    out.set(scope, p);
+  }
+  return [...out.values()].sort((a, b) => s.buildingIds.indexOf(a.buildingId) - s.buildingIds.indexOf(b.buildingId) || a.title.localeCompare(b.title, "nl"));
 }
 
 export { isPlayable };

@@ -1,6 +1,6 @@
 import { fillLanguage } from "@/lib/city/packs/skelet/language";
-import { factsOf, fillFacts, type RouteDefinition } from "@/lib/city/routes";
-import type { Language, RouteRun } from "@/lib/city/types";
+import { factsOf, fillFacts, missingBuildings, type RouteDefinition } from "@/lib/city/routes";
+import type { Language, RouteRun, Save } from "@/lib/city/types";
 
 export interface FactInfo { label: string; unit?: string; source: "verteld" | "vastgesteld" }
 const told = (label: string): FactInfo => ({ label, source: "verteld" });
@@ -52,4 +52,35 @@ export function lastReply(route: RouteDefinition, run: RouteRun): string | null 
   if (n?.kind !== "gesprek") return null;
   const c = n.choices.find((x) => x.id === last.choice);
   return c?.next === run.nodeId ? c.reply ?? null : null;
+}
+
+// --- De lijst op het plein ---------------------------------------------------
+export const LEVELS = { 1: "Instap", 2: "Gemiddeld", 3: "Pittig" } as const;
+/** Speelduur, op de ruimste schatting van een route. */
+export const LENGTHS = { kort: { label: "Tot 5 minuten", fits: (max: number) => max <= 5 }, middel: { label: "6 tot 12 minuten", fits: (max: number) => max > 5 && max <= 12 }, lang: { label: "Langer dan 12 minuten", fits: (max: number) => max > 12 } } as const;
+export interface RouteFilter { theme?: string; level?: string; length?: string; building?: string; now?: boolean; kept?: boolean }
+
+/** Bewaarde routes staan bij de onthouden keuzes per plek; het plein heeft daar zelf geen andere keuzes. */
+const KEPT = "plein.bewaard";
+export const keptRoutes = (save: Save): string[] => save.settings.lastFilter[KEPT] ?? [];
+export function toggleKept(save: Save, routeId: string): Save {
+  const kept = keptRoutes(save);
+  return { ...save, settings: { ...save.settings, lastFilter: { ...save.settings.lastFilter, [KEPT]: kept.includes(routeId) ? kept.filter((id) => id !== routeId) : [...kept, routeId] } } };
+}
+
+export function filterRoutes(routes: RouteDefinition[], save: Save, f: RouteFilter): RouteDefinition[] {
+  const kept = keptRoutes(save);
+  return routes.filter((r) => (!f.theme || r.theme === f.theme) && (!f.level || String(r.level) === f.level) && (!f.length || LENGTHS[f.length as keyof typeof LENGTHS].fits(r.minutes[1]))
+    && (!f.building || r.requiredBuildings.includes(f.building)) && (!f.now || !missingBuildings(save, r).length) && (!f.kept || kept.includes(r.routeId)));
+}
+
+/** Alleen keuzes die in deze lijst echt voorkomen. */
+export function filterChoices(routes: RouteDefinition[], name: (buildingId: string) => string) {
+  const uniq = (xs: string[]) => [...new Set(xs)];
+  return {
+    theme: uniq(routes.flatMap((r) => r.theme ?? [])).sort((a, b) => a.localeCompare(b, "nl")).map((id) => ({ id, label: id })),
+    level: Object.entries(LEVELS).filter(([id]) => routes.some((r) => String(r.level) === id)).map(([id, label]) => ({ id, label })),
+    length: Object.entries(LENGTHS).filter(([, l]) => routes.some((r) => l.fits(r.minutes[1]))).map(([id, l]) => ({ id, label: l.label })),
+    building: uniq(routes.flatMap((r) => r.requiredBuildings)).map((id) => ({ id, label: name(id) })).sort((a, b) => a.label.localeCompare(b.label, "nl")),
+  };
 }

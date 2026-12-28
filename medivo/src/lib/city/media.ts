@@ -33,7 +33,6 @@ export function regionSize(m: Media, id: string) {
   return { area: r.area * m.width * m.height, shortest: Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) };
 }
 
-/** Straal rond een tik waarbinnen een klein vlak nog telt (fractie van de beeldbreedte). */
 const inside = (x: number, y: number, poly: [number, number][]) => {
   let hit = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -47,4 +46,24 @@ const inside = (x: number, y: number, poly: [number, number][]) => {
 /** Regio onder een genormaliseerd punt; bij overlap wint het kleinste vlak. Lege ruimte geeft null. */
 export function regionAt(m: Media, x: number, y: number): MediaRegion | null {
   return m.regions.filter((r) => r.polygons.some((p) => inside(x, y, p))).sort((a, b) => a.area - b.area)[0] ?? null;
+}
+
+/** Afstand in beeldpixels van een punt tot de rand van een vlak. */
+function edgeDistance(m: Media, r: MediaRegion, x: number, y: number): number {
+  let best = Infinity;
+  for (const poly of r.polygons) for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [ax, ay, bx, by] = [(poly[j][0] - x) * m.width, (poly[j][1] - y) * m.height, (poly[i][0] - x) * m.width, (poly[i][1] - y) * m.height];
+    const [dx, dy] = [bx - ax, by - ay];
+    const t = Math.min(1, Math.max(0, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)));
+    best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy));
+  }
+  return best;
+}
+
+/** Vlak onder een tik. Net ernaast, zoals in de naad tussen twee botten, telt het dichtstbijzijnde vlak binnen `slack` beeldpixels. */
+export function regionNear(m: Media, x: number, y: number, slack: number): MediaRegion | null {
+  const hit = regionAt(m, x, y);
+  if (hit || slack <= 0) return hit;
+  const near = m.regions.map((r) => ({ r, d: edgeDistance(m, r, x, y) })).filter((c) => c.d <= slack).sort((a, b) => a.d - b.d || a.r.area - b.r.area);
+  return near[0]?.r ?? null;
 }

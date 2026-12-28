@@ -1,10 +1,12 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
 import { cn } from "@/lib/utils";
 import type { DataTable } from "@/lib/city/types";
+import { MotionFigure, PauseButton } from "../Motion";
+import type { Motion } from "../motions";
 import { TableView } from "../TableView";
-import { arrange, closest, nl, TREND, TREND_SIGN } from "../text";
+import { arrange, closest, nl, optionVerdict, TREND, TREND_SIGN } from "../text";
 import { FOUT, GOED, Mark, SOFT, TILE } from "../ui";
 import type { StepProps } from "./types";
 
@@ -12,25 +14,31 @@ const row = "flex min-h-11 w-full items-start gap-3 px-4 py-3";
 const live = "cursor-pointer hover:border-[var(--stad-action)] has-checked:border-[var(--stad-action)] has-checked:bg-[var(--stad-action-soft)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[var(--stad-action)]";
 const box = "mt-0.5 size-5 shrink-0 accent-[var(--stad-action)] outline-none";
 
-export function ChoiceStepView({ step, value, onChange, order, disabled, result, labelledBy }: StepProps<"choice">) {
+export function ChoiceStepView({ step, value, onChange, order, disabled, result, labelledBy, motions, reducedMotion }: StepProps<"choice"> & { /** Bewegend beeld per optie. */ motions: ReadonlyMap<string, Motion> | null; reducedMotion: boolean }) {
   const name = useId();
+  const [playing, setPlaying] = useState(true);
   return (
     <div role="radiogroup" aria-labelledby={labelledBy} className="grid gap-2">
-      <p className={cn("text-sm", SOFT)}>{result ? "Jouw keuze en het juiste antwoord" : "Kies één antwoord."}</p>
-      {arrange(step.options, order).map((o) => {
-        const chosen = value?.optionId === o.id;
-        const good = step.accepted.includes(o.id);
-        return (
-          <label key={o.id} className={cn(TILE, row, !disabled && live, result && (good ? GOED : chosen && FOUT))}>
-            <input type="radio" name={name} className={box} checked={chosen} disabled={disabled} onChange={() => onChange({ kind: "choice", optionId: o.id })} />
-            <span className="min-w-0 flex-1">
-              {nl(o.label)}
-              {result && (good || chosen) && <span className="block"><Mark good={good}>{good ? (chosen ? "Jouw keuze, juist" : "Juist") : "Jouw keuze"}</Mark></span>}
-              {result && o.detail && <span className={cn("mt-1 block text-sm", SOFT)}>{nl(o.detail)}</span>}
-            </span>
-          </label>
-        );
-      })}
+      <p className={cn("text-sm", SOFT)}>{result ? (step.accepted.length > 1 ? "Jouw keuze en de juiste antwoorden" : "Jouw keuze en het juiste antwoord") : "Kies één antwoord."}</p>
+      {motions && !reducedMotion && <PauseButton playing={playing} onToggle={() => setPlaying(!playing)} className="mb-1 justify-self-start" />}
+      <div className={cn("grid gap-2", motions && "@xl:auto-cols-fr @xl:grid-flow-col @xl:gap-3")}>
+        {arrange(step.options, order).map((o) => {
+          const chosen = value?.optionId === o.id;
+          const good = step.accepted.includes(o.id);
+          const motion = motions?.get(o.id);
+          return (
+            <label key={o.id} className={cn(TILE, row, motions && cn("p-3", reducedMotion || result ? "flex-wrap" : "items-center @xl:flex-wrap @xl:content-start @xl:items-start"), !disabled && live, result && (good ? GOED : chosen && FOUT))}>
+              {motion && <span className={reducedMotion || result ? "w-full" : "w-36 shrink-0 @xl:w-full"}><MotionFigure motion={motion} playing={playing} reducedMotion={reducedMotion} marked={result !== null} /></span>}
+              <input type="radio" name={name} className={box} checked={chosen} disabled={disabled} onChange={() => onChange({ kind: "choice", optionId: o.id })} />
+              <span className="min-w-0 flex-1">
+                {nl(o.label)}
+                {result && (good || chosen) && <span className="block"><Mark good={good}>{good ? (chosen ? "Jouw keuze, juist" : "Juist") : "Jouw keuze"}</Mark></span>}
+                {result && o.detail && <span className={cn("mt-1 block text-sm", SOFT)}>{nl(o.detail)}</span>}
+              </span>
+            </label>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -54,7 +62,7 @@ export function MultiStepView({ step, value, onChange, order, disabled, result, 
     return (
       <div className="grid gap-2">
         {help}
-        <TableView table={table} select={{ allowed: step.options.map((o) => o.id), chosen, full, disabled, good: result ? good : null, onToggle: toggle }} />
+        <TableView table={table} select={{ allowed: step.options.map((o) => o.id), chosen, full, disabled, verdict: result ? (id, on) => optionVerdict(step.accepted, good, id, on) : null, onToggle: toggle }} />
       </div>
     );
   }
@@ -64,12 +72,13 @@ export function MultiStepView({ step, value, onChange, order, disabled, result, 
       {arrange(step.options, order).map((o) => {
         const on = chosen.includes(o.id);
         const right = good.includes(o.id);
+        const verdict = result && optionVerdict(step.accepted, good, o.id, on);
         return (
           <label key={o.id} className={cn(TILE, row, !disabled && live, result && (right ? GOED : on && FOUT))}>
             <input type="checkbox" className={box} checked={on} disabled={disabled || (full && !on)} onChange={() => toggle(o.id)} />
             <span className="min-w-0 flex-1">
               {nl(o.label)}
-              {result && (on || right) && <span className="block"><Mark good={right}>{right ? (on ? "Gekozen, juist" : "Gemist") : "Hoort er niet bij"}</Mark></span>}
+              {verdict && <span className="block"><Mark good={verdict.good}>{verdict.text}</Mark></span>}
               {result && o.detail && <span className={cn("mt-1 block text-sm", SOFT)}>{nl(o.detail)}</span>}
             </span>
           </label>

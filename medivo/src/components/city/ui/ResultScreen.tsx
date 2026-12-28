@@ -46,7 +46,7 @@ export function ResultScreen({ city, sessionId, onCity, onPractice, onBuild }: {
           {r.perfectExam ? (only === "skelet" ? "Skelet compleet" : `${getBuilding(only!).title} compleet`) : late ? `Oefenmix: ${r.correct} van ${r.total} goed` : exam ? `${r.correct} van ${r.total} goed` : `${r.correct}/${r.total} meteen goed`}
         </h2>
         <p className="mt-3 text-[1.0625rem]">
-          {late ? <>{s.clock?.leftMs === 0 && "De tijd is om. "}{plural(r.total - (r.unanswered ?? 0), "vraag", "vragen")} beantwoord{r.unanswered ? <>, {nf.format(r.unanswered)} niet beantwoord</> : ""}</> : exam ? <>{nf.format(r.total - r.correct)} niet goed</> : <>{r.recovered} hersteld · {r.stillWrong} nog lastig</>}{r.assisted > 0 && <> · {r.assisted} met hulp</>} · +{coins(r.coins)}
+          {late ? <>{s.clock?.leftMs === 0 && "De tijd is om. "}{plural(r.total - (r.unanswered ?? 0), "vraag", "vragen")} beantwoord{r.unanswered ? <>, {nf.format(r.unanswered)} niet beantwoord</> : ""}</> : exam ? (r.correct === r.total ? <>Alle {nf.format(r.total)} goed</> : <>{nf.format(r.total - r.correct)} niet goed</>) : <>{r.recovered} hersteld · {r.stillWrong} nog lastig</>}{r.assisted > 0 && <> · {r.assisted} met hulp</>} · +{coins(r.coins)}
         </p>
         {r.perfectExam && only === "skelet" && <p className="mt-2 text-[1rem]">Je museum krijgt een goudkleurige vitrine.</p>}
 

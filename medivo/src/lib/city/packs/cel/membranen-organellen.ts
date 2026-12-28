@@ -1,0 +1,138 @@
+import { preparaat, verbind, volgorde, voorspel } from "./bouw";
+
+export const membraanVragen = [
+  verbind("dubbellaag", {
+    stem: "Fosfolipiden vormen vanzelf een dubbele laag als ze in water liggen. Verbind elk deel van het molecuul met de plek waar het terechtkomt.",
+    prompt: "Trek een lijn van elk molecuuldeel naar zijn plek. Eén plek blijft leeg.",
+    links: [["staart", "Vetzuurstaarten"], ["kop", "Fosfaatkop"]],
+    rechts: [["eiwit", "In de porie van een ionkanaal"], ["water", "Aan de waterige buitenkanten"], ["midden", "In het midden van de membraan"]],
+    paren: [["kop", "water"], ["staart", "midden"]], niveau: 1,
+    fout: "Kijk welk deel water aantrekt en welk deel water mijdt.",
+    uitleg: "De geladen kop trekt water aan en ligt daarom aan beide buitenkanten. De vetzuurstaarten mijden water en liggen tegen elkaar in het midden.",
+  }),
+  preparaat("dubbellaag", {
+    beschrijving: "Elektronenmicroscopie, zeer sterke vergroting. Rond de cel loopt een grens van ongeveer 7 tot 8 nm dik. Die bestaat uit twee donkere lijnen met een lichte strook ertussen. Aan de binnenkant ligt korrelig cytoplasma. Er zijn geen poriën zichtbaar.",
+    kenmerk: "Twee donkere lijnen met een lichte strook ertussen",
+    andere: [["Korrelig cytoplasma aan de binnenkant", "Korrelig cytoplasma zegt iets over de inhoud van de cel, niet over de opbouw van de grens."], ["Geen zichtbare poriën", "Dat iets ontbreekt, past bij veel structuren en geeft hier geen doorslag."]],
+    vraag: "Hoe verklaar je dit beeld?",
+    duiding: "Een fosfolipidendubbellaag: koppen aan de buitenkanten, staarten in het midden",
+    fout: [["Twee losse cellen met een spleet ertussen", "Een spleet tussen cellen is veel breder dan 7 tot 8 nm in totaal, en elke cel heeft een eigen volledige membraan."], ["Een laag collageen buiten de cel", "Collageen vormt vezels met dwarsstreping, geen dunne grens met drie lagen."], ["Een enkele laag eiwit zonder lipiden", "Een enkele eiwitlaag geeft geen lichte strook tussen twee donkere lijnen."]],
+    uitleg: "De koppen kleuren donker en de staarten blijven licht. Daardoor zie je één membraan als donker, licht, donker.",
+  }),
+  volgorde("doorlaatbaarheid", {
+    stem: "Een kunstmatige membraan bestaat alleen uit lipiden, zonder transporteiwitten. Voor elke stof is het concentratieverschil even groot.",
+    prompt: "Leg de stoffen op volgorde van hoe makkelijk ze door de lipiden gaan: van makkelijkst naar moeilijkst.",
+    kaarten: [["zuurstof", "O₂"], ["water", "Water"], ["glucose", "Glucose"], ["natrium", "Na⁺"]],
+    hint: "Let op grootte, polariteit en lading.",
+    uitleg: "Kleine apolaire moleculen zoals O₂ gaan het makkelijkst. Water is klein maar polair, glucose is groter en polair, en een geladen ion komt er vrijwel niet door.",
+  }),
+  voorspel("doorlaatbaarheid", {
+    stem: "Je bouwt GLUT-eiwitten in een membraan die verder alleen uit lipiden bestaat. GLUT laat alleen glucose door. De concentratieverschillen blijven gelijk.",
+    gevolgen: [["glucose", "Snelheid waarmee glucose passeert", "up", "GLUT biedt glucose een route die de lipiden niet geven."], ["zuurstof", "Snelheid waarmee O₂ passeert", "same", "O₂ gaat rechtstreeks door de lipiden en gebruikt geen GLUT."], ["natrium", "Snelheid waarmee Na⁺ passeert", "same", "In deze opgave laat GLUT alleen glucose door; Na⁺ krijgt geen nieuwe route."]],
+    uitleg: "Een transporteiwit verhoogt alleen de doorlaatbaarheid voor de stof die het herkent. Stoffen die door de lipiden gaan, merken er niets van.",
+  }),
+  volgorde("osmose", {
+    stem: "Een rode bloedcel komt in een hypotone vloeistof terecht.",
+    kaarten: [["verschil", "De vloeistof buiten bevat minder opgeloste deeltjes dan de cel"], ["water", "Water stroomt per saldo de cel in"], ["volume", "Het celvolume neemt toe"], ["spanning", "De celmembraan komt onder spanning en kan scheuren"]],
+    indringer: ["krimp", "De cel verliest water en krimpt", "Krimpen past bij een hypertone vloeistof. Hier is de concentratie buiten juist lager."], niveau: 1,
+    uitleg: "Water gaat naar de kant met de meeste opgeloste deeltjes die niet kunnen passeren. In een hypotone vloeistof is dat de binnenkant van de cel, dus de cel zwelt.",
+  }),
+  voorspel("osmose", {
+    stem: "Je legt een cel in een geconcentreerde NaCl-oplossing. De deeltjes in de cel kunnen de cel niet verlaten.",
+    gevolgen: [["volume", "Celvolume", "down", "Water verlaat de cel, dus het volume daalt."], ["concentratie", "Concentratie opgeloste deeltjes in de cel", "up", "Dezelfde deeltjes zitten in minder water, dus de concentratie stijgt."], ["deeltjes", "Aantal opgeloste deeltjes in de cel", "same", "De deeltjes kunnen niet weg; alleen de hoeveelheid water verandert."]],
+    uitleg: "In een hypertone oplossing verlaat water de cel. De cel krimpt en de inhoud wordt geconcentreerder, terwijl het aantal deeltjes gelijk blijft.",
+  }),
+  preparaat("osmose", {
+    beschrijving: "Lichtmicroscopie van rode bloedcellen in een proefvloeistof. De cellen zijn kleiner dan normaal en hebben een gekartelde rand met kleine punten. Ze liggen los van elkaar. De membraan is overal dicht.",
+    kenmerk: "Kleinere cellen met een gekartelde rand",
+    andere: [["De cellen liggen los van elkaar", "Losliggende cellen komen in elke verdunde vloeistof voor."], ["De membraan is overal dicht", "Een dichte membraan sluit scheuren uit, maar vertelt nog niet welke kant het water op ging."]],
+    vraag: "Welke vloeistof past hierbij?", duiding: "Een hypertone vloeistof",
+    fout: [["Een hypotone vloeistof", "In een hypotone vloeistof nemen de cellen water op. Ze worden dan bol en kunnen scheuren."], ["Een isotone vloeistof", "In een isotone vloeistof houden de cellen hun normale grootte en schijfvorm."]],
+    uitleg: "Water verlaat de cel, waardoor er te veel membraan is voor de kleinere inhoud. De rand gaat daardoor kartelen.",
+  }),
+  volgorde("natriumkaliumpomp", {
+    stem: "Bouw één cyclus van de Na⁺/K⁺-ATPase. De pomp staat bij het begin open naar de binnenkant van de cel.",
+    kaarten: [["nabinnen", "Drie Na⁺ binden aan de binnenkant"], ["fosfaat", "ATP geeft een fosfaatgroep aan de pomp"], ["nabuiten", "De pomp opent naar buiten en Na⁺ laat los"], ["kbuiten", "Twee K⁺ binden aan de buitenkant"], ["fosfaatweg", "De fosfaatgroep laat los van de pomp"], ["kbinnen", "K⁺ komt vrij in de cel"]],
+    indringer: ["kanaal", "Na⁺ stroomt door een open kanaal de cel in", "Dit is transport met de gradiënt mee door een kanaal. De pomp werkt juist tegen de gradiënt in."],
+    niveau: 3, hint: "Het binden en het loslaten van fosfaat veranderen allebei de vorm van de pomp.",
+    uitleg: "Fosforylering opent de pomp naar buiten, zodat Na⁺ loslaat. Na binding van K⁺ verdwijnt het fosfaat, klapt de pomp terug en komt K⁺ binnen vrij.",
+  }),
+  voorspel("natriumkaliumpomp", {
+    stem: "Ouabaïne blokkeert de Na⁺/K⁺-ATPase van een cel volledig. De lekkanalen blijven open.",
+    gevolgen: [["na", "Na⁺-concentratie in de cel", "up", "Na⁺ lekt nog naar binnen, maar wordt niet meer naar buiten gepompt."], ["k", "K⁺-concentratie in de cel", "down", "K⁺ lekt nog naar buiten, maar wordt niet meer naar binnen gepompt."], ["atp", "ATP-verbruik door de pomp", "down", "Een geblokkeerde pomp doorloopt geen cycli en splitst dus geen ATP."]],
+    uitleg: "De pomp houdt de gradiënten in stand door steeds terug te pompen wat weglekt. Valt hij uit, dan vervlakken de gradiënten van Na⁺ en K⁺.",
+  }),
+];
+
+export const organelVragen = [
+  volgorde("ruw-er", {
+    stem: "Een ribosoom in het cytosol begint aan een eiwit dat de cel moet verlaten. Volg de weg naar het ER.",
+    kaarten: [["signaal", "De signaalsequentie steekt uit het ribosoom"], ["srp", "SRP bindt de signaalsequentie"], ["dok", "Het ribosoom koppelt aan de ER-membraan"], ["lumen", "De groeiende eiwitketen schuift het ER-lumen in"]],
+    indringer: ["porie", "Het eiwit gaat door een kernporie", "Door een kernporie gaan eiwitten die in de kern horen. Een secretie-eiwit gaat het ER in."],
+    uitleg: "De signaalsequentie is het adreslabel. SRP herkent dat label en brengt het hele ribosoom naar het ER, waar de keten tijdens de aanmaak naar binnen schuift.",
+  }),
+  preparaat("ruw-er", {
+    beschrijving: "Elektronenmicroscopie van een kliercel. Rond de kern liggen lange, platte membraanzakken evenwijdig aan elkaar. Op de buitenkant van deze zakken zitten rijen kleine donkere korrels. De ruimte in de zakken is smal. Eén zak loopt door in de buitenste kernmembraan.",
+    kenmerk: "Rijen kleine donkere korrels op de buitenkant van de zakken",
+    andere: [["De ligging in een kliercel", "In een kliercel liggen veel organellen; dat onderscheidt ze niet."], ["De platte vorm van de zakken", "Platte zakken komen ook bij het Golgi-apparaat voor."]],
+    vraag: "Welk organel is beschreven?", duiding: "Ruw endoplasmatisch reticulum",
+    fout: [["Golgi-apparaat", "Het Golgi-apparaat heeft platte zakken zonder ribosomen."], ["Glad endoplasmatisch reticulum", "Glad ER bestaat vooral uit buisjes en draagt geen ribosomen."], ["Mitochondrion", "Een mitochondrion heeft een dubbele membraan met plooien aan de binnenkant."]],
+    uitleg: "De donkere korrels zijn ribosomen. Zij maken het ER ruw en onderscheiden het van glad ER en Golgi.",
+  }),
+  volgorde("golgi", {
+    stem: "Volg een secretie-eiwit door het Golgi-apparaat.",
+    kaarten: [["aankomst", "Een blaasje uit het ER levert het eiwit af aan de cis-zijde"], ["midden", "Enzymen in de middelste cisternen passen de suikerketens aan"], ["trans", "Het eiwit bereikt het trans-Golginetwerk"], ["sorteer", "Het eiwit wordt verpakt in een blaasje voor zijn bestemming"]],
+    indringer: ["translatie", "Ribosomen in het Golgi-lumen maken de eiwitketen af", "In het Golgi-lumen zitten geen ribosomen. De keten is al af voordat het eiwit hier aankomt."], niveau: 1,
+    uitleg: "Het Golgi-apparaat heeft een ontvangende cis-zijde en een verzendende trans-zijde. Onderweg worden suikerketens aangepast; sorteren gebeurt aan het eind.",
+  }),
+  preparaat("golgi", {
+    beschrijving: "Elektronenmicroscopie. Dicht bij de kern ligt een stapel van vijf platte, licht gebogen membraanzakken. De zakken zijn niet met elkaar of met de kernmembraan verbonden. Hun oppervlak is glad. Rond de randen liggen veel kleine ronde blaasjes.",
+    kenmerk: "Een stapel gladde, gebogen zakken met blaasjes langs de randen",
+    andere: [["De ligging dicht bij de kern", "Ook ruw ER ligt vaak bij de kern."], ["Het aantal van precies vijf zakken", "Het aantal wisselt per cel en is geen vast herkenningspunt."]],
+    vraag: "Welk organel is beschreven?", duiding: "Golgi-apparaat",
+    fout: [["Ruw endoplasmatisch reticulum", "Ruw ER draagt ribosomen en loopt door in de buitenste kernmembraan."], ["Mitochondrion", "Een mitochondrion is een gesloten lichaampje met twee membranen, geen stapel losse zakken."], ["Lysosoom", "Een lysosoom is een enkel rond blaasje met donkere inhoud."]],
+    uitleg: "Gladde, gestapelde cisternen met blaasjes langs de randen zijn typisch voor het Golgi-apparaat.",
+  }),
+  verbind("mitochondrion", {
+    stem: "Verbind elk onderdeel van de glucoseverbranding met de plaats waar het verloopt.",
+    prompt: "Trek vanaf elk proces één lijn. Eén plaats blijft leeg.",
+    links: [["keten", "Elektronentransportketen"], ["glycolyse", "Glycolyse"], ["cyclus", "Citroenzuurcyclus"]],
+    rechts: [["buiten", "Buitenste mitochondriale membraan"], ["matrix", "Mitochondriale matrix"], ["binnen", "Binnenste mitochondriale membraan"], ["cytosol", "Cytosol"]],
+    paren: [["glycolyse", "cytosol"], ["cyclus", "matrix"], ["keten", "binnen"]],
+    fout: "Glycolyse heeft geen mitochondrion nodig. De elektronentransportketen heeft juist een membraan nodig om een protonengradiënt op te bouwen.",
+    uitleg: "Glycolyse verloopt in het cytosol, de citroenzuurcyclus in de matrix en het elektronentransport in de binnenmembraan. Over die binnenmembraan ontstaat de protonengradiënt.",
+  }),
+  preparaat("mitochondrion", {
+    beschrijving: "Elektronenmicroscopie van een spiercel. Tussen de contractiele vezels ligt een langwerpig lichaampje van ongeveer 2 micrometer. Het heeft een gladde buitenmembraan. De binnenmembraan vormt veel plooien die de inhoud in steken. In de buurt liggen glycogeenkorrels.",
+    kenmerk: "Een binnenmembraan met veel plooien naar binnen",
+    andere: [["De glycogeenkorrels in de buurt", "Glycogeen ligt los in het cytosol en hoort niet bij het lichaampje."], ["De langwerpige vorm", "De vorm wisselt sterk en komt ook bij andere organellen voor."]],
+    vraag: "Welk organel is beschreven?", duiding: "Mitochondrion",
+    fout: [["Lysosoom", "Een lysosoom heeft één membraan, zonder plooien."], ["Celkern", "De kern is groter, heeft kernporiën en bevat chromatine."], ["Peroxisoom", "Een peroxisoom heeft één enkele membraan."]], niveau: 1,
+    uitleg: "De plooien heten cristae. Ze vergroten het oppervlak van de binnenmembraan, waar het elektronentransport verloopt.",
+  }),
+  voorspel("lysosoom", {
+    stem: "Een stof blokkeert de protonpomp in de membraan van lysosomen.",
+    gevolgen: [["ph", "pH in het lysosoom", "up", "Zonder aanvoer van H⁺ wordt de inhoud minder zuur, dus de pH stijgt."], ["enzym", "Activiteit van de zure hydrolasen", "down", "Zure hydrolasen werken het best rond pH 5 en worden bij een hogere pH trager."], ["afval", "Hoeveelheid onverteerd materiaal", "up", "Aanvoer gaat door terwijl de afbraak vertraagt, dus materiaal hoopt zich op."]],
+    uitleg: "De protonpomp houdt het lysosoom zuur. Zonder pomp stijgt de pH, verliezen de hydrolasen activiteit en blijft materiaal liggen.",
+  }),
+  volgorde("lysosoom", {
+    stem: "Een cel ruimt een beschadigd mitochondrion op via autofagie.",
+    kaarten: [["omsluit", "Een dubbele membraan groeit om het mitochondrion"], ["sluit", "De membraan sluit zich tot een autofagosoom"], ["fusie", "Het autofagosoom versmelt met een lysosoom"], ["afbraak", "Zure hydrolasen breken de inhoud af"], ["hergebruik", "Bouwstenen gaan terug naar het cytosol"]],
+    indringer: ["clathrine", "Clathrine vormt een putje in de celmembraan", "Een putje met clathrine hoort bij opname van buiten de cel. Hier ruimt de cel eigen materiaal op."],
+    uitleg: "Het materiaal wordt eerst ingepakt en komt daarna pas bij de enzymen. Zo blijven de zure hydrolasen gescheiden van de rest van de cel.",
+  }),
+  volgorde("nucleolus", {
+    stem: "Volg de aanmaak van een ribosoom, vanaf het gen tot het begin van de eiwitsynthese.",
+    kaarten: [["rrna", "In de nucleolus wordt rRNA overgeschreven"], ["samen", "rRNA en ribosomale eiwitten vormen subeenheden"], ["export", "De subeenheden verlaten de kern door kernporiën"], ["mrna", "De subeenheden komen samen op een mRNA"]],
+    indringer: ["golgi", "Het Golgi-apparaat verpakt het ribosoom in een blaasje", "Ribosomale subeenheden gaan rechtstreeks door kernporiën en komen niet in het Golgi-apparaat."],
+    uitleg: "De nucleolus maakt rRNA en zet de subeenheden in elkaar. Pas in het cytosol vormen de twee subeenheden samen een werkend ribosoom op mRNA.",
+  }),
+  preparaat("nucleolus", {
+    beschrijving: "Elektronenmicroscopie van een cel die veel eiwit maakt. In de kern ligt een groot, rond en zeer donker gebied. Er loopt geen membraan omheen. De rest van de kern bevat vooral licht, losliggend chromatine. In het cytoplasma liggen veel ribosomen.",
+    kenmerk: "Een donker, rond gebied in de kern zonder eigen membraan",
+    andere: [["Veel ribosomen in het cytoplasma", "Dit past bij de functie van de cel, maar wijst de structuur in de kern niet aan."], ["Licht, losliggend chromatine", "Dit is euchromatine en ligt juist buiten het beschreven gebied."]],
+    vraag: "Welke structuur is het donkere gebied?", duiding: "Nucleolus",
+    fout: [["Heterochromatine langs de kernrand", "Heterochromatine ligt vaak tegen de kernmembraan en vormt geen los rond gebied."], ["Lysosoom", "Een lysosoom ligt in het cytoplasma en heeft een membraan."], ["Kernporie", "Een kernporie is een kleine opening in de kernmembraan."]],
+    uitleg: "De nucleolus is een dicht gebied zonder membraan. In cellen met veel eiwitsynthese is hij vaak groot, omdat er veel ribosomen nodig zijn.",
+  }),
+];

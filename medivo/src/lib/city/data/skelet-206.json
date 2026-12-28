@@ -1,0 +1,1453 @@
+{
+ "version": 1,
+ "buildingId": "skelet",
+ "status": "draft",
+ "sideLegend": {
+  "L": "links van de persoon",
+  "R": "rechts van de persoon"
+ },
+ "bones": [
+  {
+   "id": "frontale",
+   "nameLa": "Os frontale",
+   "side": null,
+   "region": "hoofd",
+   "part": "hersenschedel"
+  },
+  {
+   "id": "occipitale",
+   "nameLa": "Os occipitale",
+   "side": null,
+   "region": "hoofd",
+   "part": "hersenschedel"
+  },
+  {
+   "id": "sphenoidale",
+   "nameLa": "Os sphenoidale",
+   "side": null,
+   "region": "hoofd",
+   "part": "hersenschedel"
+  },
+  {
+   "id": "ethmoidale",
+   "nameLa": "Os ethmoidale",
+   "side": null,
+   "region": "hoofd",
+   "part": "hersenschedel"
+  },
+  {
+   "id": "parietale.L",
+   "nameLa": "Os parietale",
+   "side": "L",
+   "region": "hoofd",
+   "part": "hersenschedel"
+  },
+  {
+   "id": "parietale.R",
+   "nameLa": "Os parietale",
+   "side": "R",
+   "region": "hoofd",
+   "part": "hersenschedel"
+  },
+  {
+   "id": "temporale.L",
+   "nameLa": "Os temporale",
+   "side": "L",
+   "region": "hoofd",
+   "part": "hersenschedel"
+  },
+  {
+   "id": "temporale.R",
+   "nameLa": "Os temporale",
+   "side": "R",
+   "region": "hoofd",
+   "part": "hersenschedel"
+  },
+  {
+   "id": "mandibula",
+   "nameLa": "Mandibula",
+   "side": null,
+   "region": "hoofd",
+   "part": "aangezicht"
+  },
+  {
+   "id": "vomer",
+   "nameLa": "Vomer",
+   "side": null,
+   "region": "hoofd",
+   "part": "aangezicht"
+  },
+  {
+   "id": "maxilla.L",
+   "nameLa": "Maxilla",
+   "side": "L",
+   "region": "hoofd",
+   "part": "aangezicht"
+  },
+  {
+   "id": "maxilla.R",
+   "nameLa": "Maxilla",
+   "side": "R",
+   "region": "hoofd",
+   "part": "aangezicht"
+  },
+  {
+   "id": "os.zygomaticum.L",
+   "nameLa": "Os zygomaticum",
+   "side": "L",
+   "region": "hoofd",
+   "part": "aangezicht"
+  },
+  {
+   "id": "os.zygomaticum.R",
+   "nameLa": "Os zygomaticum",
+   "side": "R",
+   "region": "hoofd",
+   "part": "aangezicht"
+  },
+  {
+   "id": "os.nasale.L",
+   "nameLa": "Os nasale",
+   "side": "L",
+   "region": "hoofd",
+   "part": "aangezicht"
+  },
+  {
+   "id": "os.nasale.R",
+   "nameLa": "Os nasale",
+   "side": "R",
+   "region": "hoofd",
+   "part": "aangezicht"
+  },
+  {
+   "id": "os.lacrimale.L",
+   "nameLa": "Os lacrimale",
+   "side": "L",
+   "region": "hoofd",
+   "part": "aangezicht"
+  },
+  {
+   "id": "os.lacrimale.R",
+   "nameLa": "Os lacrimale",
+   "side": "R",
+   "region": "hoofd",
+   "part": "aangezicht"
+  },
+  {
+   "id": "os.palatinum.L",
+   "nameLa": "Os palatinum",
+   "side": "L",
+   "region": "hoofd",
+   "part": "aangezicht"
+  },
+  {
+   "id": "os.palatinum.R",
+   "nameLa": "Os palatinum",
+   "side": "R",
+   "region": "hoofd",
+   "part": "aangezicht"
+  },
+  {
+   "id": "concha.nasalis.inferior.L",
+   "nameLa": "Concha nasalis inferior",
+   "side": "L",
+   "region": "hoofd",
+   "part": "aangezicht"
+  },
+  {
+   "id": "concha.nasalis.inferior.R",
+   "nameLa": "Concha nasalis inferior",
+   "side": "R",
+   "region": "hoofd",
+   "part": "aangezicht"
+  },
+  {
+   "id": "malleus.L",
+   "nameLa": "Malleus",
+   "side": "L",
+   "region": "hoofd",
+   "part": "gehoorbeentjes"
+  },
+  {
+   "id": "malleus.R",
+   "nameLa": "Malleus",
+   "side": "R",
+   "region": "hoofd",
+   "part": "gehoorbeentjes"
+  },
+  {
+   "id": "incus.L",
+   "nameLa": "Incus",
+   "side": "L",
+   "region": "hoofd",
+   "part": "gehoorbeentjes"
+  },
+  {
+   "id": "incus.R",
+   "nameLa": "Incus",
+   "side": "R",
+   "region": "hoofd",
+   "part": "gehoorbeentjes"
+  },
+  {
+   "id": "stapes.L",
+   "nameLa": "Stapes",
+   "side": "L",
+   "region": "hoofd",
+   "part": "gehoorbeentjes"
+  },
+  {
+   "id": "stapes.R",
+   "nameLa": "Stapes",
+   "side": "R",
+   "region": "hoofd",
+   "part": "gehoorbeentjes"
+  },
+  {
+   "id": "hyoid",
+   "nameLa": "Os hyoideum",
+   "side": null,
+   "region": "hoofd",
+   "part": "tongbeen"
+  },
+  {
+   "id": "C1",
+   "nameLa": "Vertebra cervicalis 1 (atlas)",
+   "side": null,
+   "region": "wervelkolom",
+   "part": "hals"
+  },
+  {
+   "id": "C2",
+   "nameLa": "Vertebra cervicalis 2 (axis)",
+   "side": null,
+   "region": "wervelkolom",
+   "part": "hals"
+  },
+  {
+   "id": "C3",
+   "nameLa": "Vertebra cervicalis 3",
+   "side": null,
+   "region": "wervelkolom",
+   "part": "hals"
+  },
+  {
+   "id": "C4",
+   "nameLa": "Vertebra cervicalis 4",
+   "side": null,
+   "region": "wervelkolom",
+   "part": "hals"
+  },
+  {
+   "id": "C5",
+   "nameLa": "Vertebra cervicalis 5",
+   "side": null,
+   "region": "wervelkolom",
+   "part": "hals"
+  },
+  {
+   "id": "C6",
+   "nameLa": "Vertebra cervicalis 6",
+   "side": null,
+   "region": "wervelkolom",
+   "part": "hals"
+  },
+  {
+   "id": "C7",
+   "nameLa": "Vertebra cervicalis 7",
+   "side": null,
+   "region": "wervelkolom",
+   "part": "hals"
+  },
+  {
+   "id": "T1",
+   "nameLa": "Vertebra thoracica 1",
+   "side": null,
+   "region": "wervelkolom",
+   "part": "borst"
+  },
+  {
+   "id": "T2",
+   "nameLa": "Vertebra thoracica 2",
+   "side": null,
+   "region": "wervelkolom",
+   "part": "borst"
+  },
+  {
+   "id": "T3",
+   "nameLa": "Vertebra thoracica 3",
+   "side": null,
+   "region": "wervelkolom",
+   "part": "borst"
+  },
+  {
+   "id": "T4",
+   "nameLa": "Vertebra thoracica 4",
+   "side": null,
+   "region": "wervelkolom",
+   "part": "borst"
+  },
+  {
+   "id": "T5",
+   "nameLa": "Vertebra thoracica 5",
+   "side": null,
+   "region": "wervelkolom",
+   "part": "borst"
+  },
+  {
+   "id": "T6",
+   "nameLa": "Vertebra thoracica 6",
+   "side": null,
+   "region": "wervelkolom",
+   "part": "borst"
+  },
+  {
+   "id": "T7",
+   "nameLa": "Vertebra thoracica 7",
+   "side": null,
+   "region": "wervelkolom",
+   "part": "borst"
+  },
+  {
+   "id": "T8",
+   "nameLa": "Vertebra thoracica 8",
+   "side": null,
+   "region": "wervelkolom",
+   "part": "borst"
+  },
+  {
+   "id": "T9",
+   "nameLa": "Vertebra thoracica 9",
+   "side": null,
+   "region": "wervelkolom",
+   "part": "borst"
+  },
+  {
+   "id": "T10",
+   "nameLa": "Vertebra thoracica 10",
+   "side": null,
+   "region": "wervelkolom",
+   "part": "borst"
+  },
+  {
+   "id": "T11",
+   "nameLa": "Vertebra thoracica 11",
+   "side": null,
+   "region": "wervelkolom",
+   "part": "borst"
+  },
+  {
+   "id": "T12",
+   "nameLa": "Vertebra thoracica 12",
+   "side": null,
+   "region": "wervelkolom",
+   "part": "borst"
+  },
+  {
+   "id": "L1",
+   "nameLa": "Vertebra lumbalis 1",
+   "side": null,
+   "region": "wervelkolom",
+   "part": "lendenen"
+  },
+  {
+   "id": "L2",
+   "nameLa": "Vertebra lumbalis 2",
+   "side": null,
+   "region": "wervelkolom",
+   "part": "lendenen"
+  },
+  {
+   "id": "L3",
+   "nameLa": "Vertebra lumbalis 3",
+   "side": null,
+   "region": "wervelkolom",
+   "part": "lendenen"
+  },
+  {
+   "id": "L4",
+   "nameLa": "Vertebra lumbalis 4",
+   "side": null,
+   "region": "wervelkolom",
+   "part": "lendenen"
+  },
+  {
+   "id": "L5",
+   "nameLa": "Vertebra lumbalis 5",
+   "side": null,
+   "region": "wervelkolom",
+   "part": "lendenen"
+  },
+  {
+   "id": "sacrum",
+   "nameLa": "Os sacrum",
+   "side": null,
+   "region": "wervelkolom",
+   "part": "heiligbeen"
+  },
+  {
+   "id": "coccyx",
+   "nameLa": "Os coccygis",
+   "side": null,
+   "region": "wervelkolom",
+   "part": "staartbeen"
+  },
+  {
+   "id": "rib.1.L",
+   "nameLa": "Costa 1",
+   "side": "L",
+   "region": "borstkas",
+   "part": "ribben"
+  },
+  {
+   "id": "rib.1.R",
+   "nameLa": "Costa 1",
+   "side": "R",
+   "region": "borstkas",
+   "part": "ribben"
+  },
+  {
+   "id": "rib.2.L",
+   "nameLa": "Costa 2",
+   "side": "L",
+   "region": "borstkas",
+   "part": "ribben"
+  },
+  {
+   "id": "rib.2.R",
+   "nameLa": "Costa 2",
+   "side": "R",
+   "region": "borstkas",
+   "part": "ribben"
+  },
+  {
+   "id": "rib.3.L",
+   "nameLa": "Costa 3",
+   "side": "L",
+   "region": "borstkas",
+   "part": "ribben"
+  },
+  {
+   "id": "rib.3.R",
+   "nameLa": "Costa 3",
+   "side": "R",
+   "region": "borstkas",
+   "part": "ribben"
+  },
+  {
+   "id": "rib.4.L",
+   "nameLa": "Costa 4",
+   "side": "L",
+   "region": "borstkas",
+   "part": "ribben"
+  },
+  {
+   "id": "rib.4.R",
+   "nameLa": "Costa 4",
+   "side": "R",
+   "region": "borstkas",
+   "part": "ribben"
+  },
+  {
+   "id": "rib.5.L",
+   "nameLa": "Costa 5",
+   "side": "L",
+   "region": "borstkas",
+   "part": "ribben"
+  },
+  {
+   "id": "rib.5.R",
+   "nameLa": "Costa 5",
+   "side": "R",
+   "region": "borstkas",
+   "part": "ribben"
+  },
+  {
+   "id": "rib.6.L",
+   "nameLa": "Costa 6",
+   "side": "L",
+   "region": "borstkas",
+   "part": "ribben"
+  },
+  {
+   "id": "rib.6.R",
+   "nameLa": "Costa 6",
+   "side": "R",
+   "region": "borstkas",
+   "part": "ribben"
+  },
+  {
+   "id": "rib.7.L",
+   "nameLa": "Costa 7",
+   "side": "L",
+   "region": "borstkas",
+   "part": "ribben"
+  },
+  {
+   "id": "rib.7.R",
+   "nameLa": "Costa 7",
+   "side": "R",
+   "region": "borstkas",
+   "part": "ribben"
+  },
+  {
+   "id": "rib.8.L",
+   "nameLa": "Costa 8",
+   "side": "L",
+   "region": "borstkas",
+   "part": "ribben"
+  },
+  {
+   "id": "rib.8.R",
+   "nameLa": "Costa 8",
+   "side": "R",
+   "region": "borstkas",
+   "part": "ribben"
+  },
+  {
+   "id": "rib.9.L",
+   "nameLa": "Costa 9",
+   "side": "L",
+   "region": "borstkas",
+   "part": "ribben"
+  },
+  {
+   "id": "rib.9.R",
+   "nameLa": "Costa 9",
+   "side": "R",
+   "region": "borstkas",
+   "part": "ribben"
+  },
+  {
+   "id": "rib.10.L",
+   "nameLa": "Costa 10",
+   "side": "L",
+   "region": "borstkas",
+   "part": "ribben"
+  },
+  {
+   "id": "rib.10.R",
+   "nameLa": "Costa 10",
+   "side": "R",
+   "region": "borstkas",
+   "part": "ribben"
+  },
+  {
+   "id": "rib.11.L",
+   "nameLa": "Costa 11",
+   "side": "L",
+   "region": "borstkas",
+   "part": "ribben"
+  },
+  {
+   "id": "rib.11.R",
+   "nameLa": "Costa 11",
+   "side": "R",
+   "region": "borstkas",
+   "part": "ribben"
+  },
+  {
+   "id": "rib.12.L",
+   "nameLa": "Costa 12",
+   "side": "L",
+   "region": "borstkas",
+   "part": "ribben"
+  },
+  {
+   "id": "rib.12.R",
+   "nameLa": "Costa 12",
+   "side": "R",
+   "region": "borstkas",
+   "part": "ribben"
+  },
+  {
+   "id": "sternum",
+   "nameLa": "Sternum",
+   "side": null,
+   "region": "borstkas",
+   "part": "borstbeen"
+  },
+  {
+   "id": "scapula.L",
+   "nameLa": "Scapula",
+   "side": "L",
+   "region": "arm",
+   "part": "schoudergordel"
+  },
+  {
+   "id": "scapula.R",
+   "nameLa": "Scapula",
+   "side": "R",
+   "region": "arm",
+   "part": "schoudergordel"
+  },
+  {
+   "id": "clavicula.L",
+   "nameLa": "Clavicula",
+   "side": "L",
+   "region": "arm",
+   "part": "schoudergordel"
+  },
+  {
+   "id": "clavicula.R",
+   "nameLa": "Clavicula",
+   "side": "R",
+   "region": "arm",
+   "part": "schoudergordel"
+  },
+  {
+   "id": "humerus.L",
+   "nameLa": "Humerus",
+   "side": "L",
+   "region": "arm",
+   "part": "bovenarm"
+  },
+  {
+   "id": "humerus.R",
+   "nameLa": "Humerus",
+   "side": "R",
+   "region": "arm",
+   "part": "bovenarm"
+  },
+  {
+   "id": "radius.L",
+   "nameLa": "Radius",
+   "side": "L",
+   "region": "arm",
+   "part": "onderarm"
+  },
+  {
+   "id": "radius.R",
+   "nameLa": "Radius",
+   "side": "R",
+   "region": "arm",
+   "part": "onderarm"
+  },
+  {
+   "id": "ulna.L",
+   "nameLa": "Ulna",
+   "side": "L",
+   "region": "arm",
+   "part": "onderarm"
+  },
+  {
+   "id": "ulna.R",
+   "nameLa": "Ulna",
+   "side": "R",
+   "region": "arm",
+   "part": "onderarm"
+  },
+  {
+   "id": "os.scaphoideum.L",
+   "nameLa": "Os scaphoideum",
+   "side": "L",
+   "region": "arm",
+   "part": "hand.wortel"
+  },
+  {
+   "id": "os.scaphoideum.R",
+   "nameLa": "Os scaphoideum",
+   "side": "R",
+   "region": "arm",
+   "part": "hand.wortel"
+  },
+  {
+   "id": "os.lunatum.L",
+   "nameLa": "Os lunatum",
+   "side": "L",
+   "region": "arm",
+   "part": "hand.wortel"
+  },
+  {
+   "id": "os.lunatum.R",
+   "nameLa": "Os lunatum",
+   "side": "R",
+   "region": "arm",
+   "part": "hand.wortel"
+  },
+  {
+   "id": "os.triquetrum.L",
+   "nameLa": "Os triquetrum",
+   "side": "L",
+   "region": "arm",
+   "part": "hand.wortel"
+  },
+  {
+   "id": "os.triquetrum.R",
+   "nameLa": "Os triquetrum",
+   "side": "R",
+   "region": "arm",
+   "part": "hand.wortel"
+  },
+  {
+   "id": "os.pisiforme.L",
+   "nameLa": "Os pisiforme",
+   "side": "L",
+   "region": "arm",
+   "part": "hand.wortel"
+  },
+  {
+   "id": "os.pisiforme.R",
+   "nameLa": "Os pisiforme",
+   "side": "R",
+   "region": "arm",
+   "part": "hand.wortel"
+  },
+  {
+   "id": "os.trapezium.L",
+   "nameLa": "Os trapezium",
+   "side": "L",
+   "region": "arm",
+   "part": "hand.wortel"
+  },
+  {
+   "id": "os.trapezium.R",
+   "nameLa": "Os trapezium",
+   "side": "R",
+   "region": "arm",
+   "part": "hand.wortel"
+  },
+  {
+   "id": "os.trapezoideum.L",
+   "nameLa": "Os trapezoideum",
+   "side": "L",
+   "region": "arm",
+   "part": "hand.wortel"
+  },
+  {
+   "id": "os.trapezoideum.R",
+   "nameLa": "Os trapezoideum",
+   "side": "R",
+   "region": "arm",
+   "part": "hand.wortel"
+  },
+  {
+   "id": "os.capitatum.L",
+   "nameLa": "Os capitatum",
+   "side": "L",
+   "region": "arm",
+   "part": "hand.wortel"
+  },
+  {
+   "id": "os.capitatum.R",
+   "nameLa": "Os capitatum",
+   "side": "R",
+   "region": "arm",
+   "part": "hand.wortel"
+  },
+  {
+   "id": "os.hamatum.L",
+   "nameLa": "Os hamatum",
+   "side": "L",
+   "region": "arm",
+   "part": "hand.wortel"
+  },
+  {
+   "id": "os.hamatum.R",
+   "nameLa": "Os hamatum",
+   "side": "R",
+   "region": "arm",
+   "part": "hand.wortel"
+  },
+  {
+   "id": "hand.meta.1.L",
+   "nameLa": "Os metacarpale I",
+   "side": "L",
+   "region": "arm",
+   "part": "hand.midden"
+  },
+  {
+   "id": "hand.meta.1.R",
+   "nameLa": "Os metacarpale I",
+   "side": "R",
+   "region": "arm",
+   "part": "hand.midden"
+  },
+  {
+   "id": "hand.1.proximalis.L",
+   "nameLa": "Phalanx proximalis digiti I manus",
+   "side": "L",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "hand.1.proximalis.R",
+   "nameLa": "Phalanx proximalis digiti I manus",
+   "side": "R",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "hand.1.distalis.L",
+   "nameLa": "Phalanx distalis digiti I manus",
+   "side": "L",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "hand.1.distalis.R",
+   "nameLa": "Phalanx distalis digiti I manus",
+   "side": "R",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "hand.meta.2.L",
+   "nameLa": "Os metacarpale II",
+   "side": "L",
+   "region": "arm",
+   "part": "hand.midden"
+  },
+  {
+   "id": "hand.meta.2.R",
+   "nameLa": "Os metacarpale II",
+   "side": "R",
+   "region": "arm",
+   "part": "hand.midden"
+  },
+  {
+   "id": "hand.2.proximalis.L",
+   "nameLa": "Phalanx proximalis digiti II manus",
+   "side": "L",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "hand.2.proximalis.R",
+   "nameLa": "Phalanx proximalis digiti II manus",
+   "side": "R",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "hand.2.media.L",
+   "nameLa": "Phalanx media digiti II manus",
+   "side": "L",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "hand.2.media.R",
+   "nameLa": "Phalanx media digiti II manus",
+   "side": "R",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "hand.2.distalis.L",
+   "nameLa": "Phalanx distalis digiti II manus",
+   "side": "L",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "hand.2.distalis.R",
+   "nameLa": "Phalanx distalis digiti II manus",
+   "side": "R",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "hand.meta.3.L",
+   "nameLa": "Os metacarpale III",
+   "side": "L",
+   "region": "arm",
+   "part": "hand.midden"
+  },
+  {
+   "id": "hand.meta.3.R",
+   "nameLa": "Os metacarpale III",
+   "side": "R",
+   "region": "arm",
+   "part": "hand.midden"
+  },
+  {
+   "id": "hand.3.proximalis.L",
+   "nameLa": "Phalanx proximalis digiti III manus",
+   "side": "L",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "hand.3.proximalis.R",
+   "nameLa": "Phalanx proximalis digiti III manus",
+   "side": "R",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "hand.3.media.L",
+   "nameLa": "Phalanx media digiti III manus",
+   "side": "L",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "hand.3.media.R",
+   "nameLa": "Phalanx media digiti III manus",
+   "side": "R",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "hand.3.distalis.L",
+   "nameLa": "Phalanx distalis digiti III manus",
+   "side": "L",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "hand.3.distalis.R",
+   "nameLa": "Phalanx distalis digiti III manus",
+   "side": "R",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "hand.meta.4.L",
+   "nameLa": "Os metacarpale IV",
+   "side": "L",
+   "region": "arm",
+   "part": "hand.midden"
+  },
+  {
+   "id": "hand.meta.4.R",
+   "nameLa": "Os metacarpale IV",
+   "side": "R",
+   "region": "arm",
+   "part": "hand.midden"
+  },
+  {
+   "id": "hand.4.proximalis.L",
+   "nameLa": "Phalanx proximalis digiti IV manus",
+   "side": "L",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "hand.4.proximalis.R",
+   "nameLa": "Phalanx proximalis digiti IV manus",
+   "side": "R",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "hand.4.media.L",
+   "nameLa": "Phalanx media digiti IV manus",
+   "side": "L",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "hand.4.media.R",
+   "nameLa": "Phalanx media digiti IV manus",
+   "side": "R",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "hand.4.distalis.L",
+   "nameLa": "Phalanx distalis digiti IV manus",
+   "side": "L",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "hand.4.distalis.R",
+   "nameLa": "Phalanx distalis digiti IV manus",
+   "side": "R",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "hand.meta.5.L",
+   "nameLa": "Os metacarpale V",
+   "side": "L",
+   "region": "arm",
+   "part": "hand.midden"
+  },
+  {
+   "id": "hand.meta.5.R",
+   "nameLa": "Os metacarpale V",
+   "side": "R",
+   "region": "arm",
+   "part": "hand.midden"
+  },
+  {
+   "id": "hand.5.proximalis.L",
+   "nameLa": "Phalanx proximalis digiti V manus",
+   "side": "L",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "hand.5.proximalis.R",
+   "nameLa": "Phalanx proximalis digiti V manus",
+   "side": "R",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "hand.5.media.L",
+   "nameLa": "Phalanx media digiti V manus",
+   "side": "L",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "hand.5.media.R",
+   "nameLa": "Phalanx media digiti V manus",
+   "side": "R",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "hand.5.distalis.L",
+   "nameLa": "Phalanx distalis digiti V manus",
+   "side": "L",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "hand.5.distalis.R",
+   "nameLa": "Phalanx distalis digiti V manus",
+   "side": "R",
+   "region": "arm",
+   "part": "hand.kootjes"
+  },
+  {
+   "id": "coxae.L",
+   "nameLa": "Os coxae",
+   "side": "L",
+   "region": "bekken",
+   "part": "bekkengordel"
+  },
+  {
+   "id": "coxae.R",
+   "nameLa": "Os coxae",
+   "side": "R",
+   "region": "bekken",
+   "part": "bekkengordel"
+  },
+  {
+   "id": "femur.L",
+   "nameLa": "Femur",
+   "side": "L",
+   "region": "been",
+   "part": "bovenbeen"
+  },
+  {
+   "id": "femur.R",
+   "nameLa": "Femur",
+   "side": "R",
+   "region": "been",
+   "part": "bovenbeen"
+  },
+  {
+   "id": "patella.L",
+   "nameLa": "Patella",
+   "side": "L",
+   "region": "been",
+   "part": "knie"
+  },
+  {
+   "id": "patella.R",
+   "nameLa": "Patella",
+   "side": "R",
+   "region": "been",
+   "part": "knie"
+  },
+  {
+   "id": "tibia.L",
+   "nameLa": "Tibia",
+   "side": "L",
+   "region": "been",
+   "part": "onderbeen"
+  },
+  {
+   "id": "tibia.R",
+   "nameLa": "Tibia",
+   "side": "R",
+   "region": "been",
+   "part": "onderbeen"
+  },
+  {
+   "id": "fibula.L",
+   "nameLa": "Fibula",
+   "side": "L",
+   "region": "been",
+   "part": "onderbeen"
+  },
+  {
+   "id": "fibula.R",
+   "nameLa": "Fibula",
+   "side": "R",
+   "region": "been",
+   "part": "onderbeen"
+  },
+  {
+   "id": "talus.L",
+   "nameLa": "Talus",
+   "side": "L",
+   "region": "been",
+   "part": "voet.wortel"
+  },
+  {
+   "id": "talus.R",
+   "nameLa": "Talus",
+   "side": "R",
+   "region": "been",
+   "part": "voet.wortel"
+  },
+  {
+   "id": "calcaneus.L",
+   "nameLa": "Calcaneus",
+   "side": "L",
+   "region": "been",
+   "part": "voet.wortel"
+  },
+  {
+   "id": "calcaneus.R",
+   "nameLa": "Calcaneus",
+   "side": "R",
+   "region": "been",
+   "part": "voet.wortel"
+  },
+  {
+   "id": "os.naviculare.L",
+   "nameLa": "Os naviculare",
+   "side": "L",
+   "region": "been",
+   "part": "voet.wortel"
+  },
+  {
+   "id": "os.naviculare.R",
+   "nameLa": "Os naviculare",
+   "side": "R",
+   "region": "been",
+   "part": "voet.wortel"
+  },
+  {
+   "id": "os.cuboideum.L",
+   "nameLa": "Os cuboideum",
+   "side": "L",
+   "region": "been",
+   "part": "voet.wortel"
+  },
+  {
+   "id": "os.cuboideum.R",
+   "nameLa": "Os cuboideum",
+   "side": "R",
+   "region": "been",
+   "part": "voet.wortel"
+  },
+  {
+   "id": "os.cuneiforme.mediale.L",
+   "nameLa": "Os cuneiforme mediale",
+   "side": "L",
+   "region": "been",
+   "part": "voet.wortel"
+  },
+  {
+   "id": "os.cuneiforme.mediale.R",
+   "nameLa": "Os cuneiforme mediale",
+   "side": "R",
+   "region": "been",
+   "part": "voet.wortel"
+  },
+  {
+   "id": "os.cuneiforme.intermedium.L",
+   "nameLa": "Os cuneiforme intermedium",
+   "side": "L",
+   "region": "been",
+   "part": "voet.wortel"
+  },
+  {
+   "id": "os.cuneiforme.intermedium.R",
+   "nameLa": "Os cuneiforme intermedium",
+   "side": "R",
+   "region": "been",
+   "part": "voet.wortel"
+  },
+  {
+   "id": "os.cuneiforme.laterale.L",
+   "nameLa": "Os cuneiforme laterale",
+   "side": "L",
+   "region": "been",
+   "part": "voet.wortel"
+  },
+  {
+   "id": "os.cuneiforme.laterale.R",
+   "nameLa": "Os cuneiforme laterale",
+   "side": "R",
+   "region": "been",
+   "part": "voet.wortel"
+  },
+  {
+   "id": "voet.meta.1.L",
+   "nameLa": "Os metatarsale I",
+   "side": "L",
+   "region": "been",
+   "part": "voet.midden"
+  },
+  {
+   "id": "voet.meta.1.R",
+   "nameLa": "Os metatarsale I",
+   "side": "R",
+   "region": "been",
+   "part": "voet.midden"
+  },
+  {
+   "id": "voet.1.proximalis.L",
+   "nameLa": "Phalanx proximalis digiti I pedis",
+   "side": "L",
+   "region": "been",
+   "part": "voet.kootjes"
+  },
+  {
+   "id": "voet.1.proximalis.R",
+   "nameLa": "Phalanx proximalis digiti I pedis",
+   "side": "R",
+   "region": "been",
+   "part": "voet.kootjes"
+  },
+  {
+   "id": "voet.1.distalis.L",
+   "nameLa": "Phalanx distalis digiti I pedis",
+   "side": "L",
+   "region": "been",
+   "part": "voet.kootjes"
+  },
+  {
+   "id": "voet.1.distalis.R",
+   "nameLa": "Phalanx distalis digiti I pedis",
+   "side": "R",
+   "region": "been",
+   "part": "voet.kootjes"
+  },
+  {
+   "id": "voet.meta.2.L",
+   "nameLa": "Os metatarsale II",
+   "side": "L",
+   "region": "been",
+   "part": "voet.midden"
+  },
+  {
+   "id": "voet.meta.2.R",
+   "nameLa": "Os metatarsale II",
+   "side": "R",
+   "region": "been",
+   "part": "voet.midden"
+  },
+  {
+   "id": "voet.2.proximalis.L",
+   "nameLa": "Phalanx proximalis digiti II pedis",
+   "side": "L",
+   "region": "been",
+   "part": "voet.kootjes"
+  },
+  {
+   "id": "voet.2.proximalis.R",
+   "nameLa": "Phalanx proximalis digiti II pedis",
+   "side": "R",
+   "region": "been",
+   "part": "voet.kootjes"
+  },
+  {
+   "id": "voet.2.media.L",
+   "nameLa": "Phalanx media digiti II pedis",
+   "side": "L",
+   "region": "been",
+   "part": "voet.kootjes"
+  },
+  {
+   "id": "voet.2.media.R",
+   "nameLa": "Phalanx media digiti II pedis",
+   "side": "R",
+   "region": "been",
+   "part": "voet.kootjes"
+  },
+  {
+   "id": "voet.2.distalis.L",
+   "nameLa": "Phalanx distalis digiti II pedis",
+   "side": "L",
+   "region": "been",
+   "part": "voet.kootjes"
+  },
+  {
+   "id": "voet.2.distalis.R",
+   "nameLa": "Phalanx distalis digiti II pedis",
+   "side": "R",
+   "region": "been",
+   "part": "voet.kootjes"
+  },
+  {
+   "id": "voet.meta.3.L",
+   "nameLa": "Os metatarsale III",
+   "side": "L",
+   "region": "been",
+   "part": "voet.midden"
+  },
+  {
+   "id": "voet.meta.3.R",
+   "nameLa": "Os metatarsale III",
+   "side": "R",
+   "region": "been",
+   "part": "voet.midden"
+  },
+  {
+   "id": "voet.3.proximalis.L",
+   "nameLa": "Phalanx proximalis digiti III pedis",
+   "side": "L",
+   "region": "been",
+   "part": "voet.kootjes"
+  },
+  {
+   "id": "voet.3.proximalis.R",
+   "nameLa": "Phalanx proximalis digiti III pedis",
+   "side": "R",
+   "region": "been",
+   "part": "voet.kootjes"
+  },
+  {
+   "id": "voet.3.media.L",
+   "nameLa": "Phalanx media digiti III pedis",
+   "side": "L",
+   "region": "been",
+   "part": "voet.kootjes"
+  },
+  {
+   "id": "voet.3.media.R",
+   "nameLa": "Phalanx media digiti III pedis",
+   "side": "R",
+   "region": "been",
+   "part": "voet.kootjes"
+  },
+  {
+   "id": "voet.3.distalis.L",
+   "nameLa": "Phalanx distalis digiti III pedis",
+   "side": "L",
+   "region": "been",
+   "part": "voet.kootjes"
+  },
+  {
+   "id": "voet.3.distalis.R",
+   "nameLa": "Phalanx distalis digiti III pedis",
+   "side": "R",
+   "region": "been",
+   "part": "voet.kootjes"
+  },
+  {
+   "id": "voet.meta.4.L",
+   "nameLa": "Os metatarsale IV",
+   "side": "L",
+   "region": "been",
+   "part": "voet.midden"
+  },
+  {
+   "id": "voet.meta.4.R",
+   "nameLa": "Os metatarsale IV",
+   "side": "R",
+   "region": "been",
+   "part": "voet.midden"
+  },
+  {
+   "id": "voet.4.proximalis.L",
+   "nameLa": "Phalanx proximalis digiti IV pedis",
+   "side": "L",
+   "region": "been",
+   "part": "voet.kootjes"
+  },
+  {
+   "id": "voet.4.proximalis.R",
+   "nameLa": "Phalanx proximalis digiti IV pedis",
+   "side": "R",
+   "region": "been",
+   "part": "voet.kootjes"
+  },
+  {
+   "id": "voet.4.media.L",
+   "nameLa": "Phalanx media digiti IV pedis",
+   "side": "L",
+   "region": "been",
+   "part": "voet.kootjes"
+  },
+  {
+   "id": "voet.4.media.R",
+   "nameLa": "Phalanx media digiti IV pedis",
+   "side": "R",
+   "region": "been",
+   "part": "voet.kootjes"
+  },
+  {
+   "id": "voet.4.distalis.L",
+   "nameLa": "Phalanx distalis digiti IV pedis",
+   "side": "L",
+   "region": "been",
+   "part": "voet.kootjes"
+  },
+  {
+   "id": "voet.4.distalis.R",
+   "nameLa": "Phalanx distalis digiti IV pedis",
+   "side": "R",
+   "region": "been",
+   "part": "voet.kootjes"
+  },
+  {
+   "id": "voet.meta.5.L",
+   "nameLa": "Os metatarsale V",
+   "side": "L",
+   "region": "been",
+   "part": "voet.midden"
+  },
+  {
+   "id": "voet.meta.5.R",
+   "nameLa": "Os metatarsale V",
+   "side": "R",
+   "region": "been",
+   "part": "voet.midden"
+  },
+  {
+   "id": "voet.5.proximalis.L",
+   "nameLa": "Phalanx proximalis digiti V pedis",
+   "side": "L",
+   "region": "been",
+   "part": "voet.kootjes"
+  },
+  {
+   "id": "voet.5.proximalis.R",
+   "nameLa": "Phalanx proximalis digiti V pedis",
+   "side": "R",
+   "region": "been",
+   "part": "voet.kootjes"
+  },
+  {
+   "id": "voet.5.media.L",
+   "nameLa": "Phalanx media digiti V pedis",
+   "side": "L",
+   "region": "been",
+   "part": "voet.kootjes"
+  },
+  {
+   "id": "voet.5.media.R",
+   "nameLa": "Phalanx media digiti V pedis",
+   "side": "R",
+   "region": "been",
+   "part": "voet.kootjes"
+  },
+  {
+   "id": "voet.5.distalis.L",
+   "nameLa": "Phalanx distalis digiti V pedis",
+   "side": "L",
+   "region": "been",
+   "part": "voet.kootjes"
+  },
+  {
+   "id": "voet.5.distalis.R",
+   "nameLa": "Phalanx distalis digiti V pedis",
+   "side": "R",
+   "region": "been",
+   "part": "voet.kootjes"
+  }
+ ]
+}

@@ -172,7 +172,7 @@ export function tekstVragen(wijs: ReturnType<typeof maakWijs>): Question[] {
     ], "De onderste holle ader passeert bij T8, de slokdarm bij T10 en de aorta bij T12.", { limitation: DOORSNEDE }),
     maak("organen.ligging-middenrif", 2, "01", "Je daalt in gedachten langs de doorgangen in [[het middenrif|diaphragma]].", [
       rijg("volgorde", "Zet de doorgangen in volgorde, van boven naar beneden.", [["cava", "Doorgang van [[de onderste holle ader|vena cava inferior]]"], ["oesophagus", "Doorgang van [[de slokdarm|oesophagus]]"], ["aorta", "Doorgang van de aorta"]], "De doorgang van de ader ligt in het peesblad, het hoogste deel."),
-      kies("zenuw", "Welke zenuw gaat samen met de voedselweg door het middenrif?", "[[De zwervende zenuw|Nervus vagus]]", [["[[De heupzenuw|Nervus ischiadicus]]", "Deze zenuw loopt door de bil naar het been."], ["[[De middelste armzenuw|Nervus medianus]]", "Deze zenuw loopt door de arm."]]),
+      kies("zenuw", "Welke zenuw gaat samen met de voedselweg door het middenrif?", "[[De zwervende zenuw|Nervus vagus]]", [["[[De grote beenzenuw|Nervus ischiadicus]]", "Deze zenuw loopt door de bil naar het been."], ["[[De middelste armzenuw|Nervus medianus]]", "Deze zenuw loopt door de arm."]]),
     ], "Van hoog naar laag: holle ader, slokdarm, aorta. De takken van de nervus vagus lopen met de slokdarm mee."),
 
     maak("organen.ligging-urineleider", 1, "05", "Beschreven doorsnede naast de baarmoederhals. Een buis en een slagader kruisen elkaar.", [

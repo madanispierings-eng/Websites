@@ -114,8 +114,9 @@ const all: RouteNode[] = [
     ], "De buikwand is verdeeld in gebieden. Een gebied zegt waar iets gevoeld wordt. Welk orgaan erbij hoort, is een aparte stap.", { hint: "In vooraanzicht staat rechts van Ties links in beeld." }),
     replyRight: "Ja, precies daar.", replyWrong: "Is dat mijn rechts of jouw rechts?",
     remediation: {
-      text: "Zet eerst de oriëntatielaag aan: rechts van Ties staat links in beeld. Verdeel de buik daarna in drie rijen: onder de ribben, ter hoogte van de navel en onderin.",
+      text: "Bepaal eerst de zijde. Ties kijkt je aan, dus jullie links en rechts zijn gespiegeld. Verdeel de buik daarna in drie rijen: onder de ribben, ter hoogte van de navel en onderin.",
       task: task("Oefen de indeling met een ander gebied.", [
+        choice("zijde", "Aan welke kant van het beeld ligt de linkerkant van Ties?", { a: "Links in beeld", b: "Rechts in beeld" }, ["b"], { a: "Ties kijkt je aan. Zijn linkerkant staat dan rechts in beeld." }),
         hotspot("links", "Tik op het gebied links boven bij Ties, onder zijn ribben.", "buik.huid", ["regio.hypochondriaca.L"], { "regio.hypochondriaca.R": "Dit is rechts van Ties.", "*": "Kies de bovenste rij en daarna de linkerkant van Ties." }),
         classify("soort", "Is het een gebied of een orgaan?", { gebied: "Gebied op de buikwand", orgaan: "Orgaan in de buik" }, { a: ["[[Navelstreek|Regio umbilicalis]]", "gebied"], b: ["[[Dunne darm|Intestinum tenue]]", "orgaan"], c: ["[[Rechterlies|Regio inguinalis dextra]]", "gebied"] }, { a: "Dit is een plek aan de buitenkant.", b: "Dit ligt in de buikholte.", c: "Dit is een plek aan de buitenkant." }),
       ], "Eerst de zijde, dan de rij. Een gebied is een plek op de buikwand, geen orgaan."),
@@ -203,7 +204,7 @@ const all: RouteNode[] = [
 const steps = "Verhaal: voldoende voor een tijdlijn, omdat je zowel het begin als de huidige plek kent. Plaats: voldoende om gebieden aan te wijzen, onvoldoende om een orgaan te noemen. Pijnverloop: voldoende voor een mogelijke uitleg, geen bewijs voor een oorzaak. ";
 
 export const belly: RouteDefinition = {
-  routeId: "het-begon-ergens-anders", version: 1, title: "Het begon ergens anders", kind: "overleg", minutes: [15, 25], complaint: "Buikpijn die van plek veranderde",
+  routeId: "het-begon-ergens-anders", version: 2, title: "Het begon ergens anders", kind: "overleg", minutes: [15, 25], complaint: "Buikpijn die van plek veranderde",
   requiredBuildings: ["gesprek", "organen", "darm", "reden", "lab", "beeld", "chir"],
   patient: { name: "Ties", age: 22, opening: "Ik heb buikpijn, maar het begon ergens anders dan waar ik het nu voel." },
   objectives: [
@@ -236,10 +237,50 @@ export const belly: RouteDefinition = {
   ],
   startNode: "start", nodes: nodes(all),
   endSummary: {
-    a: `${steps}Bijkomende klachten en onderzoek: de vaste drukpijn die bij hoesten toeneemt, zonder diarree, maakt een ontsteking van de appendix waarschijnlijker. Bloedonderzoek: CRP en leukocyten liggen boven het interval en passen bij een ontstekingsreactie, maar noemen geen orgaan. Echo: onvoldoende, want de appendix is niet beoordeeld. Overdracht: passend, omdat het vermoeden als vermoeden is gebracht. Afloop in deze fictieve casus: na eigen beoordeling en aanvullend onderzoek stelde het team een ontsteking van de appendix vast.`,
-    b: `${steps}Bijkomende klachten en onderzoek: waterdunne ontlasting, zieke huisgenoten en wisselende drukpijn maken een darminfectie waarschijnlijker. Bloedonderzoek: het CRP is licht verhoogd en de leukocyten liggen binnen het interval. Dat past bij meerdere verklaringen en sluit niets uit. Echo: onvoldoende, want de appendix is niet beoordeeld. Overdracht: passend, omdat de open vraag is genoemd. Afloop in deze fictieve casus: na herbeoordeling nam de klacht vanzelf af. Het team hield het op een darminfectie als meest waarschijnlijke verklaring.`,
+    a: `${steps}Bijkomende klachten en onderzoek: de vaste drukpijn die bij hoesten toeneemt, zonder diarree, maakt een ontsteking van de appendix waarschijnlijker. Bloedonderzoek: CRP en leukocyten liggen boven het interval en passen bij een ontstekingsreactie, maar noemen geen orgaan. Echo: onvoldoende, want de appendix is niet beoordeeld. Overdracht: een ontsteking van de appendix hoort erin als vermoeden, met de open vraag over de appendix erbij. Afloop in deze fictieve casus: na eigen beoordeling en aanvullend onderzoek stelde het team een ontsteking van de appendix vast.`,
+    b: `${steps}Bijkomende klachten en onderzoek: waterdunne ontlasting, zieke huisgenoten en wisselende drukpijn maken een darminfectie waarschijnlijker. Bloedonderzoek: het CRP is licht verhoogd en de leukocyten liggen binnen het interval. Dat past bij meerdere verklaringen en sluit niets uit. Echo: onvoldoende, want de appendix is niet beoordeeld. Overdracht: een darminfectie hoort erin als vermoeden, met de open vraag over de appendix erbij. Afloop in deze fictieve casus: na herbeoordeling nam de klacht vanzelf af. Het team hield het op een darminfectie als meest waarschijnlijke verklaring.`,
   },
   alternative: "Bloedonderzoek en beeldonderzoek mochten in beide volgordes. Ook in de overdracht kon het onderzoek van de buik voor of na de echo komen, en waren samen beoordelen en het beloop volgen allebei passende vragen.",
   sourceIds: ["bodyparts3d", "openstax-ap2e", "terminologia-anatomica", "eigen-casus"],
-  reviewStatus: "draft", testOnly: true,
+  reviewStatus: "draft", testOnly: true, compactRouteId: "een-plek-die-verschuift",
+};
+
+/** De eerste vier haltes met een eigen afsluiting, voor wie laboratorium, beeld en chirurgie nog niet heeft. */
+const early: RouteNode[] = [
+  ...all.slice(0, all.findIndex((n) => n.id === "opvragen")).map((n) => (n.id === "rangorde" && n.kind === "opdracht" ? { ...n, next: "stand" } : n)),
+  {
+    id: "stand", kind: "opdracht", buildingId: "reden", objectiveId: "b8", title: "De stand opmaken", practiceLabel: "Weten en vermoeden scheiden",
+    scene: "Ties vertelt: \"{{bijkomend}}\" Bij het onderzoek van de buik is vastgesteld: {{onderzoek}} Voordat je verdergaat, schrijf je op wat je weet en wat nog openstaat.",
+    task: task("Maak de stand op met de gegevens die je nu hebt.", [
+      classify("stand", "Leg elke zin op de goede plek.", { vast: "Verteld of vastgesteld", vermoed: "Vermoeden", open: "Vraag die openstaat" }, {
+        a: ["Is de appendix betrokken?", "open"], b: ["De pijn begon {{begin}} en zit nu {{nu}}.", "vast"], c: ["Er kan sprake zijn van een darminfectie.", "vermoed"],
+      }, { a: "Dit is een vraag. Verhaal en onderzoek geven er nog geen zeker antwoord op.", b: "Dit heeft Ties zelf verteld.", c: "Dit is een mogelijke verklaring. Niemand heeft dit vastgesteld." }),
+      choice("vervolg", "Wat vertel je Ties over het vervolg?", {
+        a: "De oorzaak staat vast, dus verder onderzoek is niet nodig.", b: "We kunnen nog niets zeggen, dus we beginnen helemaal opnieuw.", c: "We hebben mogelijke verklaringen en gaan gericht verder zoeken.",
+      }, ["c"], { a: "Je hebt een verhaal en een onderzoek van de buik. Daarmee staat een oorzaak nog niet vast.", b: "Het verhaal en het onderzoek geven al richting. Die gegevens gebruik je bij de volgende stap." }),
+    ], "Verhaal en onderzoek maken de ene verklaring waarschijnlijker dan de andere, maar bewijzen er geen. Wie dat onderscheid opschrijft, weet ook welke vraag de volgende stap moet beantwoorden.", { hint: "Vraag je per zin af: wie heeft dit verteld of gezien?" }),
+    replyRight: "Dan weet ik waar ik aan toe ben.", replyWrong: "Dus wat weten jullie nu wel en niet?",
+    remediation: {
+      text: "Een feit is verteld of gemeten. Een vermoeden is jouw uitleg daarbij. Een open vraag is wat je nog moet uitzoeken.",
+      task: task("Een andere fictieve persoon heeft sinds gisteren oorpijn.", [
+        choice("feit", "Welke zin is een feit?", { a: "De oorpijn komt vast door het zwemmen.", b: "Is het trommelvlies rood?", c: "De oorpijn begon gisteren." }, ["c"], { a: "Dit is een verklaring die nog niet is onderzocht.", b: "Dit is een vraag die nog openstaat." }),
+      ], "Het begin van de oorpijn is verteld. De oorzaak en de toestand van het trommelvlies moeten nog worden uitgezocht."),
+    },
+    next: "einde",
+  },
+  { id: "einde", kind: "einde", buildingId: "plein", title: "Een duidelijke tussenstand", scene: "Ties leest je aantekeningen mee en knikt. De volgende stap van het onderzoek kan worden gepland." },
+];
+const EARLY_FACTS = ["begin", "nu", "beloop", "bijkomend", "onderzoek"];
+
+export const bellyCompact: RouteDefinition = {
+  ...belly, routeId: "een-plek-die-verschuift", version: 1, title: "Een plek die verschuift", kind: "regulier", minutes: [8, 12], compactRouteId: undefined,
+  requiredBuildings: ["gesprek", "organen", "darm", "reden"],
+  objectives: [...belly.objectives.slice(0, 4), { id: "b8", label: "Weten en vermoeden scheiden" }],
+  variants: belly.variants.map((v) => ({ ...v, facts: Object.fromEntries(EARLY_FACTS.map((key) => [key, v.facts[key]])) })),
+  nodes: nodes(early),
+  endSummary: {
+    a: `${steps}Bijkomende klachten en onderzoek: de vaste drukpijn die bij hoesten toeneemt, zonder diarree, maakt een ontsteking van de appendix waarschijnlijker. Vastgesteld is dat nog niet: daarvoor is verder onderzoek nodig.`,
+    b: `${steps}Bijkomende klachten en onderzoek: waterdunne ontlasting, zieke huisgenoten en wisselende drukpijn maken een darminfectie waarschijnlijker. Een andere oorzaak is daarmee niet uitgesloten: daarvoor is verder onderzoek nodig.`,
+  },
+  alternative: "Je kon het gesprek met drie verschillende vragen beginnen. Elke opening kwam uit bij dezelfde tijdlijn.",
 };

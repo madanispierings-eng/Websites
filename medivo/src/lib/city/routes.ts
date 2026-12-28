@@ -39,6 +39,8 @@ export interface RouteDefinition {
   alternative: string;
   sourceIds: string[];
   reviewStatus: Question["reviewStatus"];
+  /** Kortere route met dezelfde patiënt, voor wie nog niet alle gebouwen heeft. */
+  compactRouteId?: string;
   /** Alleen in de teststand. */
   testOnly?: boolean;
 }
@@ -47,7 +49,10 @@ const fail = (error: string): { ok: false; error: string } => ({ ok: false, erro
 export const MAX_REMEDIATION = 2;
 
 export const missingBuildings = (save: Save, r: RouteDefinition) => r.requiredBuildings.filter((b) => !save.buildings[b]);
-export const factsOf = (r: RouteDefinition, run: RouteRun) => r.variants.find((v) => v.variantId === run.variantId)!.facts;
+export const factsOf = (r: RouteDefinition, run: RouteRun) => r.variants.find((v) => v.variantId === run.variantId)?.facts ?? {};
+/** Past een bewaarde poging nog bij deze routeversie? Zo niet, dan begint de route opnieuw; de medaille blijft. */
+export const isCurrentRun = (r: RouteDefinition, run: RouteRun) =>
+  run.version === r.version && r.variants.some((v) => v.variantId === run.variantId) && [run.nodeId, ...run.visited].every((id) => r.nodes[id]);
 
 /** Vult patiëntfeiten in; een feit dat nog niet onthuld is, komt er als open plek in te staan. */
 export function fillFacts(text: string, r: RouteDefinition, run: RouteRun, extra: string[] = []): string {
@@ -59,10 +64,13 @@ export function startRoute(save: Save, r: RouteDefinition, now: string, seed: nu
   const missing = missingBuildings(save, r);
   if (missing.length) return fail("Voor deze route ontbreekt nog een gebouw.");
   const open = save.routeRuns[r.routeId];
-  if (open && !open.finishedAt) return { ok: true, value: save };
+  if (open && !open.finishedAt && isCurrentRun(r, open)) return { ok: true, value: save };
+  const played = save.routes[r.routeId]?.playedVariants ?? [];
+  const fresh = r.variants.filter((v) => !played.includes(v.variantId));
+  const pool = fresh.length ? fresh : r.variants;
   const run: RouteRun = {
-    routeId: r.routeId, version: r.version, variantId: r.variants[seed % r.variants.length].variantId, guided, nodeId: r.startNode, visited: [r.startNode],
-    revealedFacts: [], firstChoices: {}, assistedObjectives: [], recoveredObjectives: [], remediationAttempts: {}, log: [], partial: null, startedAt: now, finishedAt: null,
+    routeId: r.routeId, version: r.version, variantId: pool[seed % pool.length].variantId, guided, nodeId: r.startNode, visited: [r.startNode],
+    revealedFacts: [], firstChoices: {}, assistedObjectives: [], recoveredObjectives: [], remediationAttempts: {}, log: [], partial: null, ...(fresh.length ? {} : { free: true }), startedAt: now, finishedAt: null,
   };
   return { ok: true, value: { ...save, routeRuns: { ...save.routeRuns, [r.routeId]: run } } };
 }
@@ -79,10 +87,21 @@ export function nodePhase(run: RouteRun, node: RouteNode): "eerste" | "herstel" 
   return (run.remediationAttempts[node.id] ?? 0) >= MAX_REMEDIATION ? "demonstratie" : "herstel";
 }
 
-/** Antwoord op een opdracht: eerste keuze of herstelkeuze. Alleen de eerste zelfstandige keuze telt voor de score. */
-export function answerNode(save: Save, r: RouteDefinition, response: TaskResponse, assisted: boolean): Result {
+const RENEWED = "Deze route is vernieuwd. Begin hem opnieuw; je medaille blijft staan.";
+/** Welke inzending de speler voor zich heeft: de halte en het aantal eerdere antwoorden daar. */
+export interface AnswerSpot { nodeId: string; answers: number }
+export const answerSpot = (run: RouteRun): AnswerSpot => ({ nodeId: run.nodeId, answers: run.log.filter((l) => l.nodeId === run.nodeId).length });
+
+/**
+ * Antwoord op een opdracht: eerste keuze of herstelkeuze. Alleen de eerste zelfstandige keuze telt voor de score.
+ * Met `spot` verandert een dubbele inzending (tweede tabblad) niets.
+ */
+export function answerNode(save: Save, r: RouteDefinition, response: TaskResponse, assisted: boolean, spot?: AnswerSpot): Result {
   const run = save.routeRuns[r.routeId];
   if (!run || run.finishedAt) return fail("Deze route is niet gestart.");
+  if (!isCurrentRun(r, run)) return fail(RENEWED);
+  const now = answerSpot(run);
+  if (spot && (spot.nodeId !== now.nodeId || spot.answers !== now.answers)) return { ok: true, value: save };
   const node = r.nodes[run.nodeId];
   if (node.kind !== "opdracht") return fail("Hier valt niets te beoordelen.");
   const phase = nodePhase(run, node);
@@ -90,7 +109,7 @@ export function answerNode(save: Save, r: RouteDefinition, response: TaskRespons
   if (phase === "eerste") {
     const merged = { ...response };
     for (const step of run.partial?.lockedSteps ?? []) merged[step] = run.partial!.response[step];
-    const { verdict } = evaluate(node.task, merged, { assisted });
+    const { verdict } = evaluate(node.task, merged, { assisted: assisted || Boolean(run.partial?.assisted) });
     if (verdict === "onbeoordeelbaar") return fail("Deze stap is nu niet te beoordelen. Je route blijft bewaard.");
     const right = verdict !== "fout";
     return put(save, {
@@ -116,16 +135,17 @@ export function answerNode(save: Save, r: RouteDefinition, response: TaskRespons
 
 export function saveRoutePartial(save: Save, r: RouteDefinition, partial: NonNullable<RouteRun["partial"]>): Result {
   const run = save.routeRuns[r.routeId];
-  if (!run || run.finishedAt) return { ok: true, value: save };
+  if (!run || run.finishedAt || !isCurrentRun(r, run)) return { ok: true, value: save };
   const response = { ...partial.response };
   for (const step of run.partial?.lockedSteps ?? []) response[step] = run.partial!.response[step];
-  return put(save, { ...run, partial: { response, lockedSteps: unique([...(run.partial?.lockedSteps ?? []), ...partial.lockedSteps]) } });
+  return put(save, { ...run, partial: { response, lockedSteps: unique([...(run.partial?.lockedSteps ?? []), ...partial.lockedSteps]), assisted: Boolean(partial.assisted || run.partial?.assisted) } });
 }
 
 /** Naar de volgende halte. Bij een gesprek hoort een keuze; bij het einde volgt de medaille. */
 export function advance(save: Save, r: RouteDefinition, now: string, choiceId?: string): Result {
   const run = save.routeRuns[r.routeId];
   if (!run || run.finishedAt) return fail("Deze route is niet gestart.");
+  if (!isCurrentRun(r, run)) return fail(RENEWED);
   const node = r.nodes[run.nodeId];
   if (node.kind === "einde") return finish(save, r, run, now);
   if (node.kind === "gesprek") {
@@ -144,7 +164,8 @@ export function scoreRoute(r: RouteDefinition, run: RouteRun): RouteScore {
   const score = r.objectives.filter((o) => run.firstChoices[o.id]?.independent).length;
   const missedCritical = run.visited.some((id) => {
     const n = r.nodes[id];
-    return n?.kind === "opdracht" && n.critical && !run.firstChoices[n.objectiveId]?.independent;
+    // Alleen de kritieke controle zelf telt: een misser ernaast of een aanwijzing kost een punt, geen zilver.
+    return n?.kind === "opdracht" && n.critical && evaluate(n.task, run.firstChoices[n.objectiveId]?.response ?? {}).checks.some((c) => c.critical && !c.passed);
   });
   const medal: Medal = score === total ? "goud" : score * 100 >= total * 80 && !missedCritical ? "zilver" : "brons";
   return { score, total, medal, missedCritical };
@@ -154,13 +175,14 @@ const MEDALS: Medal[] = ["brons", "zilver", "goud"];
 function finish(save: Save, r: RouteDefinition, run: RouteRun, now: string): Result {
   const { score, total, medal } = scoreRoute(r, run);
   const old = save.routes[r.routeId];
+  if (run.free && old) return put(save, { ...run, finishedAt: now });
   const better = !old || MEDALS.indexOf(medal) > MEDALS.indexOf(old.medal);
   const best = better ? medal : old.medal;
   return { ok: true, value: {
     ...save,
     routeRuns: { ...save.routeRuns, [r.routeId]: { ...run, finishedAt: now } },
     // Eén record per route: hetzelfde haltebord kan nooit twee keer in de stad komen.
-    routes: { ...save.routes, [r.routeId]: { routeId: r.routeId, medal: best, bestScore: Math.max(score, old?.bestScore ?? 0), total, boardStyle: best === "brons" ? "standaard" : best, completedAt: old?.completedAt ?? now } },
+    routes: { ...save.routes, [r.routeId]: { routeId: r.routeId, medal: best, bestScore: Math.max(score, old?.bestScore ?? 0), total, boardStyle: best === "brons" ? "standaard" : best, playedVariants: unique([...(old?.playedVariants ?? []), run.variantId]), completedAt: old?.completedAt ?? now } },
   } };
 }
 
@@ -190,6 +212,8 @@ export function validateRoute(r: RouteDefinition, media?: ReadonlyMap<string, Me
     if (r.nodes[id].id !== id) errors.push(`${id}: id klopt niet met de sleutel`);
     if (!reached.has(id)) errors.push(`${id}: onbereikbaar`);
     const b = r.nodes[id].buildingId;
+    const n = r.nodes[id];
+    if (n.kind === "opdracht" && Boolean(n.critical) !== n.task.steps.some((s) => s.critical)) errors.push(`${id}: kritieke halte zonder kritieke controle, of andersom`);
     if (b !== "plein" && !r.requiredBuildings.includes(b)) errors.push(`${id}: ${b} staat niet bij de vereiste gebouwen`);
   }
   for (const b of r.requiredBuildings) if (!hasBuilding(b)) errors.push(`onbekend gebouw ${b}`);

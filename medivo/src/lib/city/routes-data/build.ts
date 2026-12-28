@@ -36,9 +36,9 @@ export const task = (stem: string, steps: TaskStep[], explanation: string, extra
 
 export const nodes = (all: RouteNode[]): Record<string, RouteNode> => Object.fromEntries(all.map((n) => [n.id, n]));
 
-type Intro = Omit<RouteDefinition, "version" | "kind" | "variants" | "nodes" | "startNode" | "endSummary" | "reviewStatus" | "minutes"> & { summary: string; nodes: RouteNode[] };
+type Intro = Omit<RouteDefinition, "version" | "kind" | "variants" | "nodes" | "startNode" | "endSummary" | "reviewStatus" | "minutes"> & { version?: number; summary: string; nodes: RouteNode[] };
 /** Kennismaking: twee gebouwen, één variant, drie tot vijf minuten. */
-export const introduction = ({ summary, nodes: all, ...rest }: Intro): RouteDefinition => ({
-  ...rest, version: 1, kind: "kennismaking", minutes: [3, 5], variants: [{ variantId: "a", facts: {} }], startNode: all[0].id, nodes: nodes(all),
+export const introduction = ({ version = 1, summary, nodes: all, ...rest }: Intro): RouteDefinition => ({
+  ...rest, version, kind: "kennismaking", minutes: [3, 5], variants: [{ variantId: "a", facts: {} }], startNode: all[0].id, nodes: nodes(all),
   endSummary: { a: summary }, reviewStatus: "draft",
 });

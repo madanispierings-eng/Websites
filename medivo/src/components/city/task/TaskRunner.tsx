@@ -7,7 +7,6 @@ import type { Evaluation, StepResponse, TaskResponse, TaskStep } from "@/lib/cit
 import type { TaskRunnerProps, TaskView } from "../contracts";
 import { CurveControls, FigureView, type CurveUi, type Draft } from "./FigureView";
 import { Broken, MediaViewer } from "./MediaViewer";
-import { MODES, type ModeLayout } from "./modes";
 import { ModeFrame } from "./ModeFrame";
 import { ClassifyStepView, type BinLook } from "./steps/Classify";
 import { GraphStepView } from "./steps/Graph";
@@ -15,8 +14,9 @@ import { NumberStepView, TextStepView } from "./steps/Input";
 import { ChoiceStepView, marksRows, MultiStepView, PredictStepView } from "./steps/Options";
 import { OrderStepView } from "./steps/Order";
 import type { ResponseOf } from "./steps/types";
+import { layoutFor, showsMain, stageShots } from "./stage";
 import { TableView } from "./TableView";
-import { cellValue, describe, fallbackFeedback, nl, solution, type RegionName, type Token } from "./text";
+import { cellValue, describe, fallbackFeedback, isFreeOrder, nl, solution, type RegionName, type Token } from "./text";
 import { BTN_MAIN, BTN_QUIET, Mark, SOFT } from "./ui";
 
 export interface TaskRunnerViewProps extends TaskRunnerProps {
@@ -39,10 +39,12 @@ const CONTINUOUS = new Set<StepResponse["kind"]>(["text", "number", "curve"]);
 /** Na het vastzetten blijft bij deze soorten het hele bord zichtbaar, bij de rest volstaat het antwoord. */
 const KEEP_BOARD = new Set<TaskStep["kind"]>(["classify", "graph", "hotspot", "curve"]);
 
+const ORDINAL = ["Eerste", "Tweede", "Derde", "Vierde"];
+
 function Runner({ task, optionOrder, media, initial, onPartial, onSubmit, onSkip, onUnusable, allowHint, evaluation, submitted, submitLabel, reducedMotion, regionName }: TaskRunnerViewProps) {
   const uid = useId();
   const { steps } = task;
-  const layout: ModeLayout = task.modeId ? MODES[task.modeId].layout : "bord";
+  const layout = layoutFor(task);
   const [state, setState] = useState(() => ({ response: initial?.response ?? {}, lockedSteps: initial?.lockedSteps ?? [], assisted: initial?.assisted ?? false }));
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [tokens, setTokens] = useState<Token[]>([]);
@@ -99,6 +101,7 @@ function Runner({ task, optionOrder, media, initial, onPartial, onSubmit, onSkip
   // --- Focus naar de volgende stap of het oordeel ---------------------------
   const activeId = active?.id;
   const headings = useRef(new Map<string, HTMLElement>());
+  const shots = useRef(new Map<string, HTMLElement>());
   const verdict = useRef<HTMLHeadingElement>(null);
   const before = useRef({ activeId, reviewing });
   useEffect(() => {
@@ -107,8 +110,12 @@ function Runner({ task, optionOrder, media, initial, onPartial, onSubmit, onSkip
     const goal = reviewing && !was.reviewing ? verdict.current : activeId && was.activeId !== activeId ? headings.current.get(activeId) : null;
     if (!goal) return;
     goal.focus({ preventScroll: true });
-    goal.scrollIntoView({ block: "center", behavior: reducedMotion ? "auto" : "smooth" });
-  }, [activeId, reviewing, reducedMotion]);
+    // In een smal paneel staat het beeld boven het werk: breng dan eerst het beeld in zicht waar het om gaat.
+    const above = (el?: HTMLElement | null) => (el && el.getBoundingClientRect().bottom <= goal.getBoundingClientRect().top ? el : null);
+    const failed = evaluation?.checks.find((c) => !c.passed)?.stepId;
+    const picture = above(shots.current.get(reviewing ? (failed ?? steps[0].id) : activeId!));
+    (picture ?? goal).scrollIntoView({ block: picture ? (reviewing ? "start" : "end") : "center", behavior: reducedMotion ? "auto" : "smooth" });
+  }, [activeId, reviewing, reducedMotion, evaluation, steps]);
 
   // --- Meetpunten op de grafiek ----------------------------------------------
   const draftOf = (s: Extract<TaskStep, { kind: "curve" }>): Draft => {
@@ -120,13 +127,18 @@ function Runner({ task, optionOrder, media, initial, onPartial, onSubmit, onSkip
     const [from, to] = s.mode === "point" ? [d[0], d[0]] : d;
     if (from !== null && to !== null) answer(s)({ kind: "curve", from: Math.min(from, to), to: Math.max(from, to) });
   };
-  const resultOf = (id: string) => evaluation?.checks.find((c) => c.stepId === id) ?? null;
+  // Een vrije rangorde krijgt geen oordeel: elke volgorde telt, dus "Goed" zou de gekozen volgorde bevestigen.
+  const resultOf = (id: string) => {
+    const check = evaluation?.checks.find((c) => c.stepId === id) ?? null;
+    return check?.passed && isFreeOrder(steps.find((s) => s.id === id)!) ? null : check;
+  };
 
-  const viewer = (s: Extract<TaskStep, { kind: "hotspot" }>) => {
+  const viewer = (s: Extract<TaskStep, { kind: "hotspot" }>, open = true) => {
     const m = media.get(s.mediaId);
     if (!m) return <Broken key={s.id} onUnusable={reviewing ? undefined : onUnusable} />;
-    return <MediaViewer key={s.id} media={m} highlight={s.highlight} chosen={get(response, s)?.regionId} accepted={reviewing ? s.accepted : null} regionName={regionName} onUnusable={reviewing ? undefined : onUnusable} reducedMotion={reducedMotion}
-      onChoose={isLocked(s.id) ? undefined : (regionId) => answer(s)({ kind: "hotspot", regionId })} />;
+    // Een beeld van een latere stap staat er al bij, maar zonder markering en nog niet aan te tikken.
+    return <MediaViewer key={s.id} media={m} size={!open ? "klein" : pair ? "gewoon" : "groot"} highlight={open ? s.highlight : undefined} chosen={get(response, s)?.regionId} accepted={reviewing ? s.accepted : null} regionName={regionName} onUnusable={reviewing ? undefined : onUnusable} reducedMotion={reducedMotion}
+      onChoose={isLocked(s.id) || !open ? undefined : (regionId) => answer(s)({ kind: "hotspot", regionId })} />;
   };
 
   const body = (s: TaskStep, labelledBy: string) => KEEP_BOARD.has(s.kind) || s.kind === "order" ? content(s, labelledBy) : <div className="max-w-3xl">{content(s, labelledBy)}</div>;
@@ -141,7 +153,7 @@ function Runner({ task, optionOrder, media, initial, onPartial, onSubmit, onSkip
       case "order": return <OrderStepView {...common} step={s} value={get(response, s)} rail={layout === "tijdlijn"} />;
       case "classify": return <ClassifyStepView {...common} step={s} value={get(response, s)} look={BIN_LOOK[task.modeId ?? ""] ?? "vakken"} />;
       case "graph": return <GraphStepView {...common} step={s} value={get(response, s)} />;
-      case "hotspot": return layout === "beeld" ? <p className={SOFT}>{reviewing ? "De juiste plek staat in het beeld." : isLocked(s.id) ? "Je markering staat vast in het beeld." : "Tik het vlak aan in het beeld en bevestig daarna."}</p> : viewer(s);
+      case "hotspot": return layout === "beeld" ? <p className={SOFT}>{reviewing ? "De juiste plek staat in het beeld." : isLocked(s.id) ? "Je markering staat vast in het beeld." : `Tik het vlak aan in het ${pair ? `${ORDINAL[nth(s)]?.toLowerCase()} ` : ""}beeld en bevestig daarna.`}</p> : viewer(s);
       case "curve": {
         const axis = task.figures?.find((f) => f.id === s.figureId)?.x;
         return axis ? <CurveControls step={s} axis={axis} draft={draftOf(s)} onDraft={isLocked(s.id) ? undefined : setDraft(s)} result={resultOf(s.id)} /> : null;
@@ -165,27 +177,36 @@ function Runner({ task, optionOrder, media, initial, onPartial, onSubmit, onSkip
     </div>
   ) : null;
   const opened = steps.filter((s) => isLocked(s.id) || s.id === activeId);
-  const spots = layout === "beeld" ? opened.filter((s) => s.kind === "hotspot") : [];
   const main = task.mediaId ? media.get(task.mediaId) : undefined;
-  // Hetzelfde beeld hoeft niet twee keer als je er straks in aanwijst.
-  const showMain = task.mediaId && (task.highlight?.length || !steps.some((s) => s.kind === "hotspot" && s.mediaId === task.mediaId));
+  const showMain = showsMain(task);
+  const spots = stageShots(task, (id) => isLocked(id) || id === activeId);
+  const pair = spots.length + (showMain ? 1 : 0) > 1;
+  const nth = (s: TaskStep) => (showMain ? 1 : 0) + spots.findIndex((x) => x.step.id === s.id);
+  const titled = (n: number, el: React.ReactNode, step?: Extract<TaskStep, { kind: "hotspot" }>) => (
+    <div key={step?.id ?? "main"} ref={(el) => { if (el) shots.current.set(step?.id ?? "main", el); else shots.current.delete(step?.id ?? "main"); }} className="grid min-w-0 content-start gap-2 scroll-mb-32 scroll-mt-2">
+      {pair && <p className="font-medium">{ORDINAL[n]} beeld{step?.id === activeId && step && <span aria-hidden className="font-normal @3xl:hidden">. {nl(step.prompt)}</span>}</p>}
+      {el}
+    </div>
+  );
+  const pin = !reviewing && task.figures?.length === 1 && (layout === "kamer" || layout === "beeld");
   const figures = task.figures?.map((f) => (
-    <FigureView key={f.id} figure={f} open={isLocked} reducedMotion={reducedMotion}
+    <FigureView key={f.id} figure={f} open={isLocked} reducedMotion={reducedMotion} pin={pin}
       curves={opened.filter((s) => s.kind === "curve").filter((s) => s.figureId === f.id).map((s): CurveUi => ({ step: s, draft: draftOf(s), onDraft: isLocked(s.id) ? undefined : setDraft(s), result: resultOf(s.id) }))} />
   ));
   const stage = showMain || figures?.length || spots.length ? (
     <>
-      {showMain && (main ? <MediaViewer media={main} highlight={task.highlight} accepted={null} onUnusable={reviewing ? undefined : onUnusable} reducedMotion={reducedMotion} /> : <Broken onUnusable={reviewing ? undefined : onUnusable} />)}
+      {showMain && titled(0, main ? <MediaViewer media={main} size={pair ? "klein" : "gewoon"} highlight={task.highlight} accepted={null} onUnusable={reviewing ? undefined : onUnusable} reducedMotion={reducedMotion} /> : <Broken onUnusable={reviewing ? undefined : onUnusable} />)}
       {figures}
-      {[...spots].reverse().map(viewer)}
+      {spots.map(({ step, open }) => titled(nth(step), viewer(step, open), step))}
     </>
   ) : null;
+  const credits = layout === "beeld" ? [...new Set([showMain && main?.attribution, ...spots.map(({ step }) => media.get(step.mediaId)?.attribution)].filter(Boolean))].join(" ") : "";
 
   // --- Stappen -------------------------------------------------------------------
   const rail = layout === "tijdlijn" && steps.length > 1;
   const work = (
     <>
-      <ol className={cn("grid gap-6 [&_button]:scroll-mb-24 [&_input]:scroll-mb-24", rail && "relative before:absolute before:bottom-2 before:left-[13px] before:top-3 before:w-0.5 before:bg-[var(--stad-kade)]")}>
+      <ol className={cn("grid gap-6 [&_button]:scroll-mb-24 [&_input]:scroll-mb-24", pin && "@max-3xl:[&_button]:scroll-mt-64 @max-3xl:[&_input]:scroll-mt-64", rail && "relative before:absolute before:bottom-2 before:left-[13px] before:top-3 before:w-0.5 before:bg-[var(--stad-kade)]")}>
         {steps.map((s, n) => {
           const id = `${uid}s${n}`;
           const now = s.id === activeId;
@@ -214,25 +235,26 @@ function Runner({ task, optionOrder, media, initial, onPartial, onSubmit, onSkip
           );
         })}
       </ol>
-      {reviewing ? <Feedback ref={verdict} task={task} response={response} evaluation={evaluation} regionName={regionName} />
+      {reviewing ? <Feedback ref={verdict} task={task} response={response} evaluation={evaluation} regionName={regionName} onPicture={layout === "beeld" && (showMain || spots.length) ? () => [...shots.current.values()][0]?.scrollIntoView({ block: "start", behavior: reducedMotion ? "auto" : "smooth" }) : undefined} />
         : (<>
           <div className="sticky bottom-0 z-20 -mx-1 mt-5 grid gap-3 border-t border-[var(--stad-paper-3)] bg-[var(--stad-paper)] px-1 py-3">
             {state.assisted && task.hint && <p className="rounded-[10px] bg-[var(--stad-ivoor)] px-4 py-3"><span className="font-semibold">Hint. </span>{nl(task.hint)}</p>}
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 @max-xl:[&>button]:px-3">
               {active ? <button type="button" className={BTN_MAIN} disabled={!ready || sent} onClick={lock}>{last ? (submitLabel ?? "Controleer antwoord") : "Leg vast en ga door"}</button>
                 : <button type="button" className={BTN_MAIN} disabled={sent} onClick={() => submit(state)}>{submitLabel ?? "Controleer antwoord"}</button>}
-              {allowHint && task.hint && !state.assisted && <button type="button" className={BTN_QUIET} onClick={() => commit({ ...state, assisted: true })}>Hint, telt als hulp</button>}
+              {allowHint && task.hint && !state.assisted && <button type="button" className={BTN_QUIET} onClick={() => commit({ ...state, assisted: true })}><span>Hint<span className="@max-xl:sr-only">, telt als hulp</span></span></button>}
               {onSkip && <button type="button" className={BTN_QUIET} disabled={sent} onClick={() => { flush(); onSkip(); }}>Sla over</button>}
             </div>
           </div>
           {active && !last && <p className={cn("text-sm", SOFT)}>Na het vastleggen kun je deze stap niet meer wijzigen.</p>}
+          {allowHint && task.hint && !state.assisted && <p className={cn("text-sm @xl:hidden", SOFT)}>Een hint telt als hulp.</p>}
         </>)}
     </>
   );
 
   return (
     <>
-      <ModeFrame modeId={task.modeId} stem={nl(task.stem)} source={source} stage={stage} work={work} />
+      <ModeFrame modeId={task.modeId} stem={nl(task.stem)} source={source} stage={stage} work={work} pair={pair} credit={credits} />
       {task.limitation && <p className={cn("mt-4 text-sm", SOFT)}>{nl(task.limitation)}</p>}
     </>
   );
@@ -255,7 +277,7 @@ const TITLES: Record<Evaluation["verdict"], string> = {
 };
 
 /** Eerste fout eerst, dan de overige stappen, dan de uitleg. */
-function Feedback({ ref, task, response, evaluation, regionName }: { ref: React.Ref<HTMLHeadingElement>; task: TaskView; response: TaskResponse; evaluation: Evaluation; regionName?: RegionName }) {
+function Feedback({ ref, task, response, evaluation, regionName, onPicture }: { ref: React.Ref<HTMLHeadingElement>; task: TaskView; response: TaskResponse; evaluation: Evaluation; regionName?: RegionName; /** In een smal paneel staat het beeld boven het oordeel. */ onPicture?: () => void }) {
   const good = evaluation.verdict === "zelfstandig" || evaluation.verdict === "met-hulp";
   const failed = evaluation.checks.filter((c) => !c.passed);
   const rankings = task.modeId === "12" ? task.steps.filter((s) => s.kind === "order") : [];
@@ -299,6 +321,7 @@ function Feedback({ ref, task, response, evaluation, regionName }: { ref: React.
         </div>
       )}
       <div><p className="font-semibold">Uitleg</p><p className="max-w-[65ch] whitespace-pre-line leading-relaxed">{nl(task.explanation)}</p></div>
+      {onPicture && <button type="button" className={cn(BTN_QUIET, "justify-self-start @3xl:hidden")} onClick={onPicture}>Terug naar het beeld</button>}
     </section>
   );
 }

@@ -36,7 +36,7 @@ const histogram = (x: number[], naam: string, unit: string, van: number, breedte
   const [goed, om] = staart === "rechts" ? ["Het gemiddelde is hoger dan de mediaan", "Het gemiddelde is lager dan de mediaan"] : ["Het gemiddelde is lager dan de mediaan", "Het gemiddelde is hoger dan de mediaan"];
   return {
     modeId: "06", difficulty: 2, stem: `Het histogram toont de ${naam.toLowerCase()} van ${x.length} personen.`,
-    context: `${FICTIEF} Elke staaf is een klasse van ${breedte} ${unit} breed. Een waarde op een grens telt mee in de klasse rechts daarvan.`,
+    context: `${FICTIEF} Elke staaf is een klasse van ${breedte} ${breedte === 1 ? unit.replace(/en$/, "") : unit} breed. Een waarde op een grens telt mee in de klasse rechts daarvan.`,
     figures: [figuur("histogram", `Verdeling van de ${naam.toLowerCase()}`, [naam, unit, van, van + breedte * aantal, breedte], ["Aantal personen", "", 0, yMax, yMax / 5], [{ id: "n", label: "Aantal per klasse", points: staven(k, breedte) }])],
     steps: [
       aflezen("klasse", "Zet de aflezer midden in de klasse met de meeste personen.", "histogram", top.van + breedte / 2, breedte / 2, "Zoek de hoogste staaf en lees de plaats op de horizontale as af."),

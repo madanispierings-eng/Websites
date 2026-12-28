@@ -2,7 +2,7 @@ import organenBeelden from "../data/media/organen.json";
 import { BODYPARTS_SOURCE, unpackMedia, type PackedMedia } from "../media";
 import type { ContentPack, LearningTarget, Question } from "../types";
 import { BEELD_ORGANEN, type BeeldOrgaan } from "./organen/beeld";
-import { kies, maakVraag, maakWijs, typ } from "./organen/bouw";
+import { kies, maakVraag, maakWijs, typ, typZijde } from "./organen/bouw";
 import { naamOpBeeld } from "./organen/namen";
 import { REGIOS, type Buikregio } from "./organen/regio";
 import { TEKST_DOELEN, tekstVragen } from "./organen/tekst";
@@ -12,6 +12,8 @@ const wijs = maakWijs(media, naamOpBeeld);
 const vraag = maakVraag("organen", "openstax-ap2");
 const VERGELIJK = "Er is nog geen gecontroleerde doorsnede. Je vergelijkt daarom twee aanzichten van hetzelfde model.";
 const EEN_BEELD = "Er is nog geen gecontroleerde doorsnede of tweede aanzicht. Je werkt daarom met één overzichtsbeeld.";
+
+const NOEM_FOUT = "Kijk naar de vorm en naar de organen eromheen.";
 
 /** Kijkrichting vaststellen voordat er iets wordt aangewezen. */
 const orienteer = (mediaId: string) =>
@@ -31,7 +33,7 @@ function beeldVragen(o: BeeldOrgaan): Question[] {
     vraag(id, 2, "01", o.omschrijving, [typ("naam", "Typ de naam van deze structuur.", o.goed, "Let op de ligging en de functie in de omschrijving.")], o.uitleg),
   ];
   if (o.noem) out.push(vraag(id, 3, "01", "Bekijk de markering op het beeld.", [
-    typ("naam", o.noemZijde ? "Typ de naam van de gemarkeerde structuur. De zijde volgt in de volgende stap." : "Typ de naam van de gemarkeerde structuur.", o.goed, "Kijk naar de vorm en naar de organen eromheen."),
+    o.noemZijde ? typZijde("naam", "Typ de naam van de gemarkeerde structuur. De zijde volgt in de volgende stap.", o.goed, NOEM_FOUT, o.noemZijde) : typ("naam", "Typ de naam van de gemarkeerde structuur.", o.goed, NOEM_FOUT),
     ...(o.noemZijde ? [kies("zijde", "Aan welke kant van de persoon ligt de markering?", o.noemZijde === "links" ? "Links" : "Rechts", [[o.noemZijde === "links" ? "Rechts" : "Links", "Let op de kijkrichting bij het beeld."]])] : []),
   ], o.uitleg, { mediaId: o.noem[0], highlight: [o.noem[1]], ...beperkt }));
   const [beeld, vlak] = o.ander ?? o.zoek;
@@ -43,11 +45,13 @@ function beeldVragen(o: BeeldOrgaan): Question[] {
   return out;
 }
 
+const REGIO_FOUT = "Kijk eerst naar de rij en daarna of het gebied in het midden of opzij ligt.";
+const namenVan = (r: Buikregio) => [...new Set([...r.goed, r.la])];
 const regioId = (r: Buikregio) => `organen.${r.vlak.replace(/\./g, "-").toLowerCase()}`;
 function regioVragen(r: Buikregio): Question[] {
   const id = regioId(r);
   const zijde = r.side && kies("zijde", "Aan welke kant van de persoon ligt dit gebied?", r.side === "L" ? "Links" : "Rechts", [[r.side === "L" ? "Rechts" : "Links", "Gebruik de kant van de persoon, niet de kant van het beeld."]]);
-  const naam = typ("naam", r.side ? "Typ de naam van dit buikgebied. De zijde volgt in de volgende stap." : "Typ de naam van dit buikgebied.", [...r.goed, r.la], "Kijk eerst naar de rij en daarna of het gebied in het midden of opzij ligt.");
+  const naam = r.side ? typZijde("naam", "Typ de naam van dit buikgebied. De zijde volgt in de volgende stap.", namenVan(r), REGIO_FOUT, r.side === "L" ? "links" : "rechts") : typ("naam", "Typ de naam van dit buikgebied.", namenVan(r), REGIO_FOUT);
   return [
     vraag(id, 1, "01", "De buik is verdeeld in negen gebieden.", [wijs("aanwijzen", `Wijs aan: [[${r.nl}|${r.la}]].`, "buik.huid", [r.vlak])], r.uitleg, { difficulty: 1 }),
     vraag(id, 2, "01", "Eén van de negen buikgebieden is gemarkeerd.", [naam, ...(zijde ? [zijde] : [])], r.uitleg, { mediaId: "buik.huid", highlight: [r.vlak] }),

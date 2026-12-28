@@ -313,6 +313,8 @@ export interface TargetProgress {
   attempts: number;
   independentCorrect: number;
   wrongCount: number;
+  /** Pogingen waarbij een aanwijzing is gebruikt; ontbreekt in oudere saves. */
+  assisted?: number;
   lastCorrect: boolean | null;
   lastAt: string | null;
   /** Staat in de foutenlijst tot een onafhankelijke goede variant. */
@@ -364,7 +366,9 @@ export interface RouteRun {
   remediationAttempts: Record<string, number>;
   /** Knoop die na herstel verder gaat. */
   log: { nodeId: string; choice: string; correct: boolean }[];
-  partial: { response: TaskResponse; lockedSteps: string[] } | null;
+  partial: { response: TaskResponse; lockedSteps: string[]; assisted?: boolean } | null;
+  /** Deze variant is al eens uitgespeeld: vrij oefenen, de medaille verandert niet. */
+  free?: boolean;
   startedAt: string;
   finishedAt: string | null;
 }
@@ -375,6 +379,8 @@ export interface RouteRecord {
   bestScore: number;
   total: number;
   boardStyle: "standaard" | "zilver" | "goud";
+  /** Uitgespeelde varianten; alleen een nieuwe variant kan de medaille verbeteren. */
+  playedVariants?: string[];
   completedAt: string;
 }
 

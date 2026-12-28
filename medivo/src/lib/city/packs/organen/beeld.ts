@@ -101,7 +101,7 @@ export const BEELD_ORGANEN: BeeldOrgaan[] = [
     uitleg: "[[Het wormvormig aanhangsel|Appendix vermiformis]] zit vast aan [[de blindedarm|caecum]]. In de volksmond heet het vaak zelf blindedarm, maar dat is een ander darmdeel.",
   },
   {
-    id: "duodenum", gebied: 4, part: "klier-darm", partTitle: "Alvleesklier en twaalfvingerige darm", tags: ["buik", "spijsvertering", "darm"], nl: "twaalfvingerige darm", la: "duodenum", goed: ["duodenum", "twaalfvingerige darm", "twaalfvingerigedarm"],
+    id: "duodenum", gebied: 4, part: "klier-darm", partTitle: "Alvleesklier en twaalfvingerige darm", tags: ["buik", "spijsvertering", "darm"], nl: "twaalfvingerige darm", la: "duodenum", goed: ["duodenum", "twaalfvingerige darm", "twaalfvingerigedarm", "12-vingerige darm"],
     zoek: ["buik.diep", "o.duodenum"], noem: ["buik.diep", "o.duodenum"],
     omschrijving: "Het eerste deel van de dunne darm. Het ligt als een C om de kop van de alvleesklier en ontvangt gal en alvleeskliersap.",
     duid: { vraag: "Welk orgaandeel ligt in de C-vormige bocht?", goed: "De kop van [[de alvleesklier|pancreas]]", fouten: [["De staart van [[de alvleesklier|pancreas]]", "De staart wijst juist naar de milt."], ["De onderpool van [[de linkernier|ren sinister]]", "De bocht ligt rechts van het midden."]] },

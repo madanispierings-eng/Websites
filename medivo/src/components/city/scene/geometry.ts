@@ -1,4 +1,7 @@
-import { DISTRICT_SIZE, layoutOf, project, tileAt, type Tile } from "@/lib/city/map";
+import { districtTitle } from "@/lib/city/catalog";
+import { FIRST_PURCHASE_FLOOR } from "@/lib/city/economy";
+import { decorationProblem, DISTRICT_SIZE, freeSpots, layoutOf, project, tileAt, type Tile } from "@/lib/city/map";
+import type { Save } from "@/lib/city/types";
 
 export type Pt = [number, number];
 /** Waterpeil onder het maaiveld, in kaarteenheden. */
@@ -144,4 +147,18 @@ export function entrance(districtId: string, spot: Tile): { at: Pt; street: Pt }
     { probe: [c + 1, r - 1], at: [c + 1.5, r], street: [c + 1.5, r - 0.5] }, { probe: [c - 1, r + 1], at: [c, r + 1.5], street: [c - 0.5, r + 1.5] },
   ];
   return options.find((o) => "rpq".includes(tileAt(districtId, { col: o.probe[0], row: o.probe[1] }) ?? "x")) ?? options[0];
+}
+
+/** Wat een schermlezer hoort als de tegelaanwijzer met de pijltjes verschuift. */
+export function tileReport(save: Save, districtId: string, t: Tile, item: string): string {
+  const problem = decorationProblem(save, districtId, t), path = item === "pad" && save.paths.includes(`${districtId}:${t.col}:${t.row}`);
+  return `${districtTitle(districtId)}, kolom ${t.col + 1}, rij ${t.row + 1}. ${path ? "Hier ligt een pad. Enter haalt het weg." : (problem ?? "Vrij gras. Enter plaatst.")}`;
+}
+
+/** Drie vrije kavels vlak bij het museum, zolang de speler zijn eerste gebouw kan betalen maar nog niet heeft gekocht. */
+export function offeredPlots(save: Save): Tile[] {
+  const [start, ...more] = Object.values(save.buildings);
+  if (!start || more.length || save.balance < FIRST_PURCHASE_FLOOR) return [];
+  const away = (t: Tile) => Math.hypot(t.col - start.tile.col, t.row - start.tile.row);
+  return freeSpots(save, start.districtId).sort((a, b) => away(a) - away(b)).slice(0, 3);
 }

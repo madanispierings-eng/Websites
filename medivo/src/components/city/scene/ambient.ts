@@ -30,6 +30,13 @@ export function drawWater(ctx: CanvasRenderingContext2D, w: number, h: number, d
   paths.forEach((p, i) => { ctx.strokeStyle = `rgba(222,243,241,${0.12 + i * 0.13})`; ctx.stroke(p); });
 }
 
+/** Zoveel ms werk per stap mag de omgeving kosten; daarboven beweegt alleen het water nog. */
+const TOO_MUCH = 40;
+/** Hoe vaak de omgeving mag bewegen. Een stap herordent een grote tekening, dus de rust groeit mee met de gemeten kosten (ongeveer een kwart van de rekentijd). */
+export const tempo = (cost: number) => ({ pace: Math.min(120, Math.max(32, cost * 4)), traffic: cost <= TOO_MUCH, details: cost <= 10 });
+/** Zonder bediening komt de stad na een tijdje tot rust; een zware stad eerder. */
+export const restAfter = (details: boolean) => (details ? 60_000 : 10_000);
+
 interface Pose { c: number; r: number; z?: number; depth?: number; /** Spiegeling en helling, zodat een fiets in het vlak van de straat staat. */ face?: Pt; opacity?: number }
 interface Actor { key: string; district: string; el: SVGGElement; pose: (t: number, dt: number) => Pose; depth: number; until?: number }
 

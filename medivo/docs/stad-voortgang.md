@@ -9,7 +9,7 @@ Vorm 1 en vorm 2: `gespeeld` betekent dat het pakket opdrachten in die vorm heef
 | Skeletmuseum (skelet) | Anatomiepark | 01 gespeeld | 05 gespeeld | 206/206 | 206 | 4,9 | 3 | 0 | alle kennismakingen |
 | Spierarena (spieren) | Anatomiepark | 02 gespeeld | 01 gespeeld | 72/180 | 72 | 4,3 | 3 | 0 | Welke kant bedoel je? |
 | Gewrichtspaviljoen (gewricht) | Anatomiepark | 02 gespeeld | 03 gespeeld | 33/90 | 33 | 3,5 | 2 | 0 | Wat beweegt daar? |
-| Orgaankas (organen) | Anatomiepark | 01 gespeeld | 05 gespeeld | 49/120 | 49 | 3,2 | 2 | 0 | Achter de ribben, Het begon ergens anders (teststad) |
+| Orgaankas (organen) | Anatomiepark | 01 gespeeld | 05 gespeeld | 49/120 | 49 | 3,2 | 2 | 0 | Achter de ribben, Het begon ergens anders (teststad), Een plek die verschuift (teststad) |
 | Hersenkoepel (brein) | Anatomiepark | 01 gespeeld | 02 gespeeld | 57/120 | 57 | 3,4 | 3 | 0 | Laag voor laag |
 | Zenuwstation (zenuw) | Anatomiepark | 02 vorm klaar | 01 vorm klaar | 0/150 | 0 | 0 | 0 | 0 | geen |
 | Vaatbrug (vaten) | Anatomiepark | 02 vorm klaar | 01 vorm klaar | 0/120 | 0 | 0 | 0 | 0 | geen |
@@ -25,7 +25,7 @@ Vorm 1 en vorm 2: `gespeeld` betekent dat het pakket opdrachten in die vorm heef
 | Hartpomp (hart) | Functie van organen | 06 vorm klaar | 03 vorm klaar | 0/120 | 0 | 0 | 0 | 0 | geen |
 | Longserre (long) | Functie van organen | 03 vorm klaar | 06 vorm klaar | 0/120 | 0 | 0 | 0 | 0 | geen |
 | Nierfilter (nier) | Functie van organen | 04 vorm klaar | 03 vorm klaar | 0/120 | 0 | 0 | 0 | 0 | geen |
-| Spijsverteringshal (darm) | Functie van organen | 04 vorm klaar | 02 vorm klaar | 0/120 | 0 | 0 | 0 | 0 | Het begon ergens anders (teststad) |
+| Spijsverteringshal (darm) | Functie van organen | 04 vorm klaar | 02 vorm klaar | 0/120 | 0 | 0 | 0 | 0 | Het begon ergens anders (teststad), Een plek die verschuift (teststad) |
 | Hormoontoren (hormoon) | Functie van organen | 03 vorm klaar | 04 vorm klaar | 0/120 | 0 | 0 | 0 | 0 | geen |
 | Neurofysiologielab (neuro) | Functie van organen | 06 vorm klaar | 02 vorm klaar | 0/120 | 0 | 0 | 0 | 0 | geen |
 | Zintuigenhuis (zintuig) | Functie van organen | 02 vorm klaar | 06 vorm klaar | 0/90 | 0 | 0 | 0 | 0 | geen |
@@ -39,9 +39,9 @@ Vorm 1 en vorm 2: `gespeeld` betekent dat het pakket opdrachten in die vorm heef
 | Infectiekliniek (infect) | Ziektemechanismen | 12 vorm klaar | 10 vorm klaar | 0/150 | 0 | 0 | 0 | 0 | geen |
 | Auto-immuuncentrum (auto) | Ziektemechanismen | 08 vorm klaar | 12 vorm klaar | 0/120 | 0 | 0 | 0 | 0 | geen |
 | Voorschrijfpraktijk (recept) | Ziektemechanismen | 13 vorm klaar | 11 vorm klaar | 0/120 | 0 | 0 | 0 | 0 | geen |
-| Spreekkamer (gesprek) | Klinisch plein | 11 vorm klaar | 18 vorm klaar | 0/90 | 0 | 0 | 0 | 0 | Het begon ergens anders (teststad) |
+| Spreekkamer (gesprek) | Klinisch plein | 11 vorm klaar | 18 vorm klaar | 0/90 | 0 | 0 | 0 | 0 | Het begon ergens anders (teststad), Een plek die verschuift (teststad) |
 | Onderzoekszaal (onderzoek) | Klinisch plein | 14 vorm klaar | 05 vorm klaar | 0/120 | 0 | 0 | 0 | 0 | geen |
-| Diagnosehuis (reden) | Klinisch plein | 12 vorm klaar | 18 vorm klaar | 0/120 | 0 | 0 | 0 | 0 | Het begon ergens anders (teststad) |
+| Diagnosehuis (reden) | Klinisch plein | 12 vorm klaar | 18 vorm klaar | 0/120 | 0 | 0 | 0 | 0 | Het begon ergens anders (teststad), Een plek die verschuift (teststad) |
 | Klinisch laboratorium (lab) | Klinisch plein | 10 vorm klaar | 07 vorm klaar | 0/150 | 0 | 0 | 0 | 0 | Het begon ergens anders (teststad) |
 | Beeldvormingscentrum (beeld) | Klinisch plein | 05 vorm klaar | 01 vorm klaar | 0/150 | 0 | 0 | 0 | 0 | Het begon ergens anders (teststad) |
 | ECG-station (ecg) | Klinisch plein | 06 vorm klaar | 12 vorm klaar | 0/120 | 0 | 0 | 0 | 0 | geen |

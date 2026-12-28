@@ -1,4 +1,4 @@
-import type { ChoiceStep, CurveStep, DataTable, Figure, LearningTarget, NumberStep, Option, PredictStep, Question } from "../../types";
+import type { ChoiceStep, CurveStep, DataTable, Figure, LearningTarget, NumberStep, Option, PredictStep, Question, TaskStep } from "../../types";
 
 /** Bouwstenen voor opdrachten met rekenwerk en grafieken (Fysiologiecentrale en Statistiekatelier). */
 
@@ -72,10 +72,15 @@ export const doelen = (buildingId: string, rijen: DoelRij[]): LearningTarget[] =
     nameNl: naam, nameLa: naam, aliases, core: true, sourceIds, reviewStatus: "draft",
   }));
 
+const VERLOOP: Record<string, string> = { up: "neemt toe", down: "neemt af", same: "blijft gelijk" };
+/** Zonder grafiek staat de uitkomst in woorden klaar zodra de voorspelling vastligt. */
+const inWoorden = (s: TaskStep): TaskStep =>
+  s.kind === "predict" && s.reveal ? { ...s, reveal: `${s.reveal} De uitkomst: ${s.variables.map((v) => `${v.label.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())} ${VERLOOP[s.accepted[v.id][0]]}`).join(", ")}.` } : s;
+
 export type Opgave = Pick<Question, "modeId" | "stem" | "steps" | "explanation" | "difficulty"> & Partial<Pick<Question, "figures" | "table" | "context" | "hint" | "limitation" | "examReady">>;
 /** Zet de varianten van een doel om in vragen; `textOnly` volgt uit het ontbreken van een grafiek. */
 export const vragen = (doel: LearningTarget, varianten: Opgave[]): Question[] =>
   varianten.map((v, i) => ({
     id: `${doel.id}#${i + 1}`, version: 1, buildingId: doel.buildingId, targetId: doel.id, examReady: true,
-    ...v, textOnly: !v.figures?.length, sourceIds: doel.sourceIds, reviewStatus: "draft",
+    ...v, ...(v.figures?.length ? {} : { steps: v.steps.map(inWoorden) }), textOnly: !v.figures?.length, sourceIds: doel.sourceIds, reviewStatus: "draft",
   }));

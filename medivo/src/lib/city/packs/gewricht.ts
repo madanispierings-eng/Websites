@@ -1,7 +1,7 @@
 import skeletBeelden from "../data/media/skelet.json";
 import { BODYPARTS_SOURCE, unpackMedia, type PackedMedia } from "../media";
 import type { ContentPack, GraphStep, LearningTarget, PredictStep, Question } from "../types";
-import { BOT, naamVanBot, VORM } from "./gewricht/namen";
+import { BOT, naamVanBot, schrijfwijzen, VORM } from "./gewricht/namen";
 import { TYPEN, type Type } from "./gewricht/typen";
 import { VERBINDINGEN, type Verbinding } from "./gewricht/verbindingen";
 import { kies, maakVraag, maakWijs, typ, type Fout } from "./organen/bouw";
@@ -59,7 +59,7 @@ function verbindingVragen(v: Verbinding): Question[] {
     regelkamer(id, 3, v.scenario, v.uitleg),
   ];
   if (v.noem) out.push(vraag(id, 4, "02", "De gemarkeerde botten zijn met elkaar verbonden.", [
-    typ("naam", v.noem, v.goed, "Kijk welke botten samenkomen en aan welk uiteinde."), keuze("beweging", v.beweging),
+    typ("naam", v.noem, schrijfwijzen(v.id, [...v.goed, v.nl, v.la]), "Kijk welke botten samenkomen en aan welk uiteinde."), keuze("beweging", v.beweging),
   ], v.uitleg, { mediaId: beeld.id, highlight: [beeld.gemarkeerd, beeld.ander[0]] }));
   return out;
 }
@@ -71,7 +71,7 @@ function typeVragen(t: Type): Question[] {
     vraag(id, 1, "02", `Bouw het profiel van dit type verbinding: ${label}.`, [
       verbind("Verbind het type met elk kenmerk en voorbeeld dat erbij hoort.", ["start", label], t.kenmerken, t.anders, "Vergelijk eerst de vorm of het verbindende weefsel en kijk daarna naar de assen."), keuze("effect", t.effect),
     ], t.uitleg, { difficulty: 1 }),
-    vraag(id, 2, "02", `De gemarkeerde botten zijn met elkaar verbonden. ${t.beeld.hint}`, [typ("naam", "Typ de naam van dit type verbinding.", t.goed, "Gebruik de vorm van de vlakken of het weefsel ertussen."), keuze("effect", t.effect)], t.uitleg, { mediaId: t.beeld.id, highlight: t.beeld.botten }),
+    vraag(id, 2, "02", `De gemarkeerde botten zijn met elkaar verbonden. ${t.beeld.hint}`, [typ("naam", "Typ de naam van dit type verbinding.", schrijfwijzen(t.id, [...t.goed, t.nl, t.la]), "Gebruik de vorm van de vlakken of het weefsel ertussen."), keuze("effect", t.effect)], t.uitleg, { mediaId: t.beeld.id, highlight: t.beeld.botten }),
     regelkamer(id, 3, { ...t.scenario, stem: `Type: ${label}. ${t.scenario.stem}` }, t.uitleg),
   ];
 }

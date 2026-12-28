@@ -101,7 +101,7 @@ const noor = introduction({
     },
     { id: "einde", kind: "einde", buildingId: "plein", title: "Noor loopt verder", scene: "Noor buigt nog een keer door haar knie, lacht en stapt op de tram." },
   ],
-  summary: "Je wees de dragende botten aan, verbond de gewrichtspartners, las de bewegingsrichting af aan de kniehoek en koppelde onderdelen aan hun taak. Noor had geen klacht en er is geen diagnose gesteld.",
+  summary: "De opdrachten gingen over de dragende botten, de partners in een gewricht, de bewegingsrichting die je afleest aan de kniehoek en de taak van elk onderdeel. Noor had geen klacht en er is geen diagnose gesteld.",
   alternative: "Je had ook met de beweging kunnen beginnen en daarna de botten kunnen zoeken die dat mogelijk maken.",
   sourceIds: ["bodyparts3d", "openstax-ap2e", "terminologia-anatomica"],
 });
@@ -197,7 +197,7 @@ const dani = introduction({
     },
     { id: "einde", kind: "einde", buildingId: "plein", title: "Dani is klaar voor de les", scene: "Dani telt nog een keer de ribben en loopt naar de tramhalte." },
   ],
-  summary: "Je telde een rib, zocht het orgaan erachter, vergeleek het buitenaanzicht met een doorsnede en ordende organen van voor naar achter. De doorsnede is in tekst besproken, omdat er nog geen gecontroleerd beeld van is.",
+  summary: "De opdrachten gingen over het tellen van een rib, het orgaan erachter, het verschil tussen buitenaanzicht en doorsnede, en de volgorde van organen van voor naar achter. De doorsnede is in tekst besproken, omdat er nog geen gecontroleerd beeld van is.",
   alternative: "Je had ook met de doorsnede kunnen beginnen en van daaruit terug kunnen redeneren naar de rib.",
   sourceIds: ["bodyparts3d", "openstax-ap2e", "terminologia-anatomica"],
 });
@@ -288,7 +288,7 @@ const jip = introduction({
     },
     { id: "einde", kind: "einde", buildingId: "plein", title: "Jip vouwt de folder op", scene: "Jip steekt de folder in een jaszak en loopt naar de tram." },
   ],
-  summary: "Je verbond een plek op het skelet met de cellen die daar werken, zette de vernieuwing op volgorde en voorspelde wat er gebeurt als de balans verschuift. Jip had geen klacht en er is geen diagnose gesteld.",
+  summary: "De opdrachten gingen over een plek op het skelet en de cellen die daar werken, de volgorde van de vernieuwing en wat er gebeurt als de balans verschuift. Jip had geen klacht en er is geen diagnose gesteld.",
   alternative: "Je had ook met de balans kunnen beginnen en daarna pas de cellen erbij kunnen zoeken.",
   sourceIds: ["bodyparts3d", "openstax-ap2e"],
 });
@@ -379,7 +379,7 @@ const imani = introduction({
     },
     { id: "einde", kind: "einde", buildingId: "plein", title: "Imani bedankt je", scene: "Imani tekent de kring over in een schrift en stapt op de tram." },
   ],
-  summary: "Je zag het skelet als voorraad, vulde een regelkring in, voorspelde de reactie op een daling en legde uit waardoor de reactie weer stopt. Imani had geen klacht en er is geen diagnose gesteld.",
+  summary: "De opdrachten gingen over het skelet als voorraad, de onderdelen van een regelkring, de reactie op een daling en waardoor die reactie weer stopt. Imani had geen klacht en er is geen diagnose gesteld.",
   alternative: "Je had ook met een stijging van het calcium kunnen beginnen. Dezelfde kring werkt dan in de andere richting.",
   sourceIds: ["bodyparts3d", "openstax-ap2e"],
 });
@@ -443,7 +443,7 @@ const robin = introduction({
       task: task("Vind de plek uit het verslag op de rechterhand.", [
         hotspot("kootje", "Tik op de distale falanx van de wijsvinger. Een falanx is een vingerkootje.", "hand.palm.R", ["hand.2.distalis.R"], {
           "hand.2.proximalis.R": "De goede vinger, maar dit kootje ligt het dichtst bij de romp.", "hand.2.media.R": "De goede vinger, maar dit is het middelste kootje.", "hand.3.distalis.R": "Dit is het eindkootje van de middelvinger.", "hand.1.distalis.R": "Dit is het eindkootje van de duim. De wijsvinger ligt ernaast.", "*": "Zoek eerst de vinger naast de duim en ga dan naar het uiteinde.",
-        }),
+        }, { critical: true }),
       ], "De distale falanx is het kootje dat het verst van de romp ligt: het topje van de vinger.", { hint: "Bepaal eerst de vinger, daarna het kootje." }),
       replyRight: "Het topje dus. Zo gewoon is het.", replyWrong: "Welk kootje ligt het verst van mijn romp?",
       remediation: {
@@ -471,7 +471,7 @@ const robin = introduction({
     },
     { id: "einde", kind: "einde", buildingId: "plein", title: "Robin kan weer lezen", scene: "Robin leest het verzonnen verslag nog eens hardop, nu zonder haperen, en loopt naar de halte." },
   ],
-  summary: "Je zocht een vast punt op de arm, vertaalde vier richtingswoorden en een botnaam, en vond daarna de plek uit het verslag. Het verslag was verzonnen oefenmateriaal en er is geen diagnose gesteld.",
+  summary: "De opdrachten gingen over een vast punt op de arm, vier richtingswoorden, een botnaam en de plek uit het verslag. Het verslag was verzonnen oefenmateriaal en er is geen diagnose gesteld.",
   alternative: "Je had ook eerst de hele zin kunnen vertalen en daarna pas het skelet erbij kunnen pakken.",
   sourceIds: ["bodyparts3d", "openstax-ap2e", "terminologia-anatomica"],
 });
@@ -561,7 +561,7 @@ const lou = introduction({
     },
     { id: "einde", kind: "einde", buildingId: "plein", title: "Lou verstuurt het bericht", scene: "Lou leest de twee zinnen hardop voor, drukt op verzenden en loopt naar de tram." },
   ],
-  summary: "Je koppelde botten aan de groepen op de kaart, zocht de juiste noemer, rekende een percentage om naar 24 sporters en daarna naar 6% van iedereen die is gevolgd. De cijfers zijn verzonnen voor dit voorbeeld.",
+  summary: "De opdrachten gingen over botten en de groepen op de kaart, en over de juiste noemer. 40% van de 60 letsels is 24 sporters, en dat is 6% van iedereen die is gevolgd. De cijfers zijn verzonnen voor dit voorbeeld.",
   alternative: "Je had ook eerst een tabel met alle aantallen kunnen maken en de percentages daarna kunnen uitrekenen.",
   sourceIds: ["bodyparts3d", "openstax-ap2e", "eigen-berekening"],
 });

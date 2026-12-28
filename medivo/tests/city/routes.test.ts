@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { hasBuilding } from "@/lib/city/catalog";
 import { evaluate, isComplete } from "@/lib/city/evaluate";
 import { regionSize } from "@/lib/city/media";
-import { advance, answerNode, factsOf, fillFacts, nodePhase, saveRoutePartial, scoreRoute, startRoute, validateRoute, type RouteDefinition, type RouteNode, type RouteTask } from "@/lib/city/routes";
+import { advance, answerNode, answerSpot, factsOf, fillFacts, nodePhase, saveRoutePartial, scoreRoute, startRoute, validateRoute, type RouteDefinition, type RouteNode, type RouteTask } from "@/lib/city/routes";
 import { routeMedia, routes, routeSources } from "@/lib/city/routes-data";
 import { newSave } from "@/lib/city/save";
 import type { OwnedBuilding, Save, StepResponse, TaskResponse, TaskStep } from "@/lib/city/types";
@@ -184,9 +184,54 @@ describe("Sam", () => {
     const again = walk(gold, sam, { wrong: ["s1", "s2", "s3"] });
     expect(Object.keys(again.routes)).toEqual([sam.routeId]);
     expect(again.routes[sam.routeId]).toEqual(gold.routes[sam.routeId]);
-    const better = walk(walk(city(sam), sam, { wrong: ["s2", "s4"] }), sam);
-    expect(better.routes[sam.routeId]).toMatchObject({ medal: "goud", bestScore: 5, boardStyle: "goud" });
-    expect(Object.keys(better.routes)).toHaveLength(1);
+  });
+  it("dezelfde variant opnieuw is vrij oefenen; alleen een nieuwe variant kan de medaille verbeteren", () => {
+    const bronze = walk(city(sam), sam, { wrong: ["s2", "s4"] });
+    const same = walk(bronze, sam);
+    expect(same.routeRuns[sam.routeId].free).toBe(true);
+    expect(same.routes).toEqual(bronze.routes);
+    const first = walk(city(belly), belly, { wrong: ["b7"] });
+    const second = walk(first, belly);
+    expect(second.routeRuns[belly.routeId].variantId).not.toBe(first.routeRuns[belly.routeId].variantId);
+    expect(second.routes[belly.routeId]).toMatchObject({ medal: "goud", bestScore: 7, boardStyle: "goud", playedVariants: ["a", "b"] });
+    expect(Object.keys(second.routes)).toHaveLength(1);
+    expect(must(startRoute(second, belly, NOW, 0, false)).routeRuns[belly.routeId].free).toBe(true);
+  });
+  it("een gebruikte aanwijzing blijft na herladen tellen", () => {
+    const n = tasksOf(sam)[0];
+    let cur = must(startRoute(city(sam), sam, NOW, 0, false));
+    cur = must(saveRoutePartial(cur, sam, { response: {}, lockedSteps: [], assisted: true }));
+    cur = must(saveRoutePartial(JSON.parse(JSON.stringify(cur)) as Save, sam, { response: {}, lockedSteps: [] }));
+    cur = must(answerNode(cur, sam, right(n.task), false));
+    expect(cur.routeRuns[sam.routeId]).toMatchObject({ assistedObjectives: ["s1"], firstChoices: { s1: { independent: false } } });
+  });
+  it("een dubbele inzending verandert niets", () => {
+    const n = tasksOf(sam)[0];
+    const start = must(startRoute(city(sam), sam, NOW, 0, false));
+    const spot = answerSpot(start.routeRuns[sam.routeId]);
+    const once = must(answerNode(start, sam, wrong(n.task), false, spot));
+    expect(must(answerNode(once, sam, wrong(n.task), false, spot))).toBe(once);
+    expect(once.routeRuns[sam.routeId].remediationAttempts).toEqual({});
+  });
+  it("een poging van een oudere routeversie begint opnieuw en houdt de medaille", () => {
+    const gold = walk(city(sam), sam);
+    const open = must(startRoute(gold, sam, NOW, 0, false));
+    const changes = [{ version: 0 }, { nodeId: "weg" }, { variantId: "weg" }, { visited: ["weg"] }];
+    for (const change of changes) {
+      const stale: Save = { ...open, routeRuns: { [sam.routeId]: { ...open.routeRuns[sam.routeId], ...change } } };
+      expect(answerNode(stale, sam, {}, false).ok).toBe(false);
+      expect(advance(stale, sam, NOW).ok).toBe(false);
+      expect(saveRoutePartial(stale, sam, { response: {}, lockedSteps: [] })).toEqual({ ok: true, value: stale });
+      const fresh = must(startRoute(stale, sam, NOW, 0, false));
+      expect(fresh.routeRuns[sam.routeId]).toMatchObject({ version: sam.version, nodeId: sam.startNode });
+      expect(fresh.routes).toEqual(gold.routes);
+    }
+  });
+  it("noemt alleen een gemiste kritieke controle kritiek, niet een aanwijzing", () => {
+    expect(outcome(walk(city(sam), sam, { assisted: ["s2"] }), sam)).toMatchObject({ score: 4, medal: "zilver", missedCritical: false });
+  });
+  it("vraagt nergens om een knop die er niet is", () => {
+    for (const r of routes) expect(strings(r).filter((t) => /draaifunctie|oriëntatielaag|aan en uit|vertraagd/i.test(t)), r.routeId).toEqual([]);
   });
   it("herladen en verplaatsen bij elke stap veranderen niets", () => {
     let shift = 0;
@@ -225,6 +270,19 @@ describe("Sam", () => {
     const direct = walk(city(sam), sam, { choices: { zijpad: "b" } });
     expect(side.routeRuns[sam.routeId].visited).toContain("vergelijken");
     expect(outcome(side, sam)).toEqual(outcome(direct, sam));
+  });
+});
+
+describe("compacte buikroute", () => {
+  it("speelt met vier gebouwen en hergebruikt de eerste vier doelen", () => {
+    const short = route(belly.compactRouteId!);
+    expect(short).toMatchObject({ kind: "regulier", testOnly: true, requiredBuildings: ["gesprek", "organen", "darm", "reden"] });
+    expect(short.objectives.slice(0, 4)).toEqual(belly.objectives.slice(0, 4));
+    expect(short.variants).toHaveLength(2);
+    expect(strings(short.variants).join(" ")).not.toMatch(/appendi|CRP/i);
+  });
+  it("beoordeelt de speler niet in de nabespreking", () => {
+    for (const r of routes) for (const s of Object.values(r.endSummary)) expect(s, r.routeId).not.toMatch(/passend, omdat|^Je |Daarna wees je/);
   });
 });
 

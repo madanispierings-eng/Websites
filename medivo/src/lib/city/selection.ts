@@ -3,6 +3,10 @@ import { isDue } from "./review";
 import { rng, shuffle } from "./random";
 import type { LearningTarget, Question, RoundFilter, RoundType, Save, Slot } from "./types";
 
+/** Is er een opdracht die deze speler nu kan maken, in de gekozen spelvorm en zonder beeld als dat is ingesteld? */
+export const hasUsable = (c: ContentIndex, targetId: string, save?: Save, modeId?: string) =>
+  (c.questionsByTarget.get(targetId) ?? []).some((q) => (!modeId || q.modeId === modeId) && (!save?.settings.textOnly || q.textOnly));
+
 /** Alle begrippen in de selectie, elk hooguit één keer. Een filter voegt nooit stilletjes iets toe. */
 export function targetsInFilter(c: ContentIndex, filter: RoundFilter, save?: Save): LearningTarget[] {
   const seen = new Map<string, LearningTarget>();
@@ -10,7 +14,7 @@ export function targetsInFilter(c: ContentIndex, filter: RoundFilter, save?: Sav
     if (filter.targetIds && !filter.targetIds.includes(t.id)) continue;
     if (filter.side && t.side !== filter.side) continue;
     if (filter.scopes.length && !filter.scopes.some((s) => inScope(t, s))) continue;
-    if (filter.modeId && !c.questionsByTarget.get(t.id)!.some((q) => q.modeId === filter.modeId)) continue;
+    if (!hasUsable(c, t.id, save, filter.modeId)) continue;
     if (filter.onlyNew && save?.progress[t.id]?.firstIndependentSuccessAt) continue;
     seen.set(t.id, t);
   }
@@ -70,11 +74,19 @@ export function pickPracticeTargets(save: Save, candidates: LearningTarget[], co
 }
 
 /** Kiest een variant; bij voorkeur een andere dan de vorige keer. */
-export function pickQuestion(c: ContentIndex, targetId: string, options: { avoid?: string[]; textOnly?: boolean; modeId?: string; random: () => number }): Question | null {
+export function pickQuestion(c: ContentIndex, targetId: string, options: { avoid?: string[]; textOnly?: boolean; modeId?: string; first?: boolean; random: () => number }): Question | null {
   const all = c.questionsByTarget.get(targetId) ?? [];
   let pool = options.modeId ? all.filter((q) => q.modeId === options.modeId) : all;
   if (options.textOnly) pool = pool.filter((q) => q.textOnly);
+  // De Regelkamer speelt een doorgerekend scenario af; de tekstvariant is er voor wie geen beeld gebruikt.
+  if (options.modeId === "03" && !options.textOnly && pool.some((q) => q.figures?.length)) pool = pool.filter((q) => q.figures?.length);
   if (!pool.length) return null;
+  if (options.first) {
+    // Eerste kennismaking: liever één stap met beeld dan een beschrijving of een lange opdracht.
+    const seen = pool.filter((q) => !q.textOnly);
+    const short = seen.filter((q) => q.steps.length === 1);
+    pool = short.length ? short : seen.length ? seen : pool;
+  }
   const other = pool.filter((q) => !options.avoid?.includes(q.id));
   const from = other.length ? other : pool;
   return from[Math.floor(options.random() * from.length)];

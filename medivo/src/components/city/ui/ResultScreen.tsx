@@ -9,7 +9,8 @@ import { coverageOf, knownTargets, LEVEL_NAMES, missingForRoute } from "@/lib/ci
 import { questionOf } from "@/lib/city/sessions";
 import { fillLanguage } from "@/lib/city/packs/skelet/language";
 import type { PracticePreset } from "./PracticePanel";
-import { Btn, coins, nf, plural, targetName } from "./parts";
+import { targetName } from "./names";
+import { Btn, coins, nf, plural } from "./parts";
 import { ReportLink } from "./ReportLink";
 import type { ReadyCity } from "./useCity";
 
@@ -35,13 +36,13 @@ export function ResultScreen({ city, sessionId, onCity, onPractice, onBuild }: {
   return (
     <div className="absolute inset-0 z-40 overflow-y-auto bg-(--stad-paper)" role="region" aria-label="Resultaat">
       <div className="mx-auto w-full max-w-3xl px-5 pt-8 pb-28 md:pt-12">
-        <h2 ref={head} tabIndex={-1} className="font-[family-name:var(--font-fraunces)] text-[30px] leading-[1.12] font-semibold text-balance outline-none md:text-[38px]">
+        <h2 ref={head} tabIndex={-1} className="font-[family-name:var(--font-fraunces)] text-[1.875rem] leading-[1.12] font-semibold text-balance outline-none md:text-[2.375rem]">
           {r.perfectExam ? (only === "skelet" ? "Skelet compleet" : `${getBuilding(only!).title} compleet`) : exam ? `${r.correct} van ${r.total} goed` : `${r.correct}/${r.total} meteen goed`}
         </h2>
-        <p className="mt-3 text-[17px]">
+        <p className="mt-3 text-[1.0625rem]">
           {r.correct}/{r.total} meteen goed{!exam && <> · {r.recovered} hersteld · {r.stillWrong} nog lastig</>}{r.assisted > 0 && <> · {r.assisted} met hulp</>} · +{coins(r.coins)}
         </p>
-        {r.perfectExam && only === "skelet" && <p className="mt-2 text-[16px]">Je museum krijgt een goudkleurige vitrine.</p>}
+        {r.perfectExam && only === "skelet" && <p className="mt-2 text-[1rem]">Je museum krijgt een goudkleurige vitrine.</p>}
 
         <div className="mt-6 space-y-3">
           {r.payouts.map((p) => {
@@ -49,8 +50,8 @@ export function ResultScreen({ city, sessionId, onCity, onPractice, onBuild }: {
             const missing = missingForRoute(cov);
             const via = save.rewards[p.buildingId]?.routeVia;
             return (
-              <div key={p.buildingId} className="rounded-[14px] bg-(--stad-paper-2) px-4 py-4 text-[16px]">
-                <p className="text-[18px] font-semibold">{getBuilding(p.buildingId).title}</p>
+              <div key={p.buildingId} className="rounded-[14px] bg-(--stad-paper-2) px-4 py-4 text-[1rem]">
+                <p className="text-[1.125rem] font-semibold">{getBuilding(p.buildingId).title}</p>
                 <p className="mt-1">{plural(p.newTargets.length, "nieuw begrip", "nieuwe begrippen")}, {nf.format(cov.known)}/{nf.format(cov.total)} gekend.</p>
                 <p className="mt-1">{p.knowledgeCoins > 0 && `${coins(p.knowledgeCoins)} voor nieuwe kennis. `}{p.repeatCoins > 0 && `${coins(p.repeatCoins)} voor ${plural(p.repeatTargets.length, "herhaling", "herhalingen")}. `}{p.topUp > 0 && `${coins(p.topUp)} aanvulling voor je eerste aankoop.`}{!p.knowledgeCoins && !p.repeatCoins && !p.topUp && "Deze ronde leverde geen munten op."}</p>
                 {p.levelAfter > p.levelBefore && <p className="mt-1 font-semibold">Kennisniveau {p.levelAfter}: {LEVEL_NAMES[p.levelAfter]}.</p>}
@@ -63,15 +64,15 @@ export function ResultScreen({ city, sessionId, onCity, onPractice, onBuild }: {
           })}
         </div>
 
-        {goal && plan && <p className="mt-5 text-[16px]">{plan.missing === 0 ? `Je hebt genoeg munten voor ${getBuilding(goal).title}.` : `${nf.format(save.balance)} van ${nf.format(priceOf(goal))} munten voor ${getBuilding(goal).title}.`}</p>}
+        {goal && plan && <p className="mt-5 text-[1rem]">{plan.missing === 0 ? `Je hebt genoeg munten voor ${getBuilding(goal).title}.` : `${nf.format(save.balance)} van ${nf.format(priceOf(goal))} munten voor ${getBuilding(goal).title}.`}</p>}
         {advice && (
           <div className="mt-5 rounded-[14px] bg-(--stad-action-soft) px-4 py-4">
-            <p className="text-[16px]">Je haalde {advice.weak.correct}/{advice.weak.total} op {lower(advice.weak.title)}{advice.strong ? ` en ${advice.strong.correct}/${advice.strong.total} op ${lower(advice.strong.title)}` : ""}.</p>
+            <p className="text-[1rem]">Je haalde {advice.weak.correct}/{advice.weak.total} op {lower(advice.weak.title)}{advice.strong ? ` en ${advice.strong.correct}/${advice.strong.total} op ${lower(advice.strong.title)}` : ""}.</p>
             <Btn look="actie" className="mt-3" onClick={() => onPractice(advice.weak.buildingId, { scopes: [advice.weak.scope], count: 5 })}>Vijf vragen over {lower(advice.weak.title)}</Btn>
           </div>
         )}
 
-        <h3 className="mt-9 text-[20px] font-semibold">{all ? "Alle vragen" : wrong.length ? "Nog eens bekijken" : "Alles meteen goed"}</h3>
+        <h3 className="mt-9 text-[1.25rem] font-semibold">{all ? "Alle vragen" : wrong.length ? "Nog eens bekijken" : "Alles meteen goed"}</h3>
         <div className="mt-2 flex flex-wrap gap-2">
           {rows.length > 0 && <Btn onClick={() => setAll(!all)}>{all ? "Alleen wat niet goed ging" : `Alle ${rows.length} vragen tonen`}</Btn>}
           {wrong.length > 0 && only && <Btn onClick={() => onPractice(only, { targetIds: [...new Set(wrong.map((x) => x.targetId))], label: "Wat in deze ronde niet lukte", count: 9999 })}>Oefen deze {wrong.length}</Btn>}
@@ -83,11 +84,11 @@ export function ResultScreen({ city, sessionId, onCity, onPractice, onBuild }: {
             const a = s.attempts[x.slotId];
             const first = q ? evaluate(q, a.response, { assisted: a.assisted }).firstError : null;
             return (
-              <li key={x.slotId} className="py-4 text-[16px]">
+              <li key={x.slotId} className="py-4 text-[1rem]">
                 <p className="font-semibold">{t ? targetName(t, lang) : "Vervallen begrip"} <span className="font-normal text-(--stad-ink-soft)">{a.verdict === "zelfstandig" ? "goed" : a.verdict === "met-hulp" ? "met hulp" : a.skipped ? "overgeslagen" : "niet goed"}</span></p>
                 {q && <p className="mt-1">{fillLanguage(q.explanation, lang)}</p>}
                 {first?.feedback && <p className="mt-1 text-(--stad-ink-soft)">{fillLanguage(first.feedback, lang)}</p>}
-                {q && <p className="mt-1 text-[14px] text-(--stad-ink-soft)">Bron: {q.sourceIds.map((id) => content.sources.get(id)?.title).filter(Boolean).join("; ")}. Concept, nog niet medisch beoordeeld.</p>}
+                {q && <p className="mt-1 text-[0.875rem] text-(--stad-ink-soft)">Bron: {q.sourceIds.map((id) => content.sources.get(id)?.title).filter(Boolean).join("; ")}. Concept, nog niet medisch beoordeeld.</p>}
                 <div className="mt-1 flex flex-wrap items-center gap-1">
                   {t && <Btn look="stil" className="-ml-4" onClick={() => onPractice(t.buildingId, { targetIds: [t.id], label: targetName(t, lang), count: 5 })}>Oefen dit begrip</Btn>}
                   {q && <ReportLink questionId={q.id} version={q.version} />}

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { buildContentIndex, type ContentIndex } from "@/lib/city/content";
-import { loadPacks } from "@/lib/city/packs";
+import { loadPack, packIds } from "@/lib/city/packs";
 import type { Ctx } from "@/lib/city/sessions";
 import { commit, freshSave, loadSave } from "@/lib/city/storage";
 import type { ContentMode, Result, Save } from "@/lib/city/types";
@@ -25,6 +25,7 @@ export function useCity({ mode, key, create }: CitySource) {
   const [content, setContent] = useState<ContentIndex | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
+  const [missing, setMissing] = useState<string[]>([]);
   const contentRef = useRef<ContentIndex>(buildContentIndex([], mode));
   const channel = useRef<BroadcastChannel | null>(null);
 
@@ -32,22 +33,25 @@ export function useCity({ mode, key, create }: CitySource) {
 
   useEffect(() => {
     let alive = true;
-    const packs = loadPacks().then((list) => {
-      const index = buildContentIndex(list, mode);
+    // Eén pakket dat niet laadt, mag de rest van de stad niet blokkeren.
+    const packs = Promise.allSettled(packIds.map(loadPack)).then((all) => {
+      const index = buildContentIndex(all.flatMap((r) => (r.status === "fulfilled" ? [r.value] : [])), mode);
       contentRef.current = index;
-      if (alive) setContent(index);
+      const absent = packIds.filter((_, i) => all[i].status === "rejected");
+      if (alive) { setMissing(absent); setContent(index); }
+      return absent;
     });
     (async () => {
       // Een scenario rekent met de echte inhoud; een gewone stad staat er meteen.
-      if (create) await packs;
+      const absent = create ? await packs : [];
       const now = new Date().toISOString();
       const existing = await loadSave(key);
       if (existing) { if (alive) accept(existing); return; }
+      if (absent.length) { if (alive) setFailed("De oefenstof voor deze teststand kon niet worden geladen. Controleer je verbinding."); return; }
       const start = create ? create(makeCtx(contentRef.current)) : freshSave(mode, now);
       const r = await commit(key, () => start, (s) => ({ ok: true, value: s }), now);
       if (alive && r.ok) accept(r.value);
     })().catch(() => alive && setFailed("Je stad kan niet worden opgeslagen in deze browser. Controleer of opslag is toegestaan, bijvoorbeeld in een privévenster."));
-    packs.catch(() => alive && setFailed("De oefenstof kon niet worden geladen. Controleer je verbinding en probeer het opnieuw."));
 
     const ch = new BroadcastChannel(`stad:${key}`);
     ch.onmessage = () => void loadSave(key).then((s) => s && alive && setSave(s));
@@ -77,7 +81,7 @@ export function useCity({ mode, key, create }: CitySource) {
     return s;
   }, [act]);
 
-  return useMemo(() => ({ save, content, notice, setNotice, failed, act, replace }), [save, content, notice, failed, act, replace]);
+  return useMemo(() => ({ save, content, missing, notice, setNotice, failed, act, replace }), [save, content, missing, notice, failed, act, replace]);
 }
 export type City = ReturnType<typeof useCity>;
 export type ReadyCity = City & { save: Save; content: ContentIndex };

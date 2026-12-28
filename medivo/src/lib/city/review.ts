@@ -7,14 +7,18 @@ const plusDays = (iso: string, days: number) => new Date(Date.parse(iso) + days 
 
 export const emptyProgress = (targetId: string, buildingId: string): TargetProgress => ({
   targetId, buildingId, firstIndependentSuccessAt: null, attempts: 0, independentCorrect: 0, wrongCount: 0,
-  lastCorrect: null, lastAt: null, open: false, reviewStep: 0, nextReviewAt: null, lastQuestionId: null,
+  assisted: 0, lastCorrect: null, lastAt: null, open: false, reviewStep: 0, nextReviewAt: null, lastQuestionId: null,
 });
 
-export const isDue = (p: TargetProgress, now: string) => p.nextReviewAt !== null && p.nextReviewAt <= now;
+/** Begin van de kalenderdag van de speler: "morgen" is vanaf middernacht, niet na 24 uur. */
+export const isDue = (p: TargetProgress, now: string) => p.nextReviewAt !== null && new Date(p.nextReviewAt).setHours(0, 0, 0, 0) <= Date.parse(now);
 
 /** Verwerkt één eerste poging. Eerder oefenen dan gepland verschuift de planning niet. */
-export function recordAttempt(p: TargetProgress, ok: boolean, questionId: string, now: string): TargetProgress {
-  const next: TargetProgress = { ...p, attempts: p.attempts + 1, lastCorrect: ok, lastAt: now, lastQuestionId: questionId };
+export function recordAttempt(p: TargetProgress, ok: boolean, questionId: string, now: string, assisted = false): TargetProgress {
+  const next: TargetProgress = { ...p, attempts: p.attempts + 1, assisted: (p.assisted ?? 0) + (assisted ? 1 : 0), lastAt: now, lastQuestionId: questionId };
+  // Goed met hulp is geen fout en ook geen zelfstandig succes: lijst en planning blijven zoals ze waren.
+  if (ok && assisted) return next;
+  next.lastCorrect = ok;
   if (!ok) return { ...next, wrongCount: p.wrongCount + 1, open: true, reviewStep: 0, nextReviewAt: plusDays(now, REVIEW_DAYS[0]) };
   next.independentCorrect += 1;
   next.open = false;

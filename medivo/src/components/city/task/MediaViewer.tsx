@@ -19,7 +19,15 @@ interface Props {
   regionName?: RegionName;
   onUnusable?: () => void;
   reducedMotion: boolean;
+  /** Onder elkaar in een smal paneel: laag genoeg om de vraag erbij te zien. "klein" is een beeld dat alleen ter vergelijking dient. */
+  size?: "groot" | "gewoon" | "klein";
 }
+
+const HEIGHT = {
+  groot: "min-h-[220px] max-h-[min(46svh,420px)]",
+  gewoon: "min-h-[200px] max-h-[min(32svh,320px)]",
+  klein: "min-h-[150px] max-h-[min(24svh,240px)]",
+};
 
 const MAX_ZOOM = 12;
 const LENS = 176;
@@ -46,10 +54,12 @@ const LOOK: Record<Tone, { stroke: string; width: number; dash?: string; fill?: 
   fout: { stroke: "var(--stad-fout)", width: 4, dash: "9 6" },
 };
 
-export function MediaViewer({ media, highlight, chosen, onChoose, accepted, regionName, onUnusable, reducedMotion }: Props) {
+export function MediaViewer({ media, highlight, chosen, onChoose, accepted, regionName, onUnusable, reducedMotion, size: height = "gewoon" }: Props) {
   const uid = useId().replace(/[^a-z0-9]/gi, "");
   const [stage, size] = useSize<HTMLDivElement>();
   const [view, setView] = useState({ s: 1, x: 0, y: 0 });
+  // Alleen wie zelf inzoomt, sleept het beeld met één vinger; een vanzelf ingezoomd beeld laat de pagina scrollen.
+  const [own, setOwn] = useState(false);
   const [glide, setGlide] = useState(false);
   const [lensOn, setLensOn] = useState(false);
   const [lens, setLens] = useState<{ x: number; y: number; touch: boolean } | null>(null);
@@ -72,6 +82,7 @@ export function MediaViewer({ media, highlight, chosen, onChoose, accepted, regi
   const k = fit * cam.s;
 
   const zoomAt = useCallback((factor: number, x: number, y: number, smooth: boolean) => {
+    setOwn(true);
     setGlide(smooth);
     setView((v) => {
       const c = clamp(v);
@@ -84,6 +95,7 @@ export function MediaViewer({ media, highlight, chosen, onChoose, accepted, regi
     const b = bounds(list);
     const [w, h] = [(b.x1 - b.x0) * media.width * fit, (b.y1 - b.y0) * media.height * fit];
     const s = Math.max(1, Math.min(max, (size.w * share) / Math.max(w, 1), (size.h * share) / Math.max(h, 1)));
+    setOwn(false);
     setGlide(true);
     setView(clamp({ s, x: size.w / 2 - ((b.x0 + b.x1) / 2) * media.width * fit * s, y: size.h / 2 - ((b.y0 + b.y1) / 2) * media.height * fit * s }));
   }, [clamp, fit, media, size]);
@@ -175,6 +187,7 @@ export function MediaViewer({ media, highlight, chosen, onChoose, accepted, regi
     if (Math.max(w, h) < 26) focusOn([places[i]], 0.4, Math.min(MAX_ZOOM, (cam.s * 60) / Math.max(w, h, 1)));
     else if (x < 0 || y < 0 || x > size.w || y > size.h) { setGlide(true); setView(clamp({ s: cam.s, x: cam.x + size.w / 2 - x, y: cam.y + size.h / 2 - y })); }
   };
+  const whole = () => { setOwn(false); setGlide(true); setView({ s: 1, x: 0, y: 0 }); };
   const key = (e: React.KeyboardEvent) => {
     if (e.target !== e.currentTarget || e.metaKey || e.ctrlKey || e.altKey) return;
     const dir = { ArrowRight: [1, 0], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowUp: [0, -1] }[e.key];
@@ -182,7 +195,7 @@ export function MediaViewer({ media, highlight, chosen, onChoose, accepted, regi
     else if (dir) step(cursor < 0 ? (dir[0] + dir[1] > 0 ? 0 : -1) : cursor + dir[0] + dir[1]);
     else if (e.key === "+" || e.key === "=") zoomAt(1.5, size.w / 2, size.h / 2, true);
     else if (e.key === "-") zoomAt(1 / 1.5, size.w / 2, size.h / 2, true);
-    else if (e.key === "0") { setGlide(true); setView({ s: 1, x: 0, y: 0 }); }
+    else if (e.key === "0") whole();
     else if (onChoose && e.key === "PageDown") step(cursor + 10);
     else if (onChoose && e.key === "PageUp") step(cursor - 10);
     else if (onChoose && cursor >= 0 && (e.key === "Enter" || e.key === " ")) onChoose(places[cursor].id);
@@ -221,7 +234,7 @@ export function MediaViewer({ media, highlight, chosen, onChoose, accepted, regi
     <button type="button" aria-pressed={show === tone} onClick={() => { setShow(show === tone ? "beide" : tone); focusOn(ids.flatMap((id) => find(id) ?? []), 0.5, 5); }}
       className={cn("flex min-h-11 items-center gap-3 rounded-[10px] border-2 px-3 py-2 text-left", tone === "goed" ? "border-[var(--stad-goed)]" : "border-dashed border-[var(--stad-fout)]", show === tone && "bg-[var(--stad-paper-2)]")}>
       <svg width="26" height="26" aria-hidden className="shrink-0"><rect width="26" height="26" rx="4" fill={`url(#${tone === "goed" ? "g" : "f"}${uid}l)`} /></svg>
-      <span><span className="block text-sm font-medium">{title}</span>{ids.map((id) => regionName?.(id)).filter(Boolean).map((n) => nl(n!)).join(" of ") || "In het beeld gemarkeerd"}</span>
+      <span className="min-w-0 break-words"><span className="block text-sm font-medium">{title}</span>{ids.map((id) => regionName?.(id)).filter(Boolean).map((n) => nl(n!)).join(" of ") || "In het beeld gemarkeerd"}</span>
     </button>
   );
 
@@ -230,8 +243,8 @@ export function MediaViewer({ media, highlight, chosen, onChoose, accepted, regi
       <div
         ref={stage} tabIndex={0} role="application"
         aria-label={`${nl(media.altText)} ${onChoose ? `${places.length} vlakken. Pijltjes lopen langs de vlakken, Enter kiest.` : ""} Plus en min zoomen.`}
-        className="relative w-full touch-pan-y overflow-hidden rounded-[10px] border border-[var(--stad-kade)] bg-white"
-        style={{ aspectRatio: `${media.width} / ${media.height}`, maxHeight: "min(64svh, 680px)", minHeight: 220, touchAction: cam.s > 1.01 || lensOn ? "none" : "pan-y", cursor: onChoose ? "crosshair" : cam.s > 1 ? "grab" : "default" }}
+        className={cn("relative w-full overflow-hidden rounded-[10px] border border-[var(--stad-kade)] bg-white @3xl:max-h-[min(64svh,680px)] @3xl:min-h-[220px]", HEIGHT[height])}
+        style={{ aspectRatio: `${media.width} / ${media.height}`, touchAction: (own && cam.s > 1.01) || lensOn ? "none" : "pan-y", cursor: onChoose ? "crosshair" : cam.s > 1 ? "grab" : "default" }}
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={() => { setHover(null); if (!pointers.current.size) setLens(null); }}
         onKeyDown={key} onBlur={() => setCursor(-1)}
       >
@@ -249,16 +262,16 @@ export function MediaViewer({ media, highlight, chosen, onChoose, accepted, regi
           </div>
         )}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className={cn("flex flex-wrap items-center gap-2", height === "klein" && "@max-3xl:hidden")}>
         <button type="button" className={cn(BTN_QUIET, "w-11 px-0 text-xl")} aria-label="Zoom uit" disabled={cam.s <= 1} onClick={() => zoomAt(1 / 1.6, size.w / 2, size.h / 2, true)}>−</button>
         <button type="button" className={cn(BTN_QUIET, "w-11 px-0 text-xl")} aria-label="Zoom in" disabled={cam.s >= MAX_ZOOM} onClick={() => zoomAt(1.6, size.w / 2, size.h / 2, true)}>+</button>
-        <button type="button" className={cn(BTN_QUIET, "px-3 text-sm")} disabled={cam.s <= 1} onClick={() => { setGlide(true); setView({ s: 1, x: 0, y: 0 }); }}>Heel beeld</button>
+        <button type="button" className={cn(BTN_QUIET, "px-3 text-sm")} disabled={cam.s <= 1} onClick={whole}>Heel beeld</button>
         <button type="button" className={cn(BTN_QUIET, "px-3 text-sm", lensOn && "border-[var(--stad-action)] bg-[var(--stad-action-soft)]")} aria-pressed={lensOn} onClick={() => { setLensOn(!lensOn); setLens(null); }}>Vergrootglas</button>
         <span role="status" className={cn("text-sm", SOFT)}>
           {!onChoose ? "" : cursor >= 0 ? `Vlak ${cursor + 1} van ${places.length}${chosen === places[cursor].id ? ", gekozen" : ""}` : chosen ? "Vlak gekozen. Wisselen kan nog." : "Nog geen vlak gekozen."}
         </span>
       </div>
-      {accepted && <div className="grid gap-2 @md:grid-cols-2">{legend("goed", wrong ? "Juiste plek" : "Juiste plek, jouw keuze", accepted)}{wrong && legend("fout", "Jouw keuze", [wrong])}
+      {accepted && <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-2">{legend("goed", wrong ? "Juiste plek" : "Juiste plek, jouw keuze", accepted)}{wrong && legend("fout", "Jouw keuze", [wrong])}
         <svg width="0" height="0" className="absolute" aria-hidden><defs>
           <pattern id={`g${uid}l`} width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="var(--stad-goed-soft)" /><rect width="4" height="9" fill="var(--stad-goed)" /></pattern>
           <pattern id={`f${uid}l`} width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="var(--stad-fout-soft)" /><circle cx="4.5" cy="4.5" r="2.4" fill="var(--stad-fout)" /></pattern>
@@ -266,7 +279,7 @@ export function MediaViewer({ media, highlight, chosen, onChoose, accepted, regi
       <figcaption className={cn("grid gap-1 text-sm", SOFT)}>
         <span>{nl(media.orientation)}</span>
         {onChoose && <span className="hidden pointer-fine:inline">Klik in het beeld om met het scrollwiel te zoomen. Toetsenbord: pijltjes lopen langs de vlakken, Enter kiest, + en − zoomen, Shift met pijltjes schuift.</span>}
-        <span>{media.attribution}</span>
+        <span className="@max-3xl:hidden">{media.attribution}</span>
       </figcaption>
     </figure>
   );

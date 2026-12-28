@@ -25,7 +25,7 @@ const kneeAngle: Figure = {
 };
 
 export const sam: RouteDefinition = introduction({
-  routeId: "welke-kant", title: "Welke kant bedoel je?", complaint: "Een tekening van het been begrijpen",
+  routeId: "welke-kant", version: 2, title: "Welke kant bedoel je?", complaint: "Een tekening van het been begrijpen",
   requiredBuildings: ["skelet", "spieren"],
   patient: { name: "Sam", age: 24, opening: "Ik moet voor een sportles de voorkant van mijn rechterbovenbeen kunnen aanwijzen. Op die tekening raak ik links en rechts kwijt." },
   objectives: [
@@ -44,7 +44,7 @@ export const sam: RouteDefinition = introduction({
       ], "Links en rechts horen altijd bij de persoon zelf. In vooraanzicht staat Sams rechterkant daardoor links in beeld.", { context: "Op de tekening staat het lichaam in vooraanzicht: het gezicht is naar jullie toe gericht.", hint: "Bedenk wat er met rechts gebeurt als Sam zich omdraait." }),
       replyRight: "Dus het gaat om mijn eigen rechterkant, waar jij ook staat.", replyWrong: "Wacht, wat gebeurt er dan als ik me omdraai?",
       remediation: {
-        text: "Draai het model om. Je kijkt nu tegen Sams rug aan. Links en rechts blijven van Sam, maar ze staan op een andere plek in beeld. In achteraanzicht staat Sams rechterkant ook rechts in beeld.",
+        text: "Bekijk het lichaam nu van achteren. Je kijkt dan tegen Sams rug aan. Links en rechts blijven van Sam, maar ze staan op een andere plek in beeld. In achteraanzicht staat Sams rechterkant ook rechts in beeld.",
         task: task("Oriënteer je opnieuw op het achteraanzicht.", [
           hotspot("arm", "Tik op een bot van Sams rechterarm of rechterschouder.", "skelet.achter", sides(["humerus", "radius", "ulna", "scapula", "clavicula"], "R"), {
             ...each(sides(["humerus", "radius", "ulna", "scapula", "clavicula"], "L"), "Je kijkt nu tegen de rug aan. Sams rechterkant staat rechts in beeld."),
@@ -63,7 +63,7 @@ export const sam: RouteDefinition = introduction({
           "*": "Het bovenbeen loopt van de heup tot de knie. Zoek het lange bot tussen die twee gewrichten.",
         }, { critical: true }),
       ], "Het dijbeen is het lange bot tussen heup en knie. In vooraanzicht staat het rechter dijbeen links in beeld.", { hint: "Bepaal eerst welke kant van het beeld bij Sams rechterkant hoort." }),
-      replyRight: "Kun je de spierlaag ook aanzetten?", replyWrong: "Dus als jij tegenover me staat, lijkt mijn rechts voor jou links?",
+      replyRight: "En welke spieren liggen daar dan voor?", replyWrong: "Dus als jij tegenover me staat, lijkt mijn rechts voor jou links?",
       remediation: {
         text: "Vergelijk de twee zijden en de grenzen van het bovenbeen. Het bovenbeen begint bij de heup en eindigt bij de knie; daaronder ligt het onderbeen met twee botten. De zijde lees je af vanuit Sam.",
         task: task("Probeer het nog eens, nu van achteren gezien.", [
@@ -77,9 +77,9 @@ export const sam: RouteDefinition = introduction({
     },
     {
       id: "s3", kind: "opdracht", buildingId: "spieren", objectiveId: "s3", title: "De laag eroverheen", practiceLabel: "Spiergroep aanwijzen",
-      scene: "In de Spierarena staat hetzelfde been klaar, nu met lagen die je aan en uit kunt zetten. Sam wil de voorkant zien.",
+      scene: "In de Spierarena ligt een beeld van hetzelfde been klaar, nu met de spieren erop. Een been bestaat uit drie lagen: huid, spieren en bot. Sam wil de voorkant zien.",
       task: task("Zoek de spiergroep aan de voorzijde van Sams rechterbovenbeen.", [
-        choice("laag", "Welke laag zet je aan?", { a: "De huid", b: "De botten", c: "De spieren" }, ["c"], {
+        choice("laag", "Welke laag heb je nodig?", { a: "De huid", b: "De botten", c: "De spieren" }, ["c"], {
           a: "De huid bedekt alles. Je hebt de laag nodig die tussen huid en bot ligt.", b: "Het bot heb je net bekeken. Nu gaat het om de laag die ervoor ligt.",
         }),
         hotspot("groep", "Tik op een spier van de grote groep aan de voorzijde van Sams rechterbovenbeen.", "spier.dij.voor", sides(QUADRICEPS, "R"), thighErrors),
@@ -101,9 +101,9 @@ export const sam: RouteDefinition = introduction({
       scene: "\"In de les strekken we de knie,\" vertelt Sam. Je beschrijft drie bewegingen, zodat Sam de juiste kan nadoen.",
       task: task("Koppel de gevraagde kniestrekking aan een beweging.", [
         choice("beweging", "Kies de beweging die bij het strekken van de knie hoort.", {
-          a: "Beweging A: Sam staat en brengt de hiel naar de bil, terwijl het bovenbeen stil blijft.",
-          b: "Beweging B: Sam ligt op de rug en tilt het hele been op. De hoek in de knie blijft gelijk.",
-          c: "Beweging C: Sam zit op een tafel en brengt de voet omhoog, tot onder- en bovenbeen in één lijn liggen.",
+          a: "Beweging A: Sam staat en brengt de hiel naar de bil.",
+          b: "Beweging B: Sam ligt op de rug en tilt het been als één geheel op.",
+          c: "Beweging C: Sam zit op een tafel en brengt de voet rustig naar voren.",
         }, ["c"], {
           a: "Hier wordt de hoek tussen boven- en onderbeen juist kleiner. Dat is buigen van de knie.",
           b: "De knie doet hier niet mee. Deze beweging vindt plaats in de heup.",
@@ -111,7 +111,7 @@ export const sam: RouteDefinition = introduction({
       ], "Bij strekken beweegt het onderbeen ten opzichte van het bovenbeen tot ze in één lijn liggen. De spiergroep aan de voorzijde trekt daarbij via de knieschijf aan het scheenbeen.", { hint: "Let alleen op de hoek tussen bovenbeen en onderbeen." }),
       replyRight: "Zo doen we het in de les ook, zittend op de rand.", replyWrong: "Mijn knie voelde bij jouw voorbeeld anders dan in de les.",
       remediation: {
-        text: "Bekijk de kniehoek vertraagd. Bij een recht been is de hoek tussen boven- en onderbeen 180 graden. Wordt de hoek kleiner, dan buigt de knie. Wordt hij groter, dan strekt de knie.",
+        text: "Volg de hoek in de knie. Bij een recht been is de hoek tussen boven- en onderbeen 180 graden. Wordt de hoek kleiner, dan buigt de knie. Wordt hij groter, dan strekt de knie.",
         task: task("De grafiek toont de kniehoek tijdens twee bewegingen.", [
           choice("lijn", "Bij welke lijn wordt de knie gestrekt?", { a: "Lijn 1", b: "Lijn 2", c: "Bij beide lijnen" }, ["b"], {
             a: "Lijn 1 begint bij 180 graden en daalt. De knie begint dus recht en buigt.", c: "De lijnen lopen in tegengestelde richting. Alleen bij een stijgende lijn komt het been dichter bij 180 graden.",
@@ -153,7 +153,7 @@ export const sam: RouteDefinition = introduction({
     },
     { id: "einde", kind: "einde", buildingId: "plein", title: "Sam stapt weer op de tram", scene: "Sam wijst nog één keer de voorkant van het rechterbovenbeen aan en stapt in. De uitleg ligt klaar voor de sportles." },
   ],
-  summary: "Je koos eerst een vast uitgangspunt: links en rechts horen bij Sam. Daarna wees je het dijbeen aan, zette je de spierlaag eroverheen, koppelde je de spiergroep aan het strekken van de knie en vatte je bot en spier samen. Er was geen klacht en er is geen diagnose gesteld.",
+  summary: "Het vaste uitgangspunt van deze route: links en rechts horen bij Sam. Daarna gingen de opdrachten over het dijbeen, de spiergroep ervoor en het strekken van de knie. Aan het eind kwamen bot en spier samen in één uitleg. Er was geen klacht en er is geen diagnose gesteld.",
   alternative: "Je had ook met het achteraanzicht kunnen beginnen. Daar staan jouw rechts en Sams rechts aan dezelfde kant, waarna je naar voren draait.",
   sourceIds: ["bodyparts3d", "openstax-ap2e", "terminologia-anatomica"],
 });
@@ -162,7 +162,7 @@ const FRONTAL = ["b.gyrus.frontalis.superior", "b.gyrus.frontalis.medius", "b.gy
 const TEMPORAL = ["b.gyrus.temporalis.superior", "b.gyrus.temporalis.medius", "b.gyrus.temporalis.inferior", "b.gyrus.fusiformis"];
 
 export const alex: RouteDefinition = introduction({
-  routeId: "laag-voor-laag", title: "Laag voor laag", complaint: "Een doorsnede van het hoofd begrijpen",
+  routeId: "laag-voor-laag", version: 2, title: "Laag voor laag", complaint: "Een doorsnede van het hoofd begrijpen",
   requiredBuildings: ["skelet", "brein"],
   patient: { name: "Alex", age: 21, opening: "Ik heb een doorsnede van het hoofd gekregen voor mijn studie. Ik weet niet eens welke kant voor is." },
   objectives: [
@@ -180,11 +180,12 @@ export const alex: RouteDefinition = introduction({
           a: "Een slaapbeen en jukboog zie je pas helemaal als je van opzij kijkt.", b: "Zonder oogkassen kijk je niet tegen het gezicht aan. Het achterhoofdsbeen ligt achter.", c: "Beide oogkassen met de neusopening in het midden zie je recht van voren.",
         }),
       ], "Twee oogkassen met de neusopening ertussen horen bij het vooraanzicht. Zoek altijd eerst zo'n vast herkenningspunt.", { hint: "Zoek per kaartje waar het gezicht zit." }),
-      replyRight: "Dus ik begin met de oogkassen zoeken.", replyWrong: "Kunnen we de schedel even draaien?",
+      replyRight: "Dus ik begin met de oogkassen zoeken.", replyWrong: "Kunnen we de schedel ook van opzij bekijken?",
       remediation: {
-        text: "Gebruik de draaifunctie. Draai van het gezicht naar opzij en volg waar de oogkassen blijven. Ze wijzen steeds naar de voorkant. Tegenover het gezicht ligt het achterhoofd.",
-        task: task("De schedel is nu een kwartslag gedraaid.", [
-          hotspot("achter", "Tik op het bot dat de achterkant van dit hoofd vormt.", "schedel.links", ["occipitale"], {
+        text: "Vergelijk het vooraanzicht met het zijaanzicht en zoek in beide de oogkassen. Ze wijzen steeds naar de voorkant. Tegenover het gezicht ligt het achterhoofd.",
+        task: task("Bekijk de schedel eerst van voren en daarna een kwartslag gedraaid.", [
+          hotspot("voor", "Tik op het bot vlak boven de twee oogkassen.", "schedel.voor", ["frontale"], { "*": "Zoek eerst de twee oogkassen. Het bot erboven is het voorhoofd." }),
+          hotspot("achter", "Tik nu op het bot dat de achterkant van het hoofd vormt.", "schedel.links", ["occipitale"], {
             frontale: "Dit is het voorhoofd, vlak boven de oogkas. De achterkant ligt daar tegenover.", "parietale.L": "Dit bot vormt vooral de zij- en bovenkant. Ga verder naar achter en naar onder.",
             "*": "Zoek eerst de oogkas. Aan de andere kant van de schedel ligt het achterhoofd.",
           }),
@@ -275,7 +276,7 @@ export const alex: RouteDefinition = introduction({
     },
     { id: "einde", kind: "einde", buildingId: "plein", title: "Alex pakt de tekening in", scene: "Alex draait de doorsnede goed om, zwaait en loopt naar de tram." },
   ],
-  summary: "Je bepaalde eerst het aanzicht, herkende het slaapbeen, opende de lagen en vond daarna de kleine hersenen en de voorhoofdskwab. Aan het eind hield je bot en hersenweefsel uit elkaar. Alex had geen klacht en er is geen diagnose gesteld.",
+  summary: "De route begon bij het aanzicht en het slaapbeen. Daarna gingen de lagen open, met de kleine hersenen en de voorhoofdskwab. Het laatste onderdeel ging over het verschil tussen bot en hersenweefsel. Alex had geen klacht en er is geen diagnose gesteld.",
   alternative: "Je had ook met de hersenen kunnen beginnen en de schedel er daarna omheen kunnen zetten. De oriëntatie op het gezicht blijft dan de eerste stap.",
   sourceIds: ["bodyparts3d", "openstax-ap2e", "terminologia-anatomica"],
 });

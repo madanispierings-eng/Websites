@@ -1,3 +1,4 @@
+import { normalizeText } from "../../evaluate";
 import type { ChoiceStep, HotspotStep, Media, ModeId, OrderStep, Question, StepKind, TaskStep, TextStep } from "../../types";
 
 /** Label plus de uitleg waarom het niet klopt. */
@@ -19,6 +20,17 @@ export function kies(id: string, prompt: string, goed: string, fouten: Fout[]): 
 export const typ = (id: string, prompt: string, accepted: string[], fout: string): TextStep => ({
   id, kind: "text", prompt, accepted, placeholder: "Nederlandse of Latijnse naam", errors: { "*": fout },
 });
+
+const LINKS = /(^| )(links?|linker\w*|sinist\w+)( |$)/;
+const RECHTS = /(^| )(rechts?|rechter\w*|dext\w+)( |$)/;
+/** Benoemen bij een vaste zijde: een naam met de andere zijde is geen goed antwoord. */
+export function typZijde(id: string, prompt: string, namen: string[], fout: string, zijde: "links" | "rechts"): TextStep {
+  const anders = (n: string) => (zijde === "links" ? RECHTS : LINKS).test(n);
+  return {
+    ...typ(id, prompt, namen.filter((n) => !anders(n)), fout),
+    errors: { "*": fout, ...Object.fromEntries(namen.filter(anders).map((n) => [normalizeText(n), "De structuur klopt, de zijde niet. Links en rechts gelden vanuit de persoon."])) },
+  };
+}
 
 /** Vaste volgorde van voren naar achteren, van boven naar beneden, enzovoort. */
 export const rijg = (id: string, prompt: string, items: [string, string][], fout: string): OrderStep => ({

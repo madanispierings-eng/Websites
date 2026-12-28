@@ -36,6 +36,7 @@
 .sb-rijst, .sb-groeit, .sb-steiger, .sb-stof { transform-box: fill-box; }
 .sb-leeft .sb-raam { animation: sb-raam 14s steps(1) infinite; }
 @keyframes sb-raam { 0%, 62% { visibility: visible; } 63%, 100% { visibility: hidden; } }
+.sb[data-rust] .sb-raam, .sb[data-rust] [class^="ca-"] { animation-play-state: paused; }
 .sb-rijst { animation: sb-rijst 1.15s cubic-bezier(0.22, 0.8, 0.3, 1) both; }
 .sb-groeit { transform-origin: 50% 100%; animation: sb-groeit 0.9s cubic-bezier(0.22, 0.8, 0.3, 1) both; }
 .sb-steiger { animation: sb-steiger 1.5s ease-out both; }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import type { CheckResult, CurveStep, Figure } from "@/lib/city/types";
 import { fmt, nl } from "./text";
@@ -36,9 +36,14 @@ const unit = (a: Figure["x"]) => (a.unit ? ` (${a.unit})` : "");
  * Grafiek met fysieke eenheden. Series met `after` staan pas in de pagina als die stap vastligt;
  * afspelen en terugspoelen is alleen beeld en verandert nooit een antwoord.
  */
-export function FigureView({ figure, open, curves, reducedMotion }: { figure: Figure; open: (stepId: string) => boolean; curves: CurveUi[]; reducedMotion: boolean }) {
+export function FigureView({ figure, open, curves, reducedMotion, pin }: { figure: Figure; open: (stepId: string) => boolean; curves: CurveUi[]; reducedMotion: boolean; /** Blijft in een smal paneel boven de bediening staan. */ pin?: boolean }) {
   const uid = useId().replace(/[^a-z0-9]/gi, "");
   const [box, size] = useSize<HTMLDivElement>();
+  const frame = useRef<HTMLElement>(null);
+  // Alleen het assenvlak blijft staan; titel, legenda en afspeelknoppen schuiven weg.
+  useLayoutEffect(() => {
+    if (frame.current && box.current) frame.current.style.top = `${frame.current.getBoundingClientRect().top - box.current.getBoundingClientRect().top}px`;
+  });
   const hidden = figure.series.filter((s) => s.after && !open(s.after));
   const visible = figure.series.filter((s) => !s.after || open(s.after));
   const played = visible.some((s) => s.after);
@@ -99,13 +104,23 @@ export function FigureView({ figure, open, curves, reducedMotion }: { figure: Fi
     </figure>
   );
   return (
-    <figure className="grid min-w-0 gap-2">
+    <figure ref={frame} className={cn("grid min-w-0 gap-2", pin && "@max-3xl:sticky @max-3xl:z-10")}>
       <figcaption className="font-medium">{nl(figure.title)}</figcaption>
         <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
           {visible.map((s) => (
             <li key={s.id} className="flex items-center gap-2"><svg width="28" height="8" aria-hidden><line x1="0" x2="28" y1="4" y2="4" stroke={COLORS[figure.series.indexOf(s) % 4]} strokeWidth="3" strokeDasharray={s.dashed ? "7 5" : undefined} /></svg>{nl(s.label)}</li>
           ))}
         </ul>
+      {played && (
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" className={BTN_QUIET} onClick={() => { if (running) return setRunning(false); if (head >= x.max) setHead(x.min); setRunning(true); }}>{running ? "Pauzeer" : "Speel af"}</button>
+          <button type="button" className={BTN_QUIET} onClick={() => { setRunning(false); setHead(x.min); }}>Terugspoelen</button>
+          <label className="flex min-w-48 flex-1 items-center gap-3 text-sm">
+            <span className="whitespace-nowrap tabular-nums">{fmt(Number(head.toFixed(1)))} {x.unit}</span>
+            <input type="range" className="h-11 min-w-0 flex-1 accent-[var(--stad-action)]" aria-label={`Afspelen tot ${nl(x.label)}`} min={x.min} max={x.max} step={(x.max - x.min) / 100} value={head} onChange={(e) => { setRunning(false); setHead(Number(e.target.value)); }} />
+          </label>
+        </div>
+      )}
       <div ref={box} className="relative w-full min-w-0 overflow-hidden rounded-[10px] border border-[var(--stad-kade)] bg-[var(--stad-paper)]">
         <svg width={W} height={H} role="img" aria-label={`${nl(figure.title)}. Horizontaal ${nl(x.label)}${unit(x)} van ${fmt(x.min)} tot ${fmt(x.max)}, verticaal ${nl(y.label)}${unit(y)} van ${fmt(y.min)} tot ${fmt(y.max)}.`}
           className={cn("block select-none text-sm", live && "cursor-crosshair")} style={{ touchAction: "pan-y" }}
@@ -142,16 +157,6 @@ export function FigureView({ figure, open, curves, reducedMotion }: { figure: Fi
         </svg>
       </div>
       {hidden.length > 0 && <p className={cn("text-sm", SOFT)}>Een deel van deze grafiek is nog afgedekt. Het verschijnt zodra je antwoord vastligt.</p>}
-      {played && (
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" className={BTN_QUIET} onClick={() => { if (running) return setRunning(false); if (head >= x.max) setHead(x.min); setRunning(true); }}>{running ? "Pauzeer" : "Speel af"}</button>
-          <button type="button" className={BTN_QUIET} onClick={() => { setRunning(false); setHead(x.min); }}>Terugspoelen</button>
-          <label className="flex min-w-48 flex-1 items-center gap-3 text-sm">
-            <span className="whitespace-nowrap tabular-nums">{fmt(Number(head.toFixed(1)))} {x.unit}</span>
-            <input type="range" className="h-11 min-w-0 flex-1 accent-[var(--stad-action)]" aria-label={`Afspelen tot ${nl(x.label)}`} min={x.min} max={x.max} step={(x.max - x.min) / 100} value={head} onChange={(e) => { setRunning(false); setHead(Number(e.target.value)); }} />
-          </label>
-        </div>
-      )}
     </figure>
   );
 }

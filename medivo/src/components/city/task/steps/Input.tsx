@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { cn } from "@/lib/utils";
 import { parseNumber } from "@/lib/city/evaluate";
-import { calculate, fmt, nl, type Token } from "../text";
+import { calculate, fmt, nl, roundingNote, type Token } from "../text";
 import { BTN_QUIET, FOUT, GOED, SOFT } from "../ui";
 import type { StepProps } from "./types";
 
@@ -51,7 +51,7 @@ export function NumberStepView({ step, value, onChange, disabled, result, labell
         )}
       </div>
       <p className={cn("text-sm", SOFT)} role={unreadable ? "status" : undefined}>
-        {unreadable ? "Vul alleen een getal in, met een komma of punt." : `Afronden: ${nl(step.rounding)}. Komma en punt mogen allebei.`}
+        {unreadable ? "Vul alleen een getal in, met een komma of punt." : roundingNote(step.rounding)}
       </p>
     </div>
   );

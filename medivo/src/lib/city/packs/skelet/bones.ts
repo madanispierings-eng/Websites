@@ -234,6 +234,12 @@ function meta(limb: "hand" | "voet", n: number): BoneText {
   };
 }
 
+/** De straal beschreven zonder naam of nummer: dat is juist de vraag. */
+const RAY = {
+  hand: ["de dikste vinger, die tegenover de andere vier kan staan", "de vinger tussen duim en middelvinger", "de langste vinger", "de vinger tussen middelvinger en pink", "de dunste vinger, aan de kant van de ellepijp"],
+  voet: ["de dikste teen, aan de binnenrand van de voet", "de teen direct naast de grote teen", "de teen met aan elke kant twee andere tenen", "de teen direct naast de kleine teen", "de teen aan de buitenrand van de voet"],
+};
+
 function phalanx(limb: "hand" | "voet", n: number, kind: string): BoneText {
   const digit = DIGITS[limb][n - 1][0];
   const bone = PHALANX[kind];
@@ -243,10 +249,10 @@ function phalanx(limb: "hand" | "voet", n: number, kind: string): BoneText {
   const ken = kind === "proximalis" ? `Het sluit aan op <${limb}.meta.${n}> en is het langste kootje van deze straal.`
     : kind === "media" ? `Het ligt tussen het proximale en het distale kootje; ${limb === "hand" ? "de duim" : "de grote teen"} heeft zo'n kootje niet.`
     : `Het vormt het uiteinde van straal ${n} en draagt de nagel.`;
-  const place = kind === "proximalis" ? `vormt een gewricht met de kop van <${limb}.meta.${n}>` : kind === "media" ? `ligt in straal ${n}, tussen twee andere kootjes` : `vormt het uiteinde van straal ${n} en draagt de nagel`;
+  const place = kind === "proximalis" ? `vormt een gewricht met de kop van een ${limb === "hand" ? "middenhandsbeen" : "middenvoetsbeen"}` : kind === "media" ? "ligt tussen twee andere kootjes" : "vormt het uiteinde en draagt de nagel";
   return {
     nl: `${bone.nl} van de ${digit}`, alias: [bone.nl, ...bone.alias.filter((x) => /kootje|falanx|phalanx/.test(x))].flatMap((k) => DIGITS[limb][n - 1].flatMap((d) => [`${k} van de ${d}`, `${k} ${d}`])), ken,
-    tekst: `Dit bot van de ${limb} ${place}. ${n === 1 ? `Straal 5 is de ${DIGITS[limb][4][0]}` : `Straal 1 is de ${DIGITS[limb][0][0]}`}.`, buren, graad: limb === "hand" ? 2 : 3,
+    tekst: `Dit bot hoort bij ${RAY[limb][n - 1]}. Het ${place}.`, buren, graad: limb === "hand" ? 2 : 3,
   };
 }
 

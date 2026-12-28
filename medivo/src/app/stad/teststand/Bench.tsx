@@ -23,9 +23,9 @@ export function Bench({ id }: { id: string }) {
   };
   return (
     <CityApp mode="preview" saveKey={key} create={s.create} showTestRoutes={s.routes} bar={
-      <div className="absolute top-20 left-2 z-20 max-w-[60vw] rounded-[12px] bg-(--stad-ink) px-3 py-2 text-[14px] text-white md:top-24 md:left-4 md:max-w-60">
+      <div className="absolute top-20 left-2 z-20 max-w-[60vw] rounded-[12px] bg-(--stad-ink) px-3 py-2 text-[0.875rem] text-white md:top-24 md:left-4 md:max-w-60">
         <p className="font-semibold">Teststand: {s.title}</p>
-        <div className="mt-1 flex gap-3"><Link className="inline-flex min-h-11 items-center underline underline-offset-4" href="/stad/teststand">Overzicht</Link><button type="button" className="min-h-11 underline underline-offset-4" disabled={busy} onClick={rebuild}>{busy ? "Bezig" : "Opnieuw opbouwen"}</button></div>
+        <div className="mt-1 flex flex-wrap gap-x-3"><Link className="inline-flex min-h-11 items-center underline underline-offset-4" href="/stad/teststand">Overzicht</Link><button type="button" className="min-h-11 underline underline-offset-4" disabled={busy} onClick={rebuild}>{busy ? "Bezig" : "Opnieuw opbouwen"}</button></div>
       </div>
     } />
   );

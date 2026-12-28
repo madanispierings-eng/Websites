@@ -13,10 +13,15 @@ export interface Ctx { content: ContentIndex; now: string; id: () => string; see
 
 export const EXAM_BLOCK = 20;
 const KEEP_SESSIONS = 40;
+const NO_TEXT = "Voor deze selectie bestaat nog geen tekstvariant. Zet beeldvragen aan bij Profiel.";
 const fail = (error: string): { ok: false; error: string } => ({ ok: false, error });
 const isOpen = (s: Session | undefined) => s?.status === "actief" || s?.status === "gepauzeerd";
 
-export const questionOf = (c: ContentIndex, slot: Slot): Question | null => c.questions.get(slot.questionId) ?? null;
+/** De vraag zoals hij getrokken is. Een andere versie geldt als vervallen: een oud antwoord past niet bij een nieuwe sleutel. */
+export const questionOf = (c: ContentIndex, slot: Slot): Question | null => {
+  const q = c.questions.get(slot.questionId);
+  return q?.version === slot.questionVersion ? q : null;
+};
 export const openExam = (save: Save, buildingId: string) =>
   Object.values(save.sessions).find((s) => s.type === "proeve" && s.buildingIds[0] === buildingId && isOpen(s)) ?? null;
 
@@ -50,6 +55,7 @@ export function startRound(save: Save, ctx: Ctx, input: { type: Exclude<RoundTyp
     const shares = splitEvenly(input.count, groups.map((g) => g.length));
     picked = groups.flatMap((g, i) => pickPracticeTargets(save, g, shares[i], type, ctx.now, seed + i));
   } else picked = pickPracticeTargets(save, candidates, input.count, type, ctx.now, seed);
+  if (!picked.length && save.settings.textOnly && targetsInFilter(ctx.content, filter, { ...save, settings: { ...save.settings, textOnly: false } }).length) return fail(NO_TEXT);
   if (!picked.length) return fail(type === "herhalen" ? "Er staat nu niets klaar om te herhalen." : type === "fouten" ? "Je foutenlijst is leeg voor deze selectie." : "Er zijn geen vragen in deze selectie.");
 
   const random = rng(seed ^ 0x9e3779b9);
@@ -57,10 +63,10 @@ export function startRound(save: Save, ctx: Ctx, input: { type: Exclude<RoundTyp
   const slots: Slot[] = [];
   for (const t of picked) {
     const last = save.progress[t.id]?.lastQuestionId;
-    const q = pickQuestion(ctx.content, t.id, { avoid: last ? [last] : [], textOnly: save.settings.textOnly, modeId: filter.modeId, random });
+    const q = pickQuestion(ctx.content, t.id, { avoid: last ? [last] : [], textOnly: save.settings.textOnly, modeId: filter.modeId, first: !save.progress[t.id], random });
     if (q) slots.push(makeSlot(q, `${id}:${slots.length}`, random));
   }
-  if (!slots.length) return fail("Voor deze selectie bestaat nog geen tekstvariant. Zet beeldvragen aan bij Profiel.");
+  if (!slots.length) return fail(NO_TEXT);
   return { ok: true, value: activate({ ...save, freeTreeAvailable: save.freeTreeAvailable }, makeSession(ctx, id, type, filter, seed, slots)) };
 }
 
@@ -151,7 +157,7 @@ export function replaceSlot(save: Save, ctx: Ctx, sessionId: string, slotId: str
   if (!isOpen(s) || s.attempts[slotId]) return fail("Deze opdracht is al beantwoord.");
   const slot = s.slots.find((x) => x.slotId === slotId);
   if (!slot) return fail("Deze opdracht hoort niet bij de ronde.");
-  const options = (ctx.content.questionsByTarget.get(slot.targetId) ?? []).filter((q) => q.id !== slot.questionId && (s.type !== "proeve" || q.examReady));
+  const options = (ctx.content.questionsByTarget.get(slot.targetId) ?? []).filter((q) => (q.id !== slot.questionId || q.version !== slot.questionVersion) && (s.type !== "proeve" || q.examReady));
   const random = rng(s.seed + 104729 + s.slots.indexOf(slot));
   const variant = options.find((q) => q.textOnly) ?? options[0];
   if (!variant) return fail(`Voor dit begrip is nog geen andere variant. Je ronde blijft bewaard.`);
@@ -203,7 +209,7 @@ export function completeSession(save: Save, ctx: Ctx, sessionId: string): Result
     for (const x of slots) {
       const a = s.attempts[x.slotId];
       if (a.verdict === "onbeoordeelbaar") continue;
-      next.progress[x.targetId] = recordAttempt(next.progress[x.targetId] ?? emptyProgress(x.targetId, buildingId), a.verdict === "zelfstandig", x.questionId, ctx.now);
+      next.progress[x.targetId] = recordAttempt(next.progress[x.targetId] ?? emptyProgress(x.targetId, buildingId), a.verdict !== "fout", x.questionId, ctx.now, a.assisted);
     }
     const isCore = (id: string) => ctx.content.targets.get(id)?.core ?? false;
     const newTargets = correct.filter((id) => isCore(id) && !knownBefore.has(id));
@@ -232,7 +238,7 @@ export function completeSession(save: Save, ctx: Ctx, sessionId: string): Result
     const owned = next.buildings[buildingId];
     const levelFive = owned?.levelReachedAt[5];
     if (levelFive && s.type !== "proeve" && !reward.spacedReviewPassedAt && slots.length >= 20 && Date.parse(ctx.now) - Date.parse(levelFive) >= SPACED_DAYS * 86_400_000
-      && correct.length * 20 >= slots.length * 18 && slots.some((x) => questionOf(ctx.content, x)?.difficulty === 3)) reward.spacedReviewPassedAt = ctx.now;
+      && correct.length * 20 >= slots.length * 18 && slots.some((x) => ctx.content.questions.get(x.questionId)?.difficulty === 3)) reward.spacedReviewPassedAt = ctx.now;
     next.rewards[buildingId] = reward;
 
     const title = getBuilding(buildingId).title;

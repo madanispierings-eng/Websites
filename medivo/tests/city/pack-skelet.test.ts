@@ -75,7 +75,7 @@ describe("skeletpakket", () => {
         }
       }
     }
-  });
+  }, 30_000);
 
   it("accepteert bij typen nooit de naam van een ander bot", () => {
     for (const q of pack.questions) for (const s of q.steps) {

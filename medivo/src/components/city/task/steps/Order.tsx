@@ -10,7 +10,7 @@ import type { StepProps } from "./types";
 /** Losse kaarten links, de opgebouwde volgorde rechts. Slepen, aantikken of de knoppen omhoog en omlaag. */
 export function OrderStepView({ step, value, onChange, order, disabled, result, labelledBy, rail }: StepProps<"order"> & { rail?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
-  const moved = useRef<{ row: number; dir: "op" | "neer" } | null>(null);
+  const next = useRef<string[]>([]);
   const [said, setSaid] = useState("");
   const items = arrange(step.items, order);
   const placed = value?.order ?? [];
@@ -31,17 +31,23 @@ export function OrderStepView({ step, value, onChange, order, disabled, result, 
     else put(items[item].id, zone + (after && zone < placed.length ? 1 : 0));
   });
 
-  // Na verplaatsen met de knoppen blijft de focus bij dezelfde kaart.
+  // De ingedrukte knop verdwijnt of schuift op; de focus gaat dan naar de eerste plek uit dit rijtje die nog bestaat.
+  const row = (id: string) => `[data-row="${items.findIndex((i) => i.id === id)}"]`;
+  const loose = (id: string) => `[data-los="${items.findIndex((i) => i.id === id)}"]`;
   const shift = (id: string, by: 1 | -1) => {
     const at = placed.indexOf(id);
     put(id, by > 0 ? at + 2 : at - 1);
-    moved.current = { row: items.findIndex((i) => i.id === id), dir: by > 0 ? "neer" : "op" };
+    next.current = [`${row(id)} [data-dir="${by > 0 ? "neer" : "op"}"]:not(:disabled)`, `${row(id)} button:not(:disabled)`];
+  };
+  const lay = (id: string) => {
+    const at = bank.findIndex((i) => i.id === id), follow = bank[at + 1] ?? bank[at - 1];
+    put(id, placed.length);
+    next.current = [follow ? loose(follow.id) : `${row(id)} button:not(:disabled)`];
   };
   useEffect(() => {
-    if (!moved.current) return;
-    const row = root.current?.querySelector(`[data-row="${moved.current.row}"]`);
-    (row?.querySelector<HTMLButtonElement>(`[data-dir="${moved.current.dir}"]:not(:disabled)`) ?? row?.querySelector<HTMLButtonElement>("button:not(:disabled)"))?.focus();
-    moved.current = null;
+    const goal = next.current.map((q) => root.current?.querySelector<HTMLElement>(q)).find(Boolean);
+    next.current = [];
+    goal?.focus();
   }, [value]);
 
   const broken = result && !result.passed && value ? checkStep(step, value).key.replace("mist:", "").split(">") : [];
@@ -55,7 +61,7 @@ export function OrderStepView({ step, value, onChange, order, disabled, result, 
             {bank.map((i) => (
               <div key={i.id} onPointerDown={grab(items.indexOf(i))} className={cn(TILE, "flex select-none items-center", drag?.item === items.indexOf(i) && "opacity-40")}>
                 <Grip />
-                <button type="button" className="min-h-11 flex-1 rounded-[10px] py-2 pr-3 text-left hover:text-[var(--stad-action)]" onClick={() => put(i.id, placed.length)}>{nl(i.label)}</button>
+                <button type="button" data-los={items.indexOf(i)} className="min-h-11 flex-1 rounded-[10px] py-2 pr-3 text-left hover:text-[var(--stad-action)]" onClick={() => lay(i.id)}>{nl(i.label)}</button>
               </div>
             ))}
           </div>
@@ -77,7 +83,7 @@ export function OrderStepView({ step, value, onChange, order, disabled, result, 
                       <span className="flex">
                         <button type="button" data-dir="op" className="size-11 rounded-[10px] text-lg hover:bg-[var(--stad-paper-2)] disabled:opacity-30" disabled={at === 0} aria-label={`${label(id)} omhoog`} onClick={() => shift(id, -1)}>↑</button>
                         <button type="button" data-dir="neer" className="size-11 rounded-[10px] text-lg hover:bg-[var(--stad-paper-2)] disabled:opacity-30" disabled={at === placed.length - 1} aria-label={`${label(id)} omlaag`} onClick={() => shift(id, 1)}>↓</button>
-                        <button type="button" className="size-11 rounded-[10px] text-lg hover:bg-[var(--stad-paper-2)]" aria-label={`${label(id)} terugleggen`} onClick={() => remove(id)}>×</button>
+                        <button type="button" className="size-11 rounded-[10px] text-lg hover:bg-[var(--stad-paper-2)]" aria-label={`${label(id)} terugleggen`} onClick={() => { remove(id); next.current = [loose(id)]; }}>×</button>
                       </span>
                     )}
                     {wrong && <Mark good={false}>Klopt niet</Mark>}
@@ -92,7 +98,7 @@ export function OrderStepView({ step, value, onChange, order, disabled, result, 
           {disabled && placed.length === 0 && <p className={SOFT}>Niets neergelegd.</p>}
         </div>
       </div>
-      {!disabled && placed.length > 0 && <button type="button" className={cn(BTN_QUIET, "justify-self-start")} onClick={() => onChange({ kind: "order", order: [] })}>Alles terugleggen</button>}
+      {!disabled && placed.length > 0 && <button type="button" className={cn(BTN_QUIET, "justify-self-start")} onClick={() => { onChange({ kind: "order", order: [] }); next.current = ["[data-los]"]; }}>Alles terugleggen</button>}
       {result && !result.passed && (
         <div>
           <p className="font-medium">Een goede volgorde</p>

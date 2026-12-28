@@ -34,6 +34,8 @@ function route(a: Box, b: Box, others: Box[]) {
 export function GraphStepView({ step, value, onChange, disabled, result, labelledBy }: StepProps<"graph">) {
   const uid = useId();
   const [board, size] = useSize<HTMLDivElement>();
+  const list = useRef<HTMLUListElement>(null);
+  const next = useRef<{ row: number; node: string } | null>(null);
   const nodeRefs = useRef(new Map<string, HTMLElement>());
   const [boxes, setBoxes] = useState<Record<string, Box>>({});
   const [from, setFrom] = useState<string | null>(null);
@@ -51,6 +53,13 @@ export function GraphStepView({ step, value, onChange, disabled, result, labelle
     setSaid(`Verbonden: ${name([a, b])}.`);
   };
   const cut = (e: Edge) => { onChange({ kind: "graph", edges: edges.filter((x) => !same(x, e)) }); setSaid(`Losgemaakt: ${name(e)}.`); };
+  // Na losmaken verdwijnt de knop; de focus gaat naar de volgende verbinding, of anders naar de kaart waar de lijn begon.
+  useEffect(() => {
+    if (!next.current) return;
+    const { row, node } = next.current, buttons = list.current?.querySelectorAll("button") ?? [];
+    next.current = null;
+    (buttons[Math.min(row, buttons.length - 1)] ?? nodeRefs.current.get(node)?.querySelector("button"))?.focus();
+  }, [value]);
   const { drag, grab } = useDrag(board, (item, zone) => connect(step.nodes[item].id, step.nodes[zone].id));
 
   const measure = useCallback(() => {
@@ -101,12 +110,12 @@ export function GraphStepView({ step, value, onChange, disabled, result, labelle
         ))}
       </div>
       {edges.length > 0 && (
-        <ul aria-label="Gelegde verbindingen" className="grid gap-1 @2xl:grid-cols-2 @2xl:gap-x-6">
+        <ul ref={list} aria-label="Gelegde verbindingen" className="grid gap-1 @2xl:grid-cols-2 @2xl:gap-x-6">
           {edges.map((e, i) => (
             <li key={i} className="flex min-h-11 items-center justify-between gap-3">
               <span>{name(e)}</span>
               {result ? <Mark good={good.some((g) => same(g, e))}>{good.some((g) => same(g, e)) ? "Juist" : "Klopt niet"}</Mark>
-                : !disabled && <button type="button" className="min-h-11 shrink-0 whitespace-nowrap rounded-[10px] px-3 text-sm font-medium underline underline-offset-4 hover:bg-[var(--stad-paper-2)]" aria-label={`Maak los: ${name(e)}`} onClick={() => cut(e)}>Maak los</button>}
+                : !disabled && <button type="button" className="min-h-11 shrink-0 whitespace-nowrap rounded-[10px] px-3 text-sm font-medium underline underline-offset-4 hover:bg-[var(--stad-paper-2)]" aria-label={`Maak los: ${name(e)}`} onClick={() => { cut(e); next.current = { row: i, node: e[0] }; }}>Maak los</button>}
             </li>
           ))}
         </ul>

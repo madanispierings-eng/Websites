@@ -25,6 +25,12 @@ export function closest<T>(accepted: T[][], given: T[], same: (a: T, b: T) => bo
   return [...accepted].sort((a, b) => score(b) - score(a))[0] ?? [];
 }
 
+/** Een rangorde waarin elke volgorde telt; daar past geen oordeel bij. */
+export const isFreeOrder = (step: TaskStep) => step.kind === "order" && !step.before.length && step.items.length === step.required.length;
+
+/** Afrondregel onder een invoerveld. Sommige vakken leveren hele zinnen, andere alleen "op een geheel getal". */
+export const roundingNote = (rounding: string) => `${/[.!]$/.test(rounding.trim()) ? nl(rounding.trim()) : `Afronden: ${nl(rounding.trim())}.`} Komma en punt mogen allebei.`;
+
 export const sameEdge = (directed: boolean) => (a: [string, string], b: [string, string]) =>
   (a[0] === b[0] && a[1] === b[1]) || (!directed && a[0] === b[1] && a[1] === b[0]);
 

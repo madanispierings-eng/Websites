@@ -2,13 +2,15 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getBuilding } from "@/lib/city/catalog";
+import { MIN_ROUND_FOR_REPEATS } from "@/lib/city/economy";
 import { evaluate } from "@/lib/city/evaluate";
 import { answerSlot, cancelSession, completeSession, EXAM_BLOCK, pauseSession, questionOf, replaceSlot, savePartial } from "@/lib/city/sessions";
 import type { Evaluation, Save, Slot, TaskResponse } from "@/lib/city/types";
 import { TaskRunner } from "../task/TaskRunner";
 import { localize, regionNamer } from "./names";
-import { Bar, Btn, nf, plural } from "./parts";
+import { Bar, Btn, coins, focusStart, nf, plural } from "./parts";
 import { ReportLink } from "./ReportLink";
+import { lostRepeats } from "./rounds";
 import type { ReadyCity } from "./useCity";
 
 const TITLES = { oefenen: "Oefenronde", fouten: "Mijn fouten", herhalen: "Herhalen", mix: "Mix van gebouwen", proeve: "Proeve", praktijk: "Praktijkuitdaging" } as const;
@@ -27,10 +29,11 @@ export function SessionScreen({ city, sessionId, reducedMotion, onLeave, onDone 
   const open = s?.slots.find((x) => !s.attempts[x.slotId]) ?? null;
   const slot = judged?.slot ?? open;
   const question = slot ? questionOf(content, slot) : null;
-  const task = useMemo(() => (question ? localize(question, lang) : null), [question, lang]);
+  const task = useMemo(() => (question ? localize(question, lang, content.targets.get(question.targetId)) : null), [question, lang, content]);
   const nameOf = useMemo(() => regionNamer(content, lang), [content, lang]);
 
-  useEffect(() => { top.current?.scrollTo({ top: 0 }); }, [slot?.slotId, rest]);
+  // Bij elke nieuwe opdracht begint de speler bovenaan, ook met een schermlezer.
+  useEffect(() => { top.current?.scrollTo({ top: 0 }); focusStart(top.current, "article h2"); }, [slot?.slotId, slot?.questionId, rest, asking]);
   if (!s) return null;
 
   const main = s.slots.filter((x) => !x.isCorrection);
@@ -48,7 +51,7 @@ export function SessionScreen({ city, sessionId, reducedMotion, onLeave, onDone 
     if (!next) return;
     if (!exam) {
       const a = next.sessions[sessionId].attempts[slot.slotId];
-      setJudged({ slot, response: a.response, evaluation: evaluate(question, a.response, { assisted: a.assisted }) });
+      setJudged({ slot, response: a.response, evaluation: evaluate(localize(question, lang), a.response, { assisted: a.assisted }) });
       return;
     }
     const done = next.sessions[sessionId].slots.filter((x) => next.sessions[sessionId].attempts[x.slotId]).length;
@@ -60,16 +63,18 @@ export function SessionScreen({ city, sessionId, reducedMotion, onLeave, onDone 
 
   const position = slot ? main.findIndex((x) => x.slotId === (slot.corrects ?? slot.slotId)) + 1 : main.length;
   const title = exam ? `Proeve ${getBuilding(s.buildingIds[0]).title}` : TITLES[s.type];
+  const lost = asking ? lostRepeats(save, content, s) : { count: 0, coins: 0 };
+  const absent = slot && city.missing.includes(slot.buildingId);
   const blocks = Math.ceil(main.length / EXAM_BLOCK);
 
   return (
     <div className="absolute inset-0 z-40 flex flex-col bg-(--stad-paper)" role="region" aria-label={title}>
       <header className="flex items-center gap-3 border-b border-(--stad-paper-3) px-4 py-2 md:px-6">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[15px] font-semibold">{title}{slot && s.buildingIds.length > 1 ? `: ${getBuilding(slot.buildingId).title}` : ""}</p>
+          <p className="truncate text-[0.9375rem] font-semibold">{title}{slot && s.buildingIds.length > 1 ? `: ${getBuilding(slot.buildingId).title}` : ""}</p>
           <div className="mt-1 flex items-center gap-3">
             <div className="w-full max-w-72"><Bar value={answered} max={main.length} label="Voortgang van de ronde" /></div>
-            <span className="shrink-0 text-[14px] tabular-nums text-(--stad-ink-soft)">{slot?.isCorrection ? "Herkansing" : `${nf.format(position)} van ${nf.format(main.length)}`}{exam ? ` · blok ${Math.min(blocks, Math.floor(answered / EXAM_BLOCK) + 1)}/${blocks}` : ""}</span>
+            <span className="shrink-0 text-[0.875rem] tabular-nums text-(--stad-ink-soft)">{slot?.isCorrection ? "Herkansing" : `${nf.format(position)} van ${nf.format(main.length)}`}{exam ? ` · blok ${Math.min(blocks, Math.floor(answered / EXAM_BLOCK) + 1)}/${blocks}` : ""}</span>
           </div>
         </div>
         <Btn look="stil" onClick={() => setAsking(true)}>Stoppen</Btn>
@@ -78,7 +83,7 @@ export function SessionScreen({ city, sessionId, reducedMotion, onLeave, onDone 
       <div ref={top} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto w-full max-w-5xl px-4 py-4 md:px-6">
           {asking ? (
-            <Choice title="Even stoppen?" text={exam ? "Je antwoorden zijn bewaard. Je gaat later verder met precies dezelfde vragen." : `Je hebt ${plural(answered, "vraag", "vragen")} beantwoord.`}>
+            <Choice title="Even stoppen?" text={exam ? "Je antwoorden zijn bewaard. Je gaat later verder met precies dezelfde vragen." : `Je hebt ${plural(answered, "vraag", "vragen")} beantwoord.${lost.count ? ` Rond je nu af, dan ${lost.count === 1 ? "levert 1 goede herhaling" : `leveren ${nf.format(lost.count)} goede herhalingen`} geen munten op (${coins(lost.coins)}). Dat gebeurt pas vanaf ${MIN_ROUND_FOR_REPEATS} begrippen per gebouw.` : ""}`}>
               <Btn look="actie" onClick={leave}>Bewaren en naar de stad</Btn>
               {!exam && answered > 0 && <Btn onClick={() => { setAsking(false); void finish(); }}>Nu afronden met {plural(answered, "vraag", "vragen")}</Btn>}
               <Btn onClick={() => setAsking(false)}>Doorgaan</Btn>
@@ -93,6 +98,11 @@ export function SessionScreen({ city, sessionId, reducedMotion, onLeave, onDone 
             <Choice title={exam ? "Alle vragen beantwoord" : "Ronde klaar"} text={exam ? "Lever je proeve in om de uitslag en de uitleg per vraag te zien." : "Bekijk hoe het ging."}>
               <Btn look="actie" onClick={finish} disabled={finishing}>{exam ? "Proeve inleveren" : "Naar het resultaat"}</Btn>
               {exam && <Btn onClick={leave}>Later inleveren</Btn>}
+            </Choice>
+          ) : absent ? (
+            <Choice title="Deze opdracht kon niet laden" text={`De oefenstof van ${getBuilding(slot.buildingId).title} ontbreekt nu door een verbindingsprobleem. Je antwoorden zijn bewaard.`}>
+              <Btn look="actie" onClick={() => location.reload()}>Opnieuw laden</Btn>
+              <Btn onClick={leave}>Bewaren en naar de stad</Btn>
             </Choice>
           ) : !task ? (
             <Choice title="Deze opdracht is vervallen" text="De inhoud is intussen bijgewerkt. Je krijgt een andere opdracht over hetzelfde begrip, zonder scoreverlies.">
@@ -131,8 +141,8 @@ function Choice({ title, text, children }: { title: string; text: string; childr
   useEffect(() => { ref.current?.focus(); }, []);
   return (
     <div className="mx-auto max-w-lg py-10">
-      <h2 ref={ref} tabIndex={-1} className="text-[26px] leading-tight font-semibold outline-none">{title}</h2>
-      <p className="mt-2 mb-6 text-[16px]">{text}</p>
+      <h2 ref={ref} tabIndex={-1} className="text-[1.625rem] leading-tight font-semibold outline-none">{title}</h2>
+      <p className="mt-2 mb-6 text-[1rem]">{text}</p>
       <div className="flex flex-col gap-2">{children}</div>
     </div>
   );

@@ -6,12 +6,13 @@ import { getBuilding } from "@/lib/city/catalog";
 import { MIN_ROUND_FOR_REPEATS } from "@/lib/city/economy";
 import { knownTargets } from "@/lib/city/knowledge";
 import { filterTree, targetsInFilter } from "@/lib/city/selection";
-import { startRound } from "@/lib/city/sessions";
+import { startRound, type Ctx } from "@/lib/city/sessions";
 import { factorOf } from "@/lib/city/economy";
-import type { Language, ModeId, RoundFilter, Save, Side } from "@/lib/city/types";
+import type { Language, ModeId, Result, RoundFilter, Save, Side } from "@/lib/city/types";
 import { MODES } from "../task/modes";
 import { BodyMap } from "./BodyMap";
 import { Btn, H3, nf, Panel, Pick, plural } from "./parts";
+import { practicalTargets, startPractical } from "./rounds";
 import type { ReadyCity } from "./useCity";
 
 type Kind = "oefenen" | "fouten" | "herhalen";
@@ -60,21 +61,23 @@ export function PracticePanel({ city, buildingId, preset, onBack, onClose, onSta
       return [...rest, scope];
     });
   };
-  const start = async () => {
-    if (busy || !size) return;
+  const begin = async (round: (s: Save, ctx: Ctx) => Result) => {
+    if (busy) return;
     setBusy(true);
     const next = await act((s, ctx) => {
-      const r = startRound(s, ctx, { type: kind, filter, count: size });
+      const r = round(s, ctx);
       return r.ok ? { ok: true, value: { ...r.value, settings: { ...r.value.settings, lastFilter: { ...r.value.settings.lastFilter, [buildingId]: scopes } } } } : r;
     });
     setBusy(false);
     if (next) onStarted(next);
   };
+  const start = () => begin((s, ctx) => startRound(s, ctx, { type: kind, filter, count: size }));
+  const practical = practicalTargets(content, save, filter).length;
 
   return (
     <Panel title={`Oefenen in ${def.title}`} sub={preset?.label ?? (scopes.length ? undefined : def.id === "skelet" && count === 20 ? "Mix van 20 uit het hele skelet" : "Kies wat je wilt oefenen")} onClose={onClose} footer={
       <div>
-        <p className="mb-2 text-[15px]" aria-live="polite">
+        <p className="mb-2 text-[0.9375rem]" aria-live="polite">
           {size === 0
             ? kind === "herhalen" ? "In deze selectie staat nu niets klaar om te herhalen." : kind === "fouten" ? "Je foutenlijst is leeg voor deze selectie." : "Deze selectie heeft nog geen vragen. Kies een ander gebied."
             : <>{nf.format(size)} van {plural(pool.length, "opdracht", "opdrachten")}, {estimate(size)}. {fresh > 0 ? `${nf.format(fresh)} nog niet gekend.` : "Je kent ze allemaal al eens."}{size < count && count < 1000 ? ` Er zijn er niet meer in deze selectie.` : ""}{size < MIN_ROUND_FOR_REPEATS ? ` Bij minder dan ${MIN_ROUND_FOR_REPEATS} ${things} tellen herhalingen niet voor munten.` : ""}</>}
@@ -82,7 +85,7 @@ export function PracticePanel({ city, buildingId, preset, onBack, onClose, onSta
         <div className="flex gap-2"><Btn onClick={onBack}>Terug</Btn><Btn look="actie" className="flex-1" disabled={busy || !size} onClick={start}>Start ronde</Btn></div>
       </div>
     }>
-      <div className="grid grid-cols-3 gap-2" role="group" aria-label="Soort ronde">
+      <div className="flex flex-wrap gap-2 *:flex-[1_1_30%]" role="group" aria-label="Soort ronde">
         <Pick on={kind === "oefenen"} onClick={() => setKind("oefenen")} className="justify-center text-center">Gericht</Pick>
         <Pick on={kind === "fouten"} onClick={() => setKind("fouten")} className="justify-center text-center">Mijn fouten {wrong.size}</Pick>
         <Pick on={kind === "herhalen"} onClick={() => setKind("herhalen")} className="justify-center text-center">Herhalen {due.size}</Pick>
@@ -90,7 +93,7 @@ export function PracticePanel({ city, buildingId, preset, onBack, onClose, onSta
 
       <H3>Gebied</H3>
       {targetIds && (
-        <div className="mb-3 flex items-center gap-2 rounded-[10px] bg-(--stad-action-soft) px-3 py-2 text-[15px]">
+        <div className="mb-3 flex items-center gap-2 rounded-[10px] bg-(--stad-action-soft) px-3 py-2 text-[0.9375rem]">
           <span className="flex-1">{preset?.label ?? plural(targetIds.length, "gekozen begrip", "gekozen begrippen")}</span>
           <Btn look="stil" onClick={() => setTargetIds(undefined)}>Alles tonen</Btn>
         </div>
@@ -104,7 +107,7 @@ export function PracticePanel({ city, buildingId, preset, onBack, onClose, onSta
           return (
             <div key={r.id}>
               <div className="flex gap-1.5">
-                <Pick on={scopes.includes(r.id)} disabled={!r.count} onClick={() => toggle(r.id, r.id)} className="flex-1 justify-between"><span>{r.title}{some && !scopes.includes(r.id) ? " (deel)" : ""}</span>{r.count ? <Tally known={own} total={r.count} /> : <span className="text-[14px] font-normal">volgt nog</span>}</Pick>
+                <Pick on={scopes.includes(r.id)} disabled={!r.count} onClick={() => toggle(r.id, r.id)} className="min-w-0 flex-1 justify-between hyphens-auto wrap-anywhere"><span>{r.title}{some && !scopes.includes(r.id) ? " (deel)" : ""}</span>{r.count ? <Tally known={own} total={r.count} /> : <span className="text-[0.875rem] font-normal">volgt nog</span>}</Pick>
                 {r.parts.length > 1 && (
                   <button type="button" aria-expanded={open === r.id} aria-label={`Onderdelen van ${r.title}`} onClick={() => setOpen(open === r.id ? null : r.id)} className="grid w-11 shrink-0 place-items-center rounded-[10px] bg-(--stad-paper-2) hover:bg-(--stad-paper-3) focus-visible:outline-3 focus-visible:outline-(--stad-action)">
                     <svg viewBox="0 0 20 20" className={`size-4 transition-transform motion-reduce:transition-none ${open === r.id ? "rotate-180" : ""}`} aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -116,10 +119,10 @@ export function PracticePanel({ city, buildingId, preset, onBack, onClose, onSta
           );
         })}
       </div>
-      {hasSides && <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Zijde van de persoon">{([[null, "Beide zijden"], ["L", "Links"], ["R", "Rechts"]] as [Side, string][]).map(([id, label]) => <Pick key={label} on={side === id} onClick={() => setSide(id)} className="justify-center text-center">{label}</Pick>)}</div>}
+      {hasSides && <div className="mt-3 flex flex-wrap gap-2 *:flex-[1_1_30%]" role="group" aria-label="Zijde van de persoon">{([[null, "Beide zijden"], ["L", "Links"], ["R", "Rechts"]] as [Side, string][]).map(([id, label]) => <Pick key={label} on={side === id} onClick={() => setSide(id)} className="justify-center text-center">{label}</Pick>)}</div>}
 
       <H3>Aantal</H3>
-      <div className="grid grid-cols-4 gap-2" role="group" aria-label="Aantal opdrachten">
+      <div className="flex flex-wrap gap-2 *:flex-[1_1_20%]" role="group" aria-label="Aantal opdrachten">
         {[5, 10, 20, 9999].map((n) => <Pick key={n} on={count === n} onClick={() => setCount(n)} className="justify-center">{n > 1000 ? "Alles" : n}</Pick>)}
       </div>
       {kind === "oefenen" && <Pick on={onlyNew} onClick={() => setOnlyNew(!onlyNew)} className="mt-2 w-full">Alleen nieuwe stof</Pick>}
@@ -131,14 +134,19 @@ export function PracticePanel({ city, buildingId, preset, onBack, onClose, onSta
       </div>
 
       <H3>Taal van de namen</H3>
-      <div className="grid grid-cols-3 gap-2" role="group" aria-label="Taal">
+      <div className="flex flex-wrap gap-2 *:flex-[1_1_30%]" role="group" aria-label="Taal">
         {LANGUAGES.map((l) => <Pick key={l.id} on={save.settings.language === l.id} onClick={() => act((s) => ({ ok: true, value: { ...s, settings: { ...s.settings, language: l.id } } }))} className="justify-center">{l.label}</Pick>)}
       </div>
 
+      <H3>Praktijkuitdaging</H3>
+      <p className="mb-2 text-[0.9375rem]">Eén groter probleem met meerdere handelingen uit deze selectie. Na afloop zie je waar de eerste denkfout zat.</p>
+      <Btn disabled={busy || !practical} onClick={() => begin((s, ctx) => startPractical(s, ctx, filter))}>Start uitdaging</Btn>
+      {!practical && <p className="mt-2 text-[0.9375rem] text-(--stad-ink-soft)">In deze selectie staat nog geen opdracht met meerdere stappen.</p>}
+
       <H3>Zonder punten</H3>
-      <p className="mb-2 text-[15px]">Hier verdien je geen munten of vinkjes. Een nieuw begrip levert in een ronde {4 * factorOf(buildingId) === 4 ? "4 munten" : "kennismunten"} op, een herhaling {factorOf(buildingId) === 1 ? "1 munt" : `${factorOf(buildingId)} munten`}.</p>
+      <p className="mb-2 text-[0.9375rem]">Hier verdien je geen munten of vinkjes. Een nieuw begrip levert in een ronde {4 * factorOf(buildingId) === 4 ? "4 munten" : "kennismunten"} op, een herhaling {factorOf(buildingId) === 1 ? "1 munt" : `${factorOf(buildingId)} munten`}.</p>
       <div className="flex flex-wrap gap-2"><Btn disabled={!inFilter.length} onClick={() => onExplore(filter)}>Vrij verkennen</Btn><Btn disabled={!inFilter.length} onClick={() => onCards(filter)}>Flashcards</Btn></div>
     </Panel>
   );
 }
-const Tally = ({ known, total }: { known: number; total: number }) => <span className="shrink-0 text-[14px] font-normal tabular-nums text-(--stad-ink-soft)">{known}/{total}</span>;
+const Tally = ({ known, total }: { known: number; total: number }) => <span className="shrink-0 text-[0.875rem] font-normal tabular-nums text-(--stad-ink-soft)">{known}/{total}</span>;

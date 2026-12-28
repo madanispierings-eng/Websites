@@ -8,8 +8,8 @@ import { fillLanguage } from "@/lib/city/packs/skelet/language";
 import { targetsInFilter } from "@/lib/city/selection";
 import { EXAM_BLOCK, expectedPayout, startExam } from "@/lib/city/sessions";
 import type { LearningTarget, Media, RoundFilter, Save } from "@/lib/city/types";
-import { regionNamer } from "./names";
-import { Btn, coins, H3, nf, Panel, Pick, plural, targetName } from "./parts";
+import { regionNamer, targetName } from "./names";
+import { Btn, coins, H3, nf, Panel, Pick, plural } from "./parts";
 import { estimate, type PracticePreset } from "./PracticePanel";
 import type { ReadyCity } from "./useCity";
 
@@ -21,7 +21,7 @@ function Screen({ title, sub, onClose, children }: { title: string; sub: string;
   return (
     <div className="absolute inset-0 z-40 flex flex-col bg-(--stad-paper)" role="region" aria-label={title} onKeyDown={(e) => e.key === "Escape" && onClose()}>
       <header className="flex items-center gap-3 border-b border-(--stad-paper-3) px-4 py-2 md:px-6">
-        <div className="min-w-0 flex-1"><h2 ref={ref} tabIndex={-1} className="truncate text-[18px] font-semibold outline-none">{title}</h2><p className="truncate text-[14px] text-(--stad-ink-soft)">{sub}</p></div>
+        <div className="min-w-0 flex-1"><h2 ref={ref} tabIndex={-1} className="truncate text-[1.125rem] font-semibold outline-none">{title}</h2><p className="truncate text-[0.875rem] text-(--stad-ink-soft)">{sub}</p></div>
         <Btn look="stil" onClick={onClose}>Sluiten</Btn>
       </header>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain"><div className="mx-auto w-full max-w-5xl px-4 py-5 md:px-6">{children}</div></div>
@@ -61,8 +61,8 @@ export function ExploreScreen({ city, filter, onPractice, onClose }: { city: Rea
         {m ? (
           <div>
             <div className="mb-2 flex flex-wrap items-center gap-2">
-              <label className="flex min-w-0 flex-1 items-center gap-2 text-[15px]"><span className="shrink-0">Aanzicht</span>
-                <select value={m.id} onChange={(e) => { setViewId(e.target.value); setZoom(1); }} className="h-11 min-w-0 flex-1 rounded-[10px] border-2 border-(--stad-paper-3) bg-white px-2 text-[16px]">{views.map((v) => <option key={v.m.id} value={v.m.id}>{v.m.title}</option>)}</select>
+              <label className="flex min-w-0 flex-1 items-center gap-2 text-[0.9375rem]"><span className="shrink-0">Aanzicht</span>
+                <select value={m.id} onChange={(e) => { setViewId(e.target.value); setZoom(1); }} className="h-11 min-w-0 flex-1 rounded-[10px] border-2 border-(--stad-paper-3) bg-white px-2 text-[1rem]">{views.map((v) => <option key={v.m.id} value={v.m.id}>{v.m.title}</option>)}</select>
               </label>
               <Btn aria-label="Uitzoomen" disabled={zoom <= 1} onClick={() => setZoom((z) => Math.max(1, z / 1.5))}>−</Btn><Btn aria-label="Inzoomen" disabled={zoom >= 5} onClick={() => setZoom((z) => Math.min(5, z * 1.5))}>+</Btn>
               <Pick on={labels} onClick={() => setLabels(!labels)}>Namen</Pick>
@@ -83,15 +83,15 @@ export function ExploreScreen({ city, filter, onPractice, onClose }: { city: Rea
                 })}
               </svg>
             </div>
-            <p className="mt-2 text-[14px] text-(--stad-ink-soft)">{m.orientation} {m.attribution}</p>
+            <p className="mt-2 text-[0.875rem] text-(--stad-ink-soft)">{m.orientation} {m.attribution}</p>
           </div>
-        ) : <p className="text-[16px]">Voor deze selectie is nog geen gecontroleerd beeld. Gebruik de lijst met uitleg.</p>}
+        ) : <p className="text-[1rem]">Voor deze selectie is nog geen gecontroleerd beeld. Gebruik de lijst met uitleg.</p>}
         <div>
-          <div aria-live="polite" className="min-h-24 rounded-[12px] bg-(--stad-action-soft) px-4 py-3 text-[16px]">
+          <div aria-live="polite" className="min-h-24 rounded-[12px] bg-(--stad-action-soft) px-4 py-3 text-[1rem]">
             {chosen ? <><p className="font-semibold">{targetName(chosen, lang)}</p><p className="mt-1">{info ? fillLanguage(info.explanation, lang) : ""}</p></> : <p>Kies een structuur op het beeld of een naam uit de lijst.</p>}
           </div>
           <Btn look="actie" className="mt-3 w-full" onClick={() => onPractice(id, filter.targetIds ? { targetIds: filter.targetIds, count: 5 } : { scopes: filter.scopes, count: 5 })}>Start vijf opdrachten over deze selectie</Btn>
-          <ul className="mt-4 max-h-[44dvh] overflow-y-auto">{targets.filter((t) => wanted.has(t.id)).map((t) => <li key={t.id}><button type="button" aria-pressed={chosen?.id === t.id} onClick={() => setChosen(t)} className="min-h-11 w-full rounded-[10px] px-3 text-left text-[15px] hover:bg-(--stad-paper-2) focus-visible:outline-3 focus-visible:outline-(--stad-action) aria-pressed:font-semibold">{targetName(t, lang)}</button></li>)}</ul>
+          <ul className="mt-4 max-h-[44dvh] overflow-y-auto">{targets.filter((t) => wanted.has(t.id)).map((t) => <li key={t.id}><button type="button" aria-pressed={chosen?.id === t.id} onClick={() => setChosen(t)} className="min-h-11 w-full rounded-[10px] px-3 text-left text-[0.9375rem] hover:bg-(--stad-paper-2) focus-visible:outline-3 focus-visible:outline-(--stad-action) aria-pressed:font-semibold">{targetName(t, lang)}</button></li>)}</ul>
         </div>
       </div>
     </Screen>
@@ -116,18 +116,18 @@ export function CardsScreen({ city, filter, onPractice, onClose }: { city: Ready
       <div className="mx-auto max-w-xl">
         {t ? (
           <>
-            <p className="text-[15px] text-(--stad-ink-soft)">Kaart {i + 1} van {deck.length}</p>
-            <div className="mt-2 rounded-[14px] bg-(--stad-paper-2) p-5 text-[17px]">
+            <p className="text-[0.9375rem] text-(--stad-ink-soft)">Kaart {i + 1} van {deck.length}</p>
+            <div className="mt-2 rounded-[14px] bg-(--stad-paper-2) p-5 text-[1.0625rem]">
               {m ? <><p className="mb-3 font-semibold">Hoe heet de gemarkeerde structuur?</p><svg viewBox={`0 0 ${m.width} ${m.height}`} className="mx-auto max-h-[40dvh] w-auto max-w-full" role="img" aria-label={m.altText}><image href={m.src} width={m.width} height={m.height} />{m.regions.filter((r) => front!.highlight!.includes(r.id)).map((r) => <path key={r.id} d={pathOf(m, r.polygons)} fill="var(--stad-action)" fillOpacity={0.6} stroke="var(--stad-ink)" strokeWidth={2} />)}</svg></>
                 : <p className="font-semibold">Wat weet je van {targetName(t, lang)}?</p>}
-              {open && <div className="mt-4 border-t border-(--stad-paper-3) pt-4" aria-live="polite">{m && <p className="font-semibold">{targetName(t, lang)}</p>}<p className="mt-1 text-[16px]">{back ? fillLanguage(back.explanation, lang) : ""}</p></div>}
+              {open && <div className="mt-4 border-t border-(--stad-paper-3) pt-4" aria-live="polite">{m && <p className="font-semibold">{targetName(t, lang)}</p>}<p className="mt-1 text-[1rem]">{back ? fillLanguage(back.explanation, lang) : ""}</p></div>}
             </div>
             <div className="mt-4 flex gap-2">{open ? <><Btn className="flex-1" onClick={() => mark(false)}>Onzeker</Btn><Btn look="actie" className="flex-1" onClick={() => mark(true)}>Wist ik</Btn></> : <Btn look="actie" className="w-full" onClick={() => setOpen(true)}>Draai om</Btn>}</div>
           </>
         ) : (
           <>
-            <p className="text-[22px] font-semibold">{unsure.length ? `${plural(unsure.length, "kaart", "kaarten")} nog onzeker` : "Alles leek bekend"}</p>
-            <p className="mt-2 text-[16px]">Je eigen oordeel levert geen vinkje op. Een echte opdracht wel.</p>
+            <p className="text-[1.375rem] font-semibold">{unsure.length ? `${plural(unsure.length, "kaart", "kaarten")} nog onzeker` : "Alles leek bekend"}</p>
+            <p className="mt-2 text-[1rem]">Je eigen oordeel levert geen vinkje op. Een echte opdracht wel.</p>
             <Btn look="actie" className="mt-4 w-full" onClick={() => onPractice(filter.buildingIds[0], unsure.length ? { targetIds: unsure, label: "Onzekere flashcards", count: 20 } : { targetIds: deck.map((x) => x.id), label: "Deze flashcards", count: 10 })}>Oefen {unsure.length ? "de onzekere" : "deze"} met opdrachten</Btn>
           </>
         )}
@@ -135,6 +135,16 @@ export function CardsScreen({ city, filter, onPractice, onClose }: { city: Ready
     </Screen>
   );
 }
+
+const CELL_TEXT = { verlicht: "verlicht", gemist: "verlicht, later gemist", donker: "nog donker" } as const;
+/** Vakje in de vitrine: vorm en kleur verschillen, zodat de stand ook zonder kleur te lezen is. */
+const Cell = ({ look }: { look: keyof typeof CELL_TEXT }) => (
+  <svg viewBox="0 0 44 44" className="size-full" aria-hidden="true">
+    <rect x="2" y="2" width="40" height="40" rx="8" fill={look === "verlicht" ? "var(--stad-coin)" : look === "gemist" ? "var(--stad-paper)" : "var(--stad-paper-3)"} stroke={look === "donker" ? "none" : "var(--stad-coin-ink)"} strokeWidth="3" />
+    {look === "verlicht" && <path d="M13 23l6.5 6.5L31 16" fill="none" stroke="var(--stad-coin-ink)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />}
+    {look === "gemist" && <path d="M22 12v13m0 6.5v.5" fill="none" stroke="var(--stad-coin-ink)" strokeWidth="4.5" strokeLinecap="round" />}
+  </svg>
+);
 
 /** Vitrine: elk begrip dat ooit zelfstandig is gelukt, licht op. */
 export function CollectionPanel({ city, buildingId, onBack, onClose, onPractice }: { city: ReadyCity; buildingId: string; onBack: () => void; onClose: () => void; onPractice: (b: string, p: PracticePreset) => void }) {
@@ -150,15 +160,19 @@ export function CollectionPanel({ city, buildingId, onBack, onClose, onPractice 
     <Panel title={buildingId === "skelet" ? "Vitrine" : `Verzameling ${def.title}`} sub={`${known.size}/${all.length} verlicht`} onClose={onClose} footer={
       <div className="flex gap-2"><Btn onClick={onBack}>Terug</Btn><Btn look="actie" className="flex-1" disabled={!missing.length} onClick={() => onPractice(buildingId, { targetIds: missing.map((t) => t.id), label: "Wat nog ontbreekt", count: 20 })}>{missing.length ? `Oefen wat ontbreekt (${nf.format(missing.length)})` : "Alles verlicht"}</Btn></div>
     }>
-      <div aria-live="polite" className="sticky top-0 z-10 mb-2 min-h-14 rounded-[12px] bg-(--stad-paper-2) px-3 py-2 text-[15px]">
-        {chosen ? <><span className="block font-semibold">{targetName(chosen, lang)}</span>{known.has(chosen.id) ? `Zelfstandig gelukt${p?.open ? ", later een keer gemist" : ""}.` : "Nog niet zelfstandig gelukt."}</> : "Tik een vakje aan voor de naam. Een verlicht vakje is ooit zelfstandig gelukt."}
+      <div aria-live="polite" className="sticky top-0 z-10 mb-2 min-h-14 rounded-[12px] bg-(--stad-paper-2) px-3 py-2 text-[0.9375rem]">
+        {chosen ? <><span className="block font-semibold">{targetName(chosen, lang)}</span>{known.has(chosen.id) ? `Zelfstandig gelukt${p?.open ? ", later een keer gemist" : ""}.` : "Nog niet zelfstandig gelukt."}</> : "Tik een vakje aan voor de naam."}
       </div>
+      <ul className="mb-4 flex flex-wrap gap-x-4 gap-y-1 text-[0.875rem]">{(["verlicht", "gemist", "donker"] as const).map((k) => <li key={k} className="flex items-center gap-1.5"><span className="size-5"><Cell look={k} /></span>{CELL_TEXT[k]}</li>)}</ul>
       {def.regions.map((r) => {
         const own = all.filter((t) => t.regionId === r.id);
         if (!own.length) return null;
         return (
           <section key={r.id}><H3>{r.title} <span className="font-normal text-(--stad-ink-soft)">{own.filter((t) => known.has(t.id)).length}/{own.length}</span></H3>
-            <div className="flex flex-wrap gap-1">{own.map((t) => { const on = known.has(t.id); return <button key={t.id} type="button" onClick={() => setChosen(t)} aria-label={`${targetName(t, lang)}, ${on ? "verlicht" : "nog donker"}`} className={`size-9 rounded-[6px] focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-(--stad-action) ${on ? (save.progress[t.id]?.open ? "bg-[#f3dfa5]" : "bg-(--stad-coin)") : "bg-(--stad-paper-3)"} ${chosen?.id === t.id ? "ring-3 ring-(--stad-ink)" : ""}`} />; })}</div>
+            <div className="flex flex-wrap gap-1.5">{own.map((t) => {
+              const look = !known.has(t.id) ? "donker" : save.progress[t.id]?.open ? "gemist" : "verlicht";
+              return <button key={t.id} type="button" onClick={() => setChosen(t)} aria-pressed={chosen?.id === t.id} aria-label={`${targetName(t, lang)}, ${CELL_TEXT[look]}`} className={`grid size-11 place-items-center rounded-[8px] focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-(--stad-action) ${chosen?.id === t.id ? "ring-3 ring-(--stad-ink)" : ""}`}><Cell look={look} /></button>;
+            })}</div>
           </section>
         );
       })}
@@ -177,14 +191,14 @@ export function ExamPanel({ city, buildingId, onBack, onClose, onStarted }: { ci
   const start = async () => { setBusy(true); const s = await act((v, ctx) => startExam(v, ctx, buildingId)); setBusy(false); if (s) onStarted(s); };
   return (
     <Panel title={buildingId === "skelet" ? "Grote skeletproeve" : `Proeve ${def.title}`} sub={`${nf.format(n)} opdrachten, ${estimate(n)}`} onClose={onClose} footer={<div className="flex gap-2"><Btn onClick={onBack}>Terug</Btn><Btn look="actie" className="flex-1" disabled={busy || !ready.ready} onClick={start}>Start proeve</Btn></div>}>
-      <ul className="list-disc space-y-2 pl-5 text-[16px]">
+      <ul className="list-disc space-y-2 pl-5 text-[1rem]">
         <li>Elk begrip komt precies één keer langs, in {full} blokken van {EXAM_BLOCK}{left ? ` en één van ${left}` : ""}.</li>
         <li>Pauzeren kan altijd, zonder tijdslimiet. Je gaat verder met dezelfde vragen.</li>
         <li>Er is geen hulp en geen uitslag tot je alles hebt ingeleverd.</li>
         <li>Voor de kennisroute heb je minstens {nf.format(def.threshold)} goed nodig en in elk gebied 80%.</li>
       </ul>
-      <p className="mt-4 text-[16px]">{extra > 0 ? `Bij alles goed krijg je nog ${coins(extra)}.` : "Je hebt het kennisbedrag van dit gebouw al volledig ontvangen. Herhalen in vrije rondes levert nog wel munten op."} Begrippen die je al kende, betalen in een proeve niet opnieuw.</p>
-      {save.mode === "preview" && <p className="mt-4 text-[15px] text-(--stad-ink-soft)">Dit is testinhoud. De vragen zijn nog niet medisch beoordeeld.</p>}
+      <p className="mt-4 text-[1rem]">{extra > 0 ? `Bij alles goed krijg je nog ${coins(extra)}.` : "Je hebt het kennisbedrag van dit gebouw al volledig ontvangen. Herhalen in vrije rondes levert nog wel munten op."} Begrippen die je al kende, betalen in een proeve niet opnieuw.</p>
+      {save.mode === "preview" && <p className="mt-4 text-[0.9375rem] text-(--stad-ink-soft)">Dit is testinhoud. De vragen zijn nog niet medisch beoordeeld.</p>}
     </Panel>
   );
 }

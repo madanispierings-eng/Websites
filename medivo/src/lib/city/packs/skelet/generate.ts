@@ -76,7 +76,7 @@ function withArticle(nl: string): string {
 const refer = (base: string) => byBase.get(base) ?? byId.get(base)!;
 const fill = (text: string) => text
   .replace(/\{([^}]+)\}/g, (_, id: string) => mark(refer(id).nl, refer(id).la))
-  .replace(/<([^>]+)>/g, (_, id: string) => mark(withArticle(refer(id).nl), `${refer(id).la.startsWith("os ") ? "het" : "de"} ${refer(id).la}`));
+  .replace(/<([^>]+)>/g, (_, id: string) => mark(withArticle(refer(id).nl), `${/^(os |sternum)/.test(refer(id).la) ? "het" : "de"} ${refer(id).la}`));
 
 const SIDE = { L: { word: "links", adj: "linker", la: ["sinister", "sinistra", "sinistrum"] }, R: { word: "rechts", adj: "rechter", la: ["dexter", "dextra", "dextrum"] } };
 const other = (s: Side): "L" | "R" => (s === "L" ? "R" : "L");

@@ -4,6 +4,7 @@ import { isPlayable, playableTargets, targetsOf, type ContentIndex } from "./con
 import { factorOf, knowledgeEntitlement, MIN_ROUND_FOR_REPEATS, priceOf } from "./economy";
 import { coverageOf, knownTargets } from "./knowledge";
 import { isDue } from "./review";
+import { hasUsable } from "./selection";
 import type { LearningTarget, Save, Session } from "./types";
 
 /** Hoogstens drie logische aankopen: eerst wat nu kan, dan het goedkoopst, in catalogusvolgorde. */
@@ -27,7 +28,7 @@ export const nextStep = (save: Save, goal: string) => ancestry(goal).find((id) =
 
 export interface GapPlan {
   missing: number;
-  /** Zoveel nieuwe begrippen in één gebouw zijn genoeg; null als er te weinig over zijn. */
+  /** Zoveel nieuwe begrippen in één gebouw zijn genoeg, welke het ook zijn; null als er te weinig over zijn. */
   fresh: { buildingId: string; count: number } | null;
   /** Zoveel bekende begrippen opnieuw goed; null als dat in één ronde niet kan. */
   repeat: { buildingId: string; count: number } | null;
@@ -41,17 +42,20 @@ export function gapPlan(save: Save, c: ContentIndex, buildingId: string): GapPla
   for (const id of Object.keys(save.buildings)) {
     if (!isPlayable(c, id)) continue;
     const known = knownTargets(save, c, id);
-    const open = playableTargets(c, id).filter((t) => t.core && !known.has(t.id));
+    const usable = playableTargets(c, id).filter((t) => t.core && hasUsable(c, t.id, save));
+    const open = usable.filter((t) => !known.has(t.id));
     const paid = save.rewards[id]?.paidKnowledgeEntitlement ?? 0;
-    const now = new Set(known);
-    for (const [i, t] of open.entries()) {
-      now.add(t.id);
-      if (knowledgeEntitlement(id, now.size, coverageOf(c, id, now).spread) - paid < missing) continue;
-      if (!fresh || i + 1 < fresh.count) fresh = { buildingId: id, count: i + 1 };
+    // De ronde trekt willekeurig: reken op de ongunstigste keuze, waarbij de begrippen voor de spreiding als laatste komen.
+    const total = coverageOf(c, id, new Set([...known, ...open.map((t) => t.id)]));
+    const now = coverageOf(c, id, known);
+    const spreadFrom = !total.spread ? Infinity : Math.max(0, ...now.regions.filter((r) => !r.ok).map((r) => open.length - open.filter((t) => t.regionId === r.id).length + r.minimum - r.known));
+    for (let n = 1; n <= open.length; n++) {
+      if (knowledgeEntitlement(id, known.size + n, n >= spreadFrom) - paid < missing) continue;
+      if (!fresh || n < fresh.count) fresh = { buildingId: id, count: n };
       break;
     }
     const count = Math.max(MIN_ROUND_FOR_REPEATS, Math.ceil(missing / factorOf(id)));
-    if (known.size >= count && (!repeat || count < repeat.count)) repeat = { buildingId: id, count };
+    if (usable.length - open.length >= count && (!repeat || count < repeat.count)) repeat = { buildingId: id, count };
   }
   return { missing, fresh, repeat };
 }
@@ -59,7 +63,7 @@ export function gapPlan(save: Save, c: ContentIndex, buildingId: string): GapPla
 export const dueTargets = (save: Save, c: ContentIndex, now: string, buildingId?: string): LearningTarget[] =>
   Object.values(save.progress).filter((p) => isDue(p, now) && save.buildings[p.buildingId] && (!buildingId || p.buildingId === buildingId))
     .sort((a, b) => (a.nextReviewAt! < b.nextReviewAt! ? -1 : 1))
-    .flatMap((p) => c.targets.get(p.targetId) ?? []).filter((t) => c.questionsByTarget.has(t.id));
+    .flatMap((p) => c.targets.get(p.targetId) ?? []).filter((t) => hasUsable(c, t.id, save));
 
 export const openMistakes = (save: Save, c: ContentIndex, buildingId?: string): LearningTarget[] =>
   Object.values(save.progress).filter((p) => p.open && (!buildingId || p.buildingId === buildingId)).flatMap((p) => c.targets.get(p.targetId) ?? []);
@@ -80,11 +84,11 @@ export function partScores(s: Session, c: ContentIndex): PartScore[] {
   }
   return [...out.values()];
 }
-/** Zwakste onderdeel, pas vanaf drie pogingen; anders is het geen patroon. */
+/** Zwakste onderdeel: minstens drie pogingen, minstens twee keer mis en onder de 75%. Eén misser is geen patroon. */
 export function weakestPart(scores: PartScore[]): { weak: PartScore; strong: PartScore | null } | null {
   const fair = scores.filter((p) => p.total >= 3).sort((a, b) => a.correct / a.total - b.correct / b.total);
-  const weak = fair[0];
-  if (!weak || weak.correct === weak.total) return null;
+  const weak = fair.find((p) => p.total - p.correct >= 2 && p.correct * 4 < p.total * 3);
+  if (!weak) return null;
   const strong = fair[fair.length - 1];
   return { weak, strong: strong !== weak && strong.correct > weak.correct ? strong : null };
 }

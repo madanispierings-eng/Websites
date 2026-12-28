@@ -1,7 +1,17 @@
 import type { ContentIndex } from "@/lib/city/content";
+import { normalizeText } from "@/lib/city/evaluate";
 import { withLanguage } from "@/lib/city/packs/skelet/language";
 import type { Language, LearningTarget, Question } from "@/lib/city/types";
-import { targetName } from "./parts";
+
+const SIDE = { L: "links", R: "rechts" } as const;
+/** Zet de zijde achter de naam, tenzij de naam hem al noemt. */
+const withSide = (name: string, side: "L" | "R" | null) =>
+  side && !new RegExp(`\\b${SIDE[side]}|linker|rechter|sinist|dext`, "i").test(name) ? `${name}, ${SIDE[side]}` : name;
+
+/** Nederlandse en Latijnse naam in de gekozen taal, zonder zijde. */
+const both = (nl: string, la: string, lang: Language) => (lang === "nl" || !la ? nl : lang === "la" ? la : nl.toLowerCase() === la.toLowerCase() ? nl : `${nl} (${la})`);
+
+export const targetName = (t: Pick<LearningTarget, "nameNl" | "nameLa" | "side">, lang: Language) => withSide(both(t.nameNl, t.nameLa, lang), t.side);
 
 const cache = new WeakMap<ContentIndex, Map<string, LearningTarget>>();
 /** Welk begrip hoort bij een vlak op een beeld? Bij het skelet is dat hetzelfde id, elders volgt het uit de opdrachten. */
@@ -17,16 +27,27 @@ function regionTargets(c: ContentIndex) {
   cache.set(c, map);
   return map;
 }
-const SIDE = { L: "links", R: "rechts" } as const;
 
 export function regionNamer(c: ContentIndex, lang: Language) {
   const map = regionTargets(c);
   return (id: string): string | null => {
     const t = map.get(id);
-    if (!t) return null;
-    const side = id.endsWith(".L") ? "L" : id.endsWith(".R") ? "R" : null;
-    const name = targetName(t, lang);
-    return side && !new RegExp(`\\b${SIDE[side]}|linker|rechter|sinist|dext`, "i").test(name) ? `${name}, ${SIDE[side]}` : name;
+    return t ? withSide(targetName(t, lang), id.endsWith(".L") ? "L" : id.endsWith(".R") ? "R" : null) : null;
   };
 }
-export const localize = (q: Question, lang: Language) => withLanguage(q, lang);
+
+/**
+ * Opdracht zoals de speler hem ziet. Bij typen staat de naam in de gekozen taal vooraan, want die verschijnt als goed antwoord.
+ * Beoordelen gebeurt altijd met de oorspronkelijke antwoorden.
+ */
+export function localize(q: Question, lang: Language, t?: LearningTarget): Question {
+  const task = withLanguage(q, lang);
+  if (!t) return task;
+  return { ...task, steps: task.steps.map((s) => {
+    if (s.kind !== "text") return s;
+    const has = (name: string) => s.accepted.some((a) => normalizeText(a) === normalizeText(name));
+    const nl = has(t.nameNl), la = has(t.nameLa);
+    const first = nl && la ? both(t.nameNl, t.nameLa, lang) : lang === "la" && la ? t.nameLa : lang === "nl" && nl ? t.nameNl : null;
+    return first ? { ...s, accepted: [first, ...s.accepted] } : s;
+  }) };
+}

@@ -6,24 +6,40 @@ export function normalizeText(text: string): string {
     .replace(/[.,;:()'’"-]/g, " ").replace(/\s+/g, " ").trim();
 }
 
-/** Komma en punt als decimaalteken; een duizendpunt alleen als hij eenduidig is (1.000,5). */
+/** Een lidwoord vooraan is geen fout: "het schouderblad" is hetzelfde antwoord als "schouderblad". */
+const bareName = (text: string) => normalizeText(text).replace(/^(de|het|een) (?=\S)/, "");
+
+/** Komma en punt als decimaalteken; een duizendpunt alleen als hij eenduidig is (1.000,5 of 1.234.567). */
 export function parseNumber(raw: string): number | null {
   let t = raw.replace(/\s/g, "").replace("−", "-");
   if (t.includes(",") && t.includes(".")) t = t.lastIndexOf(",") > t.lastIndexOf(".") ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, "");
+  else if (/^[-+]?[1-9]\d{0,2}(\.\d{3}){2,}$/.test(t)) t = t.replace(/\./g, "");
   else t = t.replace(",", ".");
   if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(t)) return null;
   return Number(t);
+}
+
+/** Alle lezingen van een invoer: "1.800" kan 1,8 en 1800 betekenen. */
+function readings(raw: string): number[] {
+  const value = parseNumber(raw);
+  if (value === null) return [];
+  const t = raw.replace(/\s/g, "").replace("−", "-");
+  return /^[-+]?[1-9]\d{0,2}\.\d{3}$/.test(t) ? [value, Number(t.replace(".", ""))] : [value];
 }
 
 const sameSet = (a: readonly string[], b: readonly string[]) => a.length === b.length && new Set(a).size === a.length && a.every((x) => b.includes(x));
 const edgeKey = (e: readonly [string, string], directed: boolean) => (directed || e[0] < e[1] ? `${e[0]}>${e[1]}` : `${e[1]}>${e[0]}`);
 
 function checkNumber(step: NumberStep, raw: string, unit: string): { passed: boolean; key: string } {
-  const value = parseNumber(raw);
-  if (value === null) return { passed: false, key: "getal" };
+  const values = readings(raw);
+  if (!values.length) return { passed: false, key: "getal" };
   const factor = unit === step.unit ? 1 : step.altUnits?.find((u) => u.unit === unit)?.factor;
   if (factor === undefined) return { passed: false, key: "eenheid" };
-  const inBase = value * factor;
+  const judged = values.map((v) => judgeValue(step, v * factor));
+  return judged.find((j) => j.passed) ?? judged.find((j) => j.key === "afronding") ?? judged[0];
+}
+
+function judgeValue(step: NumberStep, inBase: number): { passed: boolean; key: string } {
   const slack = step.tolerance + Math.abs(step.value) * 1e-9;
   if (Math.abs(inBase - step.value) <= slack) return { passed: true, key: "" };
   // Macht van tien ernaast: herkenbare schaalfout.
@@ -31,7 +47,8 @@ function checkNumber(step: NumberStep, raw: string, unit: string): { passed: boo
     const ratio = Math.log10(Math.abs(inBase / step.value));
     if (Math.round(ratio) !== 0 && Math.abs(ratio - Math.round(ratio)) < 0.01) return { passed: false, key: "schaal" };
   }
-  if (Math.abs(inBase - step.value) <= Math.abs(step.value) * 0.05) return { passed: false, key: "afronding" };
+  // Alleen vlak buiten de gevraagde precisie is het afronding; verder weg kan het een denkfout zijn.
+  if (Math.abs(inBase - step.value) <= Math.min(Math.abs(step.value) * 0.05, step.tolerance * 3)) return { passed: false, key: "afronding" };
   return { passed: false, key: "waarde" };
 }
 
@@ -56,8 +73,8 @@ export function checkStep(step: TaskStep, response: StepResponse | undefined): {
     }
     case "text": {
       const r = response as Extract<StepResponse, { kind: "text" }>;
-      const given = normalizeText(r.text);
-      return { passed: given !== "" && step.accepted.some((a) => normalizeText(a) === given), key: given };
+      const given = bareName(r.text);
+      return { passed: given !== "" && step.accepted.some((a) => bareName(a) === given), key: given };
     }
     case "number": {
       const r = response as Extract<StepResponse, { kind: "number" }>;

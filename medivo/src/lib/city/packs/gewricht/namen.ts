@@ -33,3 +33,21 @@ export const VORM = {
   vlak: ["[[Vlak gewricht|Articulatio plana]]", "In een vlak gewricht schuiven bijna platte vlakken kort langs elkaar."],
 } as const satisfies Record<string, readonly [string, string]>;
 export type Vorm = keyof typeof VORM;
+
+/** Extra gangbare namen per verbinding, naast de spelling die `schrijfwijzen` zelf maakt. */
+const EXTRA: Record<string, string[]> = {
+  sacroiliaca: ["articulatio sacro-iliaca", "sacro-iliacaal gewricht"], humeroulnaris: ["articulatio humero-ulnaris"], coxae: ["coxofemoraal gewricht", "articulatio coxo-femoralis"],
+  "radioulnaris-proximalis": ["PRU-gewricht", "proximaal radio-ulnair gewricht", "articulatio radio-ulnaris proximalis"], "radioulnaris-distalis": ["articulatio radio-ulnaris distalis"],
+  "carpometacarpalis-1": ["CMC-gewricht van de duim", "carpometacarpaal gewricht van de duim", "eerste carpometacarpaal gewricht"],
+  "metacarpophalangealis-3": ["derde metacarpofalangeaal gewricht"], "interphalangealis-3": ["proximale interfalangeaal gewricht", "proximaal interfalangeale gewricht"], "metatarsophalangealis-1": ["eerste metatarsofalangeaal gewricht"],
+};
+/** Dezelfde naam in elke gangbare schrijfwijze: ph of f, -aal of -ale, art. voor articulatio en lig. voor ligamentum. */
+export function schrijfwijzen(id: string, namen: string[]): string[] {
+  const regels: ((n: string) => string)[] = [
+    (n) => n.replace(/falange/g, "phalange"), (n) => n.replace(/phalange/g, "falange"),
+    (n) => n.replace(/(\w+)aal gewricht/, "$1ale gewricht").replace(/(\w+)air gewricht/, "$1aire gewricht").replace(/^(proxim|dist)aal/, "$1ale"),
+    (n) => n.replace(/(\w+)ale gewricht/, "$1aal gewricht").replace(/(\w+)aire gewricht/, "$1air gewricht").replace(/^(proxim|dist)ale/, "$1aal"),
+    (n) => n.replace(/^articulatio /, "art. "), (n) => n.replace(/^ligamentum /, "lig. "),
+  ];
+  return [...regels.reduce((uit, regel) => new Set([...uit, ...[...uit].map(regel)]), new Set([...namen, ...(EXTRA[id] ?? [])]))];
+}

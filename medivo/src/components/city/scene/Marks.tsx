@@ -33,15 +33,17 @@ export interface MarksProps {
   movingId: string | null;
   selected: string | null;
   highlights: string;
+  /** Kavels die oplichten bij de eerste aankoop, als "kolom:rij". */
+  offered: string;
 }
 
 /** Markeringen op het maaiveld: stoepen, vrije kavels, paden en contouren. Ligt tussen terrein en gebouwen. */
-export const Marks = memo(function Marks({ districtId, buildings, decorations, paths, mode, movingId, selected, highlights }: MarksProps) {
+export const Marks = memo(function Marks({ districtId, buildings, decorations, paths, mode, movingId, selected, highlights, offered }: MarksProps) {
   const { academy, grid } = layoutOf(districtId), lit = new Set(highlights.split(" ").filter(Boolean));
   const taken = new Set(buildings.filter((b) => b.buildingId !== movingId).map((b) => `${b.tile.col}:${b.tile.row}`));
   const free = buildSpots(districtId).filter((s) => !taken.has(`${s.col}:${s.row}`));
   const outlined = [...buildings.map((b) => ({ id: b.buildingId, tile: b.tile as Tile })), ...(academy ? [{ id: "academie", tile: academy }] : [])].filter((x) => x.id === selected || lit.has(x.id));
-  const placing = mode === "plaats";
+  const placing = mode === "plaats", offer = new Set(offered.split(" "));
   let grass = "";
   if (mode === "versier") {
     const busy = new Set([...paths.split(" "), ...decorations.map((d) => `${districtId}:${d.tile.col}:${d.tile.row}`)]);
@@ -61,7 +63,9 @@ export const Marks = memo(function Marks({ districtId, buildings, decorations, p
           <polygon points={plot(t, -0.08)} fill={placing ? "#e4f0d3" : "#b7cd95"} fillOpacity={placing ? 0.86 : 0.5} />
           {placing
             ? <><polygon points={plot(t, -0.1)} fill="none" stroke="#0f6b5c" strokeWidth="3" strokeDasharray="9 6" strokeLinejoin="round" /><path d={plus(t)} stroke="#0f6b5c" strokeWidth="5" strokeLinecap="round" /></>
-            : <path d={corners(t, 0.42)} fill="none" stroke="#f3ecdd" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" strokeOpacity=".85" />}
+            : offer.has(`${t.col}:${t.row}`)
+              ? <g data-aanbod=""><polygon points={plot(t, 0.12)} fill="#f8e3a2" fillOpacity=".85" stroke="#fff" strokeWidth="9" strokeLinejoin="round" /><polygon points={plot(t, 0.12)} fill="none" stroke="#e0a526" strokeWidth="4.5" strokeDasharray="14 7" strokeLinejoin="round" /><path d={plus(t)} stroke="#6b4a05" strokeWidth="5" strokeLinecap="round" /></g>
+              : <path d={corners(t, 0.42)} fill="none" stroke="#f3ecdd" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" strokeOpacity=".85" />}
         </g>
       ))}
       {outlined.map(({ id, tile }) => (

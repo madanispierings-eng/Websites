@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { arrange, nl } from "../text";
 import { BTN_QUIET, DragGhost, FOUT, GOED, Grip, Mark, SOFT, TILE, useDrag } from "../ui";
@@ -11,6 +11,7 @@ export type BinLook = "vakken" | "bord" | "overdracht";
 
 export function ClassifyStepView({ step, value, onChange, order, disabled, result, labelledBy, look }: StepProps<"classify"> & { look: BinLook }) {
   const root = useRef<HTMLDivElement>(null);
+  const next = useRef<string | null>(null);
   const [held, setHeld] = useState<string | null>(null);
   const [said, setSaid] = useState("");
   const items = arrange(step.items, order);
@@ -23,6 +24,16 @@ export function ClassifyStepView({ step, value, onChange, order, disabled, resul
     setSaid(`${nl(items.find((i) => i.id === id)!.label)} ligt ${bin ? `in ${binLabel(bin)}` : "weer op de stapel"}.`);
     setHeld(null);
   };
+  // De knop "Leg hier" verdwijnt; de focus gaat naar de volgende losse kaart, of anders naar de gelegde kaart.
+  const press = (id: string, bin: string | null) => {
+    const at = loose.findIndex((i) => i.id === id), follow = at < 0 ? undefined : (loose[at + 1] ?? loose[at - 1]);
+    lay(id, bin);
+    next.current = `[data-kaart="${items.findIndex((i) => i.id === (follow?.id ?? id))}"]`;
+  };
+  useEffect(() => {
+    if (next.current) root.current?.querySelector<HTMLElement>(next.current)?.focus();
+    next.current = null;
+  }, [value]);
   const { drag, grab } = useDrag(root, (item, zone) => lay(items[item].id, zone < 0 ? null : step.bins[zone].id));
 
   const card = (i: (typeof items)[number]) => {
@@ -37,7 +48,7 @@ export function ClassifyStepView({ step, value, onChange, order, disabled, resul
     return (
       <li key={i.id} onPointerDown={grab(index)} className={cn(TILE, "flex select-none items-center", held === i.id && "border-2 border-[var(--stad-action)] bg-[var(--stad-action-soft)]", drag?.item === index && "opacity-40")}>
         <Grip />
-        <button type="button" aria-pressed={held === i.id} className="min-h-11 flex-1 rounded-[10px] py-2 pr-3 text-left" onClick={() => setHeld(held === i.id ? null : i.id)}>{nl(i.label)}</button>
+        <button type="button" data-kaart={index} aria-pressed={held === i.id} className="min-h-11 flex-1 rounded-[10px] py-2 pr-3 text-left" onClick={() => setHeld(held === i.id ? null : i.id)}>{nl(i.label)}</button>
       </li>
     );
   };
@@ -58,14 +69,14 @@ export function ClassifyStepView({ step, value, onChange, order, disabled, resul
               <div className="grid content-start gap-2">
                 <p className="font-medium">{title}</p>
                 {inside.length > 0 && <ul className="grid gap-2">{inside.map(card)}</ul>}
-                {!disabled && held && bins[held] !== b.id && <button type="button" className={cn(BTN_QUIET, "border-[var(--stad-action)]")} aria-label={`Leg de gekozen kaart in ${title}`} onClick={() => lay(held, b.id)}>Leg hier</button>}
+                {!disabled && held && bins[held] !== b.id && <button type="button" className={cn(BTN_QUIET, "border-[var(--stad-action)]")} aria-label={`Leg de gekozen kaart in ${title}`} onClick={() => press(held, b.id)}>Leg hier</button>}
                 {!held && inside.length === 0 && <p className={cn("text-sm", SOFT)}>Nog leeg</p>}
               </div>
             </div>
           );
         })}
       </div>
-      {!disabled && held && bins[held] && <button type="button" className={cn(BTN_QUIET, "justify-self-start")} onClick={() => lay(held, null)}>Terug op de stapel</button>}
+      {!disabled && held && bins[held] && <button type="button" className={cn(BTN_QUIET, "justify-self-start")} onClick={() => press(held, null)}>Terug op de stapel</button>}
       <p className="sr-only" role="status">{said}</p>
       <DragGhost drag={drag} label={(i) => nl(items[i].label)} />
     </div>

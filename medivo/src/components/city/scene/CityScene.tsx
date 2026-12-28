@@ -4,11 +4,12 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffec
 import type { CitySceneHandle, CitySceneProps } from "@/components/city/contracts";
 import { ACADEMY_ID, districts, districtTitle, getBuilding } from "@/lib/city/catalog";
 import { knownTargets } from "@/lib/city/knowledge";
-import { allLayouts, decorationProblem, DISTRICT_SIZE, freeSpots, layoutOf, placementProblem, PLOT_SIZE, project, spotContaining, unproject, type Tile } from "@/lib/city/map";
+import { allLayouts, buildingAt, decorationProblem, DISTRICT_SIZE, freeSpots, layoutOf, placementProblem, PLOT_SIZE, project, spotContaining, unproject, type Tile } from "@/lib/city/map";
 import type { OwnedBuilding, PlacedDecoration } from "@/lib/city/types";
-import { Ambience, drawWater } from "./ambient";
+import { Ambience, drawWater, restAfter, tempo } from "./ambient";
 import { CameraRig, FAR_ZOOM, type Bounds } from "./camera";
 import { DistrictObjects, PATIENT, type Ghost } from "./DistrictObjects";
+import { offeredPlots, tileReport } from "./geometry";
 import { Marks, RouteLine, TileCursor } from "./Marks";
 import * as P from "./props";
 import { DistantIsland, DistrictLinks, DistrictTerrain, SceneDefs, Shallows } from "./Terrain";
@@ -17,6 +18,8 @@ import "./scene.css";
 const layouts = allLayouts();
 const HOLD_MS = 500;
 const BUILD_MS = 1500;
+/** Zoveel stappen meten voordat de stad op de kosten wordt aangepast. */
+const WARM = 25;
 const EMPTY = { buildings: [], decorations: [] };
 
 const worldOf = (districtId: string, col: number, row: number) => { const { origin } = layoutOf(districtId); return project(origin.col + col, origin.row + row); };
@@ -45,6 +48,9 @@ const hitOf = (target: EventTarget | null) => {
 export const CityScene = forwardRef<CitySceneHandle, CitySceneProps>(function CityScene(props, handle) {
   const { save, content, mode, selected, highlights, routeLine, patient, celebrate, preview, reducedMotion, inset } = props;
   const live = !reducedMotion && !save.settings.quiet;
+  // Weegt de stad te zwaar voor dit apparaat, dan vallen eerst de kleine bewegingen in de gebouwen weg.
+  const [details, setDetails] = useState(true);
+  const lush = live && details;
   const root = useRef<HTMLDivElement>(null), world = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), names = useRef<HTMLDivElement>(null);
   const latest = useRef(props);
   latest.current = props;
@@ -59,7 +65,7 @@ export const CityScene = forwardRef<CitySceneHandle, CitySceneProps>(function Ci
   const [inView, setInView] = useState<string[]>([]);
   const [close, setClose] = useState(true);
   const [finished, setFinished] = useState<string | null>(null);
-  const [cursor, setCursor] = useState<{ districtId: string; tile: Tile } | null>(null);
+  const [cursor, setCursor] = useState<{ districtId: string; tile: Tile; keys?: boolean } | null>(null);
 
   const engine = useRef<{ rig: CameraRig; ambience: Ambience | null; wake: () => void } | null>(null);
   const wakeRef = useRef(() => {});
@@ -109,7 +115,7 @@ export const CityScene = forwardRef<CitySceneHandle, CitySceneProps>(function Ci
     const host = root.current!, ctx = canvas.current!.getContext("2d")!;
     const ambience = new Ambience(host);
     engine.current!.ambience = ambience;
-    let frame = 0, last = 0, lastWater = 0, quietSince = 0, idle = 0, load = 16, pace = 32, crisp = false, seen = "", wasFar: boolean | null = null, dpr = 1;
+    let frame = 0, last = 0, lastWater = 0, quietSince = 0, idle = 0, stirred = performance.now(), crisp = false, seen = "", wasFar: boolean | null = null, dpr = 1;
     const apply = () => {
       const { cam } = rig, m = rig.center;
       world.current!.style.transform = `translate3d(${(m.x - cam.x * cam.zoom).toFixed(2)}px, ${(m.y - cam.y * cam.zoom).toFixed(2)}px, 0) scale(${cam.zoom.toFixed(4)})`;
@@ -133,6 +139,14 @@ export const CityScene = forwardRef<CitySceneHandle, CitySceneProps>(function Ci
         if (!clash) kept.push(box);
       }
     };
+    // Een bericht vanuit een beeldje komt pas aan als stijl, tekenen en lagen klaar zijn: dat is de echte prijs van een stap.
+    const meter = new MessageChannel();
+    meter.port1.onmessage = (e: MessageEvent<number>) => {
+      const c = cost.current;
+      // De eerste stappen vallen samen met het laden; die zeggen niets.
+      if (++c.steps > 5) c.ms += (performance.now() - e.data - c.ms) * 0.1;
+      if (c.steps > WARM) setDetails((was) => was && tempo(c.ms).details);
+    };
     const tick = (now: number) => {
       frame = 0;
       const dt = Math.min(64, Math.max(1, now - last));
@@ -151,13 +165,13 @@ export const CityScene = forwardRef<CitySceneHandle, CitySceneProps>(function Ci
         crisp = true;
         untangle();
       }
-      const moving = running.current && !document.hidden;
+      const { pace, traffic, details: rich } = tempo(cost.current.ms);
+      // Achter een opdracht, in een ander tabblad of na een tijd zonder bediening staat alles stil.
+      const moving = running.current && !document.hidden && now - stirred < restAfter(rich) && !host.closest("[inert]");
+      host.toggleAttribute("data-rust", !moving);
       // Tijdens slepen en zoomen krijgt de camera alle rekentijd; het verkeer wacht even.
       idle = moved || active ? 0 : idle + dt;
-      // Kan het apparaat het niet bijhouden, dan beweegt de omgeving in minder stappen en blijft de bediening vlot.
-      load += (dt - load) * 0.04;
-      if (load > 34) pace = 66;
-      if (moving && idle > pace) { ambience.step(idle / 1000); idle = 0; }
+      if (moving && (traffic || cost.current.steps <= WARM) && idle > pace) { ambience.step(Math.min(idle, 200) / 1000); idle = 0; meter.port2.postMessage(performance.now()); }
       if (moved || (moving && now - lastWater > pace + 12)) {
         lastWater = now;
         drawWater(ctx, rig.width, rig.height, dpr, rig.cam, rig.center, moving ? now / 1000 : 7);
@@ -165,8 +179,10 @@ export const CityScene = forwardRef<CitySceneHandle, CitySceneProps>(function Ci
       if (active || moving || !crisp) frame = requestAnimationFrame(tick);
     };
     let dirty = true;
-    const wake = () => { dirty = true; if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); } };
+    const stir = () => { stirred = performance.now(); if (!frame) { last = stirred; frame = requestAnimationFrame(tick); } };
+    const wake = () => { dirty = true; stir(); };
     wakeRef.current = wake;
+    host.addEventListener("pointermove", stir);
     const resize = () => {
       const first = !rig.width, { clientWidth: w, clientHeight: h } = host;
       if (!w || !h) return;
@@ -189,12 +205,13 @@ export const CityScene = forwardRef<CitySceneHandle, CitySceneProps>(function Ci
     };
     host.addEventListener("wheel", wheel, { passive: false });
     return () => {
+      meter.port1.close(); host.removeEventListener("pointermove", stir);
       cancelAnimationFrame(frame); watch.disconnect(); ambience.clear(); wakeRef.current = () => {};
       document.removeEventListener("visibilitychange", show); host.removeEventListener("wheel", wheel);
     };
   }, [rig, districtView]);
 
-  const running = useRef(live);
+  const running = useRef(live), cost = useRef({ ms: 8, steps: 0 });
   const setLimitsRef = useRef(setLimits);
   setLimitsRef.current = setLimits;
   useEffect(() => { setLimits(); rig.setSize(rig.width, rig.height); }, [setLimits, rig]);
@@ -211,6 +228,7 @@ export const CityScene = forwardRef<CitySceneHandle, CitySceneProps>(function Ci
     return map;
   }, [save.buildings, save.decorations]);
   const total = Object.keys(save.buildings).length;
+  const offer = useMemo(() => offeredPlots(save), [save]);
   const lively = [selected, "skelet", ...Object.keys(save.buildings).slice(-4)].join(" ");
   const collection = useMemo(() => {
     const known = content ? knownTargets(save, content, "skelet").size : Object.values(save.progress).filter((x) => x.buildingId === "skelet" && x.firstIndependentSuccessAt).length;
@@ -228,6 +246,10 @@ export const CityScene = forwardRef<CitySceneHandle, CitySceneProps>(function Ci
     wakeRef.current();
   }, [live, shownKey, total, openKey]);
 
+  // Een ander stuk van de stad kost iets anders: het verkeer krijgt een nieuwe kans. De details pas na een verbouwing van de stad, want die vragen een nieuwe tekening.
+  useEffect(() => { cost.current = { ms: Math.min(20, cost.current.ms), steps: 0 }; }, [shownKey]);
+  useEffect(() => { cost.current = { ms: 8, steps: 0 }; setDetails(true); }, [total]);
+
   /* ---- Bouwanimatie ---- */
   const rising = useMemo(() => (celebrate && celebrate.key !== finished ? { buildingId: celebrate.buildingId, kind: celebrate.kind } : null), [celebrate, finished]);
   const finish = useCallback(() => {
@@ -242,6 +264,20 @@ export const CityScene = forwardRef<CitySceneHandle, CitySceneProps>(function Ci
     const timer = setTimeout(finish, BUILD_MS);
     return () => clearTimeout(timer);
   }, [rising, finish]);
+
+  /* ---- Eerste aankoop: uitzoomen en drie kavels laten oplichten ---- */
+  const toured = useRef(false);
+  useEffect(() => {
+    if (!offer.length) { toured.current = false; return; }
+    // Wacht tot de speler terug is van zijn proeve; pas dan is de stad te zien.
+    if (toured.current || mode.kind !== "bekijk" || !rig.width || root.current!.closest("[inert]")) return;
+    toured.current = true;
+    const home = Object.values(save.buildings)[0];
+    const spots = [home.tile, ...offer].map((t) => worldOf(home.districtId, t.col + 1.5, t.row + 1.5));
+    const [xs, ys] = [spots.map((p) => p.x), spots.map((p) => p.y)], [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const w = Math.max(200, rig.width - inset.right), h = Math.max(200, rig.height - inset.bottom);
+    rig.fly({ x: (x0 + x1) / 2, y: (y0 + y1) / 2 - 20, zoom: Math.min(0.8, Math.max(FAR_ZOOM, Math.min(w / (x1 - x0 + 260), h / (y1 - y0 + 320)))) });
+  });
 
   /* ---- Model bij plaatsen ---- */
   const ghost = useMemo<Ghost | null>(() => {
@@ -340,7 +376,10 @@ export const CityScene = forwardRef<CitySceneHandle, CitySceneProps>(function Ci
     if (mode.kind === "versier") { if (at && save.districts.includes(at.districtId)) { point(at); props.onTile(at.districtId, at.tile); } return; }
     if (hit && "patient" in hit) return props.onPatient();
     if (hit && "building" in hit) return props.onSelect(hit.building!);
-    if (rig.cam.zoom < FAR_ZOOM * 0.85 && at && save.districts.includes(at.districtId)) rig.fly(districtView(at.districtId));
+    const own = !!at && save.districts.includes(at.districtId);
+    if (rig.cam.zoom < FAR_ZOOM * 0.85) { if (own) rig.fly(districtView(at.districtId)); return props.onSelect(null); }
+    const plot = own ? spotContaining(at.districtId, at.tile) : null;
+    if (plot && !buildingAt(save, at!.districtId, plot)) return props.onSpot(at!.districtId, plot);
     props.onSelect(null);
   };
 
@@ -353,7 +392,7 @@ export const CityScene = forwardRef<CitySceneHandle, CitySceneProps>(function Ci
       // Pijlen schuiven de aanwijzer langs het raster: rechts en links langs de kolommen, omhoog en omlaag langs de rijen.
       const from = cursor ?? { districtId: save.settings.lastDistrict, tile: { col: 11, row: 11 } }, clamp = (v: number) => Math.min(DISTRICT_SIZE - 1, Math.max(0, v));
       const next = { districtId: from.districtId, tile: cursor ? { col: clamp(from.tile.col + arrow[0]), row: clamp(from.tile.row + arrow[1]) } : from.tile };
-      point(next);
+      setCursor({ ...next, keys: true });
       const at = worldOf(next.districtId, next.tile.col, next.tile.row), q = rig.toScreen(at.x, at.y);
       if (Math.abs(q.x - m.x) > m.x * 0.7 || Math.abs(q.y - m.y) > m.y * 0.7) rig.fly({ x: at.x, y: at.y });
     } else if (arrow) { const c = rig.target(); rig.fly({ x: c.x + (arrow[0] * 130) / c.zoom, y: c.y + (arrow[1] * 100) / c.zoom }, 180); }
@@ -386,8 +425,8 @@ export const CityScene = forwardRef<CitySceneHandle, CitySceneProps>(function Ci
 
   return (
     <div
-      ref={root} className={live && close ? "sb sb-leeft" : "sb"} data-modus={mode.kind} role="group" tabIndex={0}
-      aria-label="Stadskaart. Pijltjestoetsen verschuiven, plus en min zoomen, Tab gaat langs de gebouwen."
+      ref={root} className={lush && close ? "sb sb-leeft" : "sb"} data-modus={mode.kind} role="group" tabIndex={0}
+      aria-label={mode.kind === "versier" ? "Stadskaart. Pijltjestoetsen verplaatsen de tegel, Enter plaatst, plus en min zoomen." : "Stadskaart. Pijltjestoetsen verschuiven, plus en min zoomen, Tab gaat langs de gebouwen."}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={leave} onKeyDown={keys} onContextMenu={(e) => e.preventDefault()}
     >
       <canvas ref={canvas} aria-hidden="true" />
@@ -408,7 +447,7 @@ export const CityScene = forwardRef<CitySceneHandle, CitySceneProps>(function Ci
           const here = perDistrict.get(l.id) ?? EMPTY;
           return (
             <div key={l.id} className="sb-wijk" style={pos(l.id)}>
-              <Marks districtId={l.id} buildings={here.buildings} decorations={here.decorations} paths={paths.get(l.id) ?? ""} mode={mode.kind} movingId={movingId} selected={selected} highlights={highlights.join(" ")} />
+              <Marks districtId={l.id} buildings={here.buildings} decorations={here.decorations} paths={paths.get(l.id) ?? ""} mode={mode.kind} movingId={movingId} selected={selected} highlights={highlights.join(" ")} offered={here.buildings.length ? offer.map((t) => `${t.col}:${t.row}`).join(" ") : ""} />
             </div>
           );
         })}
@@ -419,7 +458,7 @@ export const CityScene = forwardRef<CitySceneHandle, CitySceneProps>(function Ci
               <DistrictObjects
                 districtId={l.id} buildings={here.buildings} decorations={here.decorations} total={total} openDistricts={save.districts} routes={save.routes} patient={!!patient && l.id === "anatomie"}
                 focus={focus?.districtId === l.id ? focus.tile : null} ghost={spotDistrict === l.id ? ghost : null} movingId={movingId} rising={rising && !reducedMotion && here.buildings.some((b) => b.buildingId === rising.buildingId) ? rising : null}
-                preview={preview} golden={!!save.rewards.skelet?.perfectExamAt} collection={collection} animate={live && close} lively={lively}
+                preview={preview} golden={!!save.rewards.skelet?.perfectExamAt} collection={collection} animate={lush && close} lively={lively}
               />
             </div>
           );
@@ -427,6 +466,7 @@ export const CityScene = forwardRef<CitySceneHandle, CitySceneProps>(function Ci
         {mode.kind === "versier" && cursor && <TileCursor districtId={cursor.districtId} tile={cursor.tile} valid={!decorationProblem(save, cursor.districtId, cursor.tile)} />}
         <RouteLine points={stops} />
       </div>
+      <p role="status" className="sr-only">{mode.kind === "versier" && cursor?.keys ? tileReport(save, cursor.districtId, cursor.tile, mode.item) : ""}</p>
       <div ref={names} className="sb-namen">
         {districts.map((d) => {
           const at = worldOf(d.id, 12, 12), own = open.includes(d.id);

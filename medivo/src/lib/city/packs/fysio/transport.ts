@@ -91,7 +91,7 @@ const kalium = (binnen: number, van: number, naar: number, E: number): Opgave =>
     aflezen("punt", `Zet de aflezer op de buitenconcentratie waarbij de evenwichtspotentiaal ${nl(E)} mV is.`, "ek", binnen * 10 ** (E / 61.5), 0.6, "Zoek de potentiaal op de verticale as en ga horizontaal naar de curve."),
     getal("uitkomst", `Bereken de evenwichtspotentiaal bij ${naar} mmol/L buiten de cel.`, nernst(naar, binnen, 1), "mV", 0, "Neem de logaritme van buiten gedeeld door binnen. Bij een verhouding kleiner dan 1 is de uitkomst negatief.", mv),
   ],
-  explanation: "Meer kalium buiten de cel verkleint de gradiënt en maakt de evenwichtspotentiaal van kalium minder negatief. Kalium in de cel, temperatuur en lading waren constant.",
+  explanation: `${naar > van ? "Meer kalium buiten de cel verkleint de gradiënt en maakt de evenwichtspotentiaal van kalium minder negatief." : "Minder kalium buiten de cel vergroot de gradiënt en maakt de evenwichtspotentiaal van kalium negatiever."} Kalium in de cel, temperatuur en lading waren constant.`,
 });
 
 const K = (g: number): Geleiding => ({ g, E: -90 });

@@ -3,13 +3,14 @@ import { Search } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { MobileNav, NavLinks } from "@/components/nav-links";
 import { Button } from "@/components/ui/button";
-import { container } from "@/lib/site";
+import { container, selectionOpen } from "@/lib/site";
 import { getViewer } from "@/lib/supabase/server";
 import { signOut } from "@/app/(auth)/actions";
 import { cn } from "@/lib/utils";
 
 export async function SiteHeader() {
   const viewer = await getViewer();
+  const selection = selectionOpen || viewer?.role === "admin";
 
   return (
     <header className="sticky top-0 z-40 border-b border-line/80 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80">
@@ -18,7 +19,7 @@ export async function SiteHeader() {
       </a>
       <div className={cn(container, "flex h-16 items-center gap-6 lg:h-[4.5rem]")}>
         <Logo />
-        <NavLinks className="hidden lg:flex" />
+        <NavLinks className={selection ? "hidden min-[1200px]:flex" : "hidden lg:flex"} selection={selection} />
         <div className="ml-auto flex items-center gap-2">
           <Button asChild variant="ghost" size="icon" className="text-navy">
             <Link href="/vakken#zoeken" aria-label="Zoek een vak">
@@ -48,7 +49,7 @@ export async function SiteHeader() {
               </>
             )}
           </div>
-          <MobileNav signedIn={Boolean(viewer)} isAdmin={viewer?.role === "admin"} />
+          <MobileNav signedIn={Boolean(viewer)} isAdmin={viewer?.role === "admin"} selection={selection} />
         </div>
       </div>
     </header>

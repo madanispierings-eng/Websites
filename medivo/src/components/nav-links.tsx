@@ -7,19 +7,26 @@ import { useState } from "react";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { site } from "@/lib/site";
+import { selectionPath, site } from "@/lib/site";
 import { cn } from "@/lib/utils";
+
+/** The main menu, with the selection right after "Vakken" for those who may see it. */
+function menu(selection: boolean) {
+  return site.nav.flatMap((item) =>
+    selection && item.href === "/vakken" ? [item, { href: selectionPath, label: "Selectie" }] : [item],
+  );
+}
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function NavLinks({ className }: { className?: string }) {
+export function NavLinks({ className, selection }: { className?: string; selection: boolean }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Hoofdmenu" className={className}>
       <ul className="flex items-center gap-1">
-        {site.nav.map((item) => {
+        {menu(selection).map((item) => {
           const active = isActive(pathname, item.href);
           return (
             <li key={item.href}>
@@ -27,7 +34,7 @@ export function NavLinks({ className }: { className?: string }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-md px-3 py-2 text-[0.9rem] font-medium text-navy/80 transition-colors hover:bg-sky hover:text-navy",
+                  "whitespace-nowrap rounded-md px-3 py-2 text-[0.9rem] font-medium text-navy/80 transition-colors hover:bg-sky hover:text-navy",
                   active && "bg-sky text-navy",
                 )}
               >
@@ -41,13 +48,13 @@ export function NavLinks({ className }: { className?: string }) {
   );
 }
 
-export function MobileNav({ signedIn, isAdmin }: { signedIn: boolean; isAdmin: boolean }) {
+export function MobileNav({ signedIn, isAdmin, selection }: { signedIn: boolean; isAdmin: boolean; selection: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="text-navy lg:hidden" aria-label="Menu openen">
+        <Button variant="ghost" size="icon" className={cn("text-navy", selection ? "min-[1200px]:hidden" : "lg:hidden")} aria-label="Menu openen">
           <Menu className="size-5" />
         </Button>
       </SheetTrigger>
@@ -59,7 +66,7 @@ export function MobileNav({ signedIn, isAdmin }: { signedIn: boolean; isAdmin: b
           <SheetDescription className="sr-only">Navigatie</SheetDescription>
         </SheetHeader>
         <nav aria-label="Mobiel menu" className="flex flex-col p-3">
-          {site.nav.map((item) => (
+          {menu(selection).map((item) => (
             <Link
               key={item.href}
               href={item.href}

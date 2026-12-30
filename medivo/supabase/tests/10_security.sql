@@ -842,3 +842,65 @@ end $$;
 
 rollback;
 \echo 'All database security checks passed.'
+
+-- Blocked sign-ups: refused by name, address and domain; everyone else can still register.
+begin;
+insert into public.blocked_signups (kind, value) values ('name', 'testpersoon'), ('email', 'weg@example.org'), ('domain', 'geblokkeerd.example');
+do $$
+declare
+  r record;
+  refused boolean;
+begin
+  for r in select * from (values
+    ('a1@example.org', 'Test Persoon', true), ('a2@example.org', 'TEST  de-Persoon', false), ('test.persoon9@example.org', 'X Y', true),
+    ('Weg@example.org', 'X Y', true), ('info@geblokkeerd.example', 'X Y', true), ('a3@example.org', 'Andere Student', false)
+  ) as t(mail, naam, expected) loop
+    refused := false;
+    begin
+      insert into auth.users (id, email, raw_user_meta_data) values (gen_random_uuid(), r.mail, jsonb_build_object('full_name', r.naam));
+    exception when raise_exception then refused := true;
+    end;
+    if refused is distinct from r.expected then raise exception 'blocked_signups: % / % gave %', r.mail, r.naam, refused; end if;
+  end loop;
+  if has_table_privilege('anon', 'public.blocked_signups', 'select') or has_table_privilege('authenticated', 'public.blocked_signups', 'select') then
+    raise exception 'blocked_signups is readable';
+  end if;
+end $$;
+rollback;
+
+-- Selection practice: students read only their own results, cannot write any, and see a standing from 30 others up.
+begin;
+insert into auth.users (id, email) select ('cccccccc-0000-4000-8000-' || lpad(i::text, 12, '0'))::uuid, 'sel' || i || '@example.org' from generate_series(1, 31) i;
+insert into public.selection_results (user_id, kind, correct, answered, total, seconds)
+  select ('cccccccc-0000-4000-8000-' || lpad(i::text, 12, '0'))::uuid, 'onderdeel:exclusie', least(i, 30), 30, 30, 600 from generate_series(1, 30) i;
+set local role authenticated;
+set local request.jwt.claim.sub = 'cccccccc-0000-4000-8000-000000000015';
+do $$
+declare r record;
+begin
+  if (select count(*) from public.selection_results) <> 1 then raise exception 'FAIL: student reads other selection results'; end if;
+  select * into r from public.selection_standing(array['onderdeel:exclusie', 'dag:bloeddruk']);
+  if r.others <> 29 or r.better_than is not null then raise exception 'FAIL: standing shown below 30 others (%)', r; end if;
+  begin
+    insert into public.selection_results (user_id, kind, correct, answered, total, seconds) values (auth.uid(), 'proeftoets', 1, 1, 1, 1);
+    raise exception 'FAIL: student writes selection results';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+insert into public.selection_results (user_id, kind, correct, answered, total, seconds) values ('cccccccc-0000-4000-8000-000000000031', 'onderdeel:exclusie', 1, 5, 30, 600);
+set local role authenticated;
+do $$
+declare r record;
+begin
+  select * into r from public.selection_standing(array['onderdeel:exclusie', 'dag:bloeddruk']);
+  -- 14 lower (1-14) plus the newcomer = 15 of 30.
+  if r.others <> 30 or r.better_than <> 50 then raise exception 'FAIL: wrong standing (%)', r; end if;
+end $$;
+reset role;
+do $$ begin
+  if has_function_privilege('anon', 'public.selection_standing(text[])', 'execute') or has_table_privilege('anon', 'public.selection_results', 'select') then
+    raise exception 'FAIL: anon reaches selection results';
+  end if;
+end $$;
+rollback;

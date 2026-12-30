@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { getViewer } from "@/lib/supabase/server";
 import { SocialIcon } from "@/components/social-icon";
-import { company, container, photoCredits, site } from "@/lib/site";
+import { company, container, photoCredits, selectionOpen, selectionPath, site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const columns = [
@@ -10,6 +10,7 @@ const columns = [
     title: "Platform",
     links: [
       { href: "/vakken", label: "Alle vakken" },
+      { href: selectionPath, label: "Selectie Geneeskunde Leiden" },
       { href: "/dashboard", label: "Mijn dashboard" },
       { href: "/registreren", label: "Account aanmaken", guestOnly: true },
     ],
@@ -28,7 +29,8 @@ const columns = [
 ];
 
 export async function SiteFooter() {
-  const signedIn = Boolean(await getViewer());
+  const viewer = await getViewer();
+  const signedIn = Boolean(viewer), showSelection = selectionOpen || viewer?.role === "admin";
   return (
     <footer className="mt-auto border-t border-line bg-white">
       <div className={cn(container, "grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]")}>
@@ -56,7 +58,7 @@ export async function SiteFooter() {
           <nav key={col.title} aria-label={col.title}>
             <h2 className="text-sm font-semibold text-navy">{col.title}</h2>
             <ul className="mt-4 space-y-2.5">
-              {col.links.filter((l) => !(signedIn && "guestOnly" in l && l.guestOnly)).map((l) => (
+              {col.links.filter((l) => !(signedIn && "guestOnly" in l && l.guestOnly) && (showSelection || l.href !== selectionPath)).map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className="text-sm text-muted-ink hover:text-navy">
                     {l.label}

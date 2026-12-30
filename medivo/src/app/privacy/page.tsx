@@ -27,7 +27,7 @@ const sections: LegalSection[] = [
     items: [
       "Accountgegevens: je naam, e-mailadres en een versleuteld wachtwoord. We kunnen je wachtwoord zelf niet inzien.",
       "Studiegegevens die je zelf invult, zoals je studiejaar.",
-      "Gebruik en voortgang: je antwoorden op oefenvragen, afgevinkte leerdoelen, gemarkeerde vragen, bezochte vakken en je resultaten op oefententamens.",
+      "Gebruik en voortgang: je antwoorden op oefenvragen, afgevinkte leerdoelen, gemarkeerde vragen, bezochte vakken, je resultaten op oefententamens en je scores op de oefentoetsen voor de selectie. Je antwoorden op de studievaardighedenvragenlijst blijven op je eigen apparaat; wij ontvangen die niet.",
       "Aankopen: welk vak je wanneer hebt gekocht, het bedrag en tot wanneer je toegang hebt. Je betaalgegevens (zoals rekening- of kaartnummer) verwerkt Stripe; die ontvangen wij niet.",
       "Berichten die je ons stuurt via het contactformulier of per e-mail.",
       "Reviews die je zelf schrijft over een vak dat je hebt gekocht: je cijfer, je tekst en (als je die invult) de naam die je erbij zet. We tonen een review alleen op de site als jij daarvoor toestemming geeft.",

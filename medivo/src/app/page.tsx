@@ -132,6 +132,21 @@ export default async function HomePage() {
         ))}
       </section>
 
+      {/* Free preparation for the selection */}
+      <section className="border-t border-line bg-sky" aria-labelledby="selectie-titel">
+        <div className={cn(container, "flex flex-col items-start justify-between gap-6 py-12 lg:flex-row lg:items-center lg:py-14")}>
+          <div className="max-w-2xl">
+            <h2 id="selectie-titel" className="text-2xl font-bold tracking-[-0.02em] text-navy sm:text-3xl">Doe je mee aan de selectie in Leiden?</h2>
+            <p className="mt-3 leading-relaxed text-navy/80">
+              Train elke dag gratis voor beide rondes: tien levels per onderdeel, een toetsmodus op tijd en uitleg bij elke vraag.
+            </p>
+          </div>
+          <Button asChild size="lg" className="h-12 px-6 text-[0.95rem] font-semibold">
+            <Link href="/selectie-geneeskunde-leiden">Start je voorbereiding <ArrowRight aria-hidden="true" /></Link>
+          </Button>
+        </div>
+      </section>
+
       {/* FAQ */}
       <section className="border-t border-line bg-white" aria-labelledby="faq-titel">
         <div className={cn(container, "grid gap-10 py-16 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:py-24")}>

@@ -4,6 +4,7 @@ import { AccountGate } from "@/components/selectie/account-gate";
 import { MockTest } from "@/components/selectie/mock-test";
 import { StandingNote } from "@/components/selectie/standing-note";
 import { TipList } from "@/components/selectie/tip-list";
+import { parts } from "@/lib/selectie";
 import { dayTips } from "@/lib/selectie/gids";
 import { getSelectionResults, getStandings } from "@/lib/selectie/server";
 import { container } from "@/lib/site";
@@ -36,7 +37,18 @@ export default async function MockPage() {
         </section>
       ) : null}
       <div className="mt-8">{viewer ? <MockTest /> : <AccountGate next={`${base}/toetsmodus`} title="De toetsmodus is gratis met een account" text="We bewaren je score, zodat je ziet hoe je vooruitgaat en hoe je scoort in vergelijking met andere oefenaars." />}</div>
-      <p className="mt-6 max-w-2xl text-sm leading-relaxed text-muted-ink">Het aantal vragen en de tijd per onderdeel hebben we zelf gekozen. Samen duren ze 102 minuten, de tijd die eerdere kandidaten noemen. NOA en Leiden maken de precieze indeling niet bekend.</p>
+      <section className="mt-12 grid gap-8 lg:grid-cols-2" aria-labelledby="opbouw">
+        <div className="max-w-xl space-y-4 leading-relaxed text-navy/90">
+          <h2 id="opbouw" className="text-2xl font-semibold text-navy">Zo zit de test in elkaar</h2>
+          <p>Je maakt de onderdelen één voor één. Elk onderdeel heeft een eigen klok. Is de tijd om, dan stopt dat onderdeel en ga je door naar het volgende.</p>
+          <p>Binnen een onderdeel worden de vragen steeds moeilijker. Bijna niemand krijgt alles af. Het gaat erom dat je zo veel mogelijk vragen goed hebt voordat de tijd om is.</p>
+          <p className="text-sm text-muted-ink">Leiden en NOA schrijven dat elk onderdeel een tijdslimiet heeft, maar niet hoelang die is. De aantallen en minuten hiernaast hebben we daarom zelf gekozen. Het totaal van 102 minuten komt van eerdere kandidaten.</p>
+        </div>
+        <table className="w-full self-start text-left text-navy">
+          <thead><tr className="border-b border-line text-sm text-muted-ink"><th scope="col" className="py-2 font-medium">Onderdeel</th><th scope="col" className="py-2 text-right font-medium">Vragen</th><th scope="col" className="py-2 text-right font-medium">Minuten</th></tr></thead>
+          <tbody className="divide-y divide-line">{parts.map((p) => <tr key={p.id}><th scope="row" className="py-2.5 font-medium">{p.title}</th><td className="py-2.5 text-right tabular-nums">{p.items}</td><td className="py-2.5 text-right tabular-nums">{p.minutes}</td></tr>)}</tbody>
+        </table>
+      </section>
       <section className="mt-12" aria-labelledby="tips"><h2 id="tips" className="mb-6 text-2xl font-semibold text-navy">Zo haal je het meeste uit je tijd</h2><TipList tips={dayTips} /></section>
     </main>
   );

@@ -58,7 +58,7 @@ export function MockTest() {
           </div>
         ) : null}
         <div className="grid gap-5 md:grid-cols-2">
-          {[{ half: false, title: "Hele toets", time: "102 minuten", text: "Alle acht onderdelen op volle lengte. Doe deze op een laptop, op een rustige plek, met pen en kladpapier." }, { half: true, title: "Halve toets", time: "51 minuten", text: "Alle acht onderdelen met de helft van de vragen, in hetzelfde tempo. Geschikt als eerste meting of voor doordeweeks." }].map((t) => (
+          {[{ half: false, title: "Hele toets", time: "8 onderdelen met elk een eigen tijd, samen 102 minuten", text: "Alle onderdelen op volle lengte. Doe deze op een laptop, op een rustige plek, met pen en kladpapier." }, { half: true, title: "Halve toets", time: "8 onderdelen met elk een eigen tijd, samen 51 minuten", text: "De helft van de vragen in de helft van de tijd, dus in hetzelfde tempo. Geschikt als eerste meting of voor doordeweeks." }].map((t) => (
             <div key={t.title} className="flex flex-col rounded-xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-7">
               <h2 className="text-xl font-semibold text-navy">{t.title}</h2>
               <p className="mt-1 font-medium text-blue">{t.time}</p>

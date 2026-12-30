@@ -128,7 +128,7 @@ export default async function SelectionPage() {
           })}
         </ul>
         <div className="mt-10 flex flex-col items-start justify-between gap-5 rounded-xl bg-navy p-6 text-white sm:p-8 lg:flex-row lg:items-center">
-          <div><h3 className="text-xl font-semibold">Toetsmodus</h3><p className="mt-1.5 max-w-xl leading-relaxed text-white/85">Alle acht onderdelen op tijd, zoals op de dag zelf. Je score zie je pas na afloop, samen met je plek tegenover andere oefenaars.{test ? ` Je laatste toets: ${test.correct} van de ${test.total} goed.` : ""}</p></div>
+          <div><h3 className="text-xl font-semibold">Toetsmodus</h3><p className="mt-1.5 max-w-xl leading-relaxed text-white/85">De acht onderdelen na elkaar, elk met een eigen tijd en vragen die steeds moeilijker worden. Je score zie je pas na afloop, samen met je plek tegenover andere oefenaars.{test ? ` Je laatste toets: ${test.correct} van de ${test.total} goed.` : ""}</p></div>
           <Button asChild size="lg" variant="secondary"><Link href={`${base}/toetsmodus`}>Naar de toetsmodus</Link></Button>
         </div>
       </section>

@@ -142,3 +142,10 @@ export function yearLabel(year: number) {
 export function ecLabel(ec: number | null) {
   return ec === null ? "EC volgt" : `${ec.toLocaleString("nl-NL")} EC`;
 }
+
+/**
+ * The free preparation for the medicine selection. While false only admins can open it or see a link to it;
+ * everyone else gets "page not found". Set to true to publish it.
+ */
+export const selectionOpen: boolean = false;
+export const selectionPath = "/selectie-geneeskunde-leiden";

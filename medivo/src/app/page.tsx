@@ -10,7 +10,8 @@ import { getCourses } from "@/lib/data/catalog";
 import { getPublishedReviews } from "@/lib/data/reviews";
 import { faq } from "@/lib/faq";
 import { siteUrl } from "@/lib/env";
-import { container, site } from "@/lib/site";
+import { container, selectionOpen, selectionPath, site } from "@/lib/site";
+import { getViewer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
 const highlights = [
@@ -47,7 +48,7 @@ const structuredData = {
 };
 
 export default async function HomePage() {
-  const [courses, published] = await Promise.all([getCourses(), getPublishedReviews()]);
+  const [courses, published, viewer] = await Promise.all([getCourses(), getPublishedReviews(), getViewer()]);
   const approved = published.map((r) => ({ text: r.body, who: `${r.displayName ?? "Student Geneeskunde"} · ${r.courseTitle}` }));
   const years = [1, 2, 3].map((y) => ({ year: y, courses: courses.filter((c) => c.studyYear === y) }));
 
@@ -133,7 +134,7 @@ export default async function HomePage() {
       </section>
 
       {/* Free preparation for the selection */}
-      <section className="border-t border-line bg-sky" aria-labelledby="selectie-titel">
+      {selectionOpen || viewer?.role === "admin" ? <section className="border-t border-line bg-sky" aria-labelledby="selectie-titel">
         <div className={cn(container, "flex flex-col items-start justify-between gap-6 py-12 lg:flex-row lg:items-center lg:py-14")}>
           <div className="max-w-2xl">
             <h2 id="selectie-titel" className="text-2xl font-bold tracking-[-0.02em] text-navy sm:text-3xl">Doe je mee aan de selectie in Leiden?</h2>
@@ -142,10 +143,10 @@ export default async function HomePage() {
             </p>
           </div>
           <Button asChild size="lg" className="h-12 px-6 text-[0.95rem] font-semibold">
-            <Link href="/selectie-geneeskunde-leiden">Start je voorbereiding <ArrowRight aria-hidden="true" /></Link>
+            <Link href={selectionPath}>Start je voorbereiding <ArrowRight aria-hidden="true" /></Link>
           </Button>
         </div>
-      </section>
+      </section> : null}
 
       {/* FAQ */}
       <section className="border-t border-line bg-white" aria-labelledby="faq-titel">

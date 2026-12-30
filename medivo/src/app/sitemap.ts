@@ -2,17 +2,17 @@ import type { MetadataRoute } from "next";
 import { getCourses } from "@/lib/data/catalog";
 import { getPreviewCourses } from "@/lib/data/learning";
 import { siteUrl } from "@/lib/env";
+import { selectionOpen, selectionPath as selection } from "@/lib/site";
 import { parts } from "@/lib/selectie";
 import { days } from "@/lib/selectie/dagen";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [courses, previews] = await Promise.all([getCourses(), getPreviewCourses()]);
   const pages = ["", "/vakken", "/over-ons", "/veelgestelde-vragen", "/contact", "/voorwaarden", "/privacy", "/disclaimer"];
-  const selection = "/selectie-geneeskunde-leiden";
   return [
-    { url: `${siteUrl}${selection}`, changeFrequency: "weekly" as const, priority: 0.9 },
+    ...(selectionOpen ? [{ url: `${siteUrl}${selection}`, changeFrequency: "weekly" as const, priority: 0.9 },
     ...[...parts.map((p) => `/oefenen/${p.id}`), "/toetsmodus", "/studievaardigheden", ...days.map((d) => `/onderwijsdag/${d.id}`)]
-      .map((p) => ({ url: `${siteUrl}${selection}${p}`, changeFrequency: "monthly" as const, priority: 0.6 })),
+      .map((p) => ({ url: `${siteUrl}${selection}${p}`, changeFrequency: "monthly" as const, priority: 0.6 }))] : []),
     ...pages.map((p) => ({ url: `${siteUrl}${p}`, changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.7 })),
     // Public course pages only; summaries and practice are premium and kept out of the index.
     ...courses.flatMap((c) => [

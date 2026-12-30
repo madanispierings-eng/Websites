@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Lock } from "lucide-react";
+import Link from "next/link";
+import { BookOpen, Check, Lock } from "lucide-react";
 import { saveResult, saveRound } from "@/app/selectie-geneeskunde-leiden/actions";
 import { Button } from "@/components/ui/button";
 import { getPart, isCorrect, makeSet, type PartId, type SelQuestion } from "@/lib/selectie";
@@ -27,8 +28,10 @@ type Stage =
   | { name: "toets"; seed: number; questions: SelQuestion[] }
   | { name: "toetsklaar"; questions: SelQuestion[]; answers: Answers; seconds: number; standing?: Standing | null | "laden" };
 
+type SectionLink = { id: string; title: string; levels: number[] };
+
 /** One part: ten levels of practice rounds with explanation, and the whole part as a test. */
-export function PartPractice({ partId, signedIn, rounds: initial, today, next }: { partId: PartId; signedIn: boolean; rounds: RoundResult[]; today: string; next: string }) {
+export function PartPractice({ partId, signedIn, rounds: initial, today, next, sections }: { partId: PartId; signedIn: boolean; rounds: RoundResult[]; today: string; next: string; sections: SectionLink[] }) {
   const part = getPart(partId)!;
   const [rounds, setRounds] = useState(initial);
   const [stage, setStage] = useState<Stage>({ name: "start" });
@@ -77,7 +80,7 @@ export function PartPractice({ partId, signedIn, rounds: initial, today, next }:
     <div ref={top} className="scroll-mt-24">
       {stage.name === "start" ? (
         <div className="space-y-5">
-          <Ladder part={partId} rounds={rounds} open={open} step={step} today={today} onStep={setChosen} onStart={() => startRound(step)} />
+          <Ladder part={partId} rounds={rounds} open={open} step={step} today={today} theory={`${next}/theorie`} sections={sections} onStep={setChosen} onStart={() => startRound(step)} />
           <div className={cn(card, "flex flex-col items-start justify-between gap-4 md:flex-row md:items-center")}>
             <div>
               <h2 className="text-xl font-semibold text-navy">Toets dit onderdeel</h2>
@@ -101,11 +104,19 @@ export function PartPractice({ partId, signedIn, rounds: initial, today, next }:
   );
 }
 
-function Ladder({ part, rounds, open, step, today, onStep, onStart }: { part: PartId; rounds: RoundResult[]; open: number; step: number; today: string; onStep: (s: number) => void; onStart: () => void }) {
+function Ladder({ part, rounds, open, step, today, theory, sections, onStep, onStart }: { part: PartId; rounds: RoundResult[]; open: number; step: number; today: string; theory: string; sections: SectionLink[]; onStep: (s: number) => void; onStart: () => void }) {
   const now = stepState(part, step, rounds), done = todayCount(part, rounds, today), size = roundSize(part);
+  const section = sections.find((s) => s.levels.includes(step)), fresh = !rounds.length;
   return (
     <section className={cn(card, "grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]")} aria-labelledby="levels">
       <div className="flex flex-col">
+        {fresh ? (
+          <div className="mb-7 rounded-lg bg-sky p-5">
+            <h2 className="text-xl font-semibold text-navy">Begin met de theorie</h2>
+            <p className="mt-2 leading-relaxed text-navy/90">Je leest hoe dit onderdeel werkt, hoe je het aanpakt en welke trucjes je tijd besparen. Daarna start je op level 1.</p>
+            <Button asChild size="lg" className="mt-4"><Link href={theory}><BookOpen aria-hidden="true" /> Lees de theorie</Link></Button>
+          </div>
+        ) : null}
         <h2 id="levels" className="text-xl font-semibold text-navy">Level {step}: {stepName(part, step).toLowerCase()}</h2>
         <p className="mt-3 leading-relaxed text-navy/90">
           Een ronde heeft {size} vragen, met uitleg na elke vraag. Je haalt een ronde met {passMark(part)} goed, in gemiddeld {nr(targetSeconds(part, step))} seconden per vraag. De klok staat stil als je de uitleg leest.
@@ -114,10 +125,17 @@ function Ladder({ part, rounds, open, step, today, onStep, onStart }: { part: Pa
           {step === STEPS ? "Dit is het hoogste level: iets sneller dan het tempo van de toets." : `Na ${NEEDED} gehaalde rondes gaat level ${step + 1} open. Een foutloze ronde binnen de tijd is ook genoeg.`}
         </p>
         <p className="mt-4 text-sm font-medium text-navy">{now.done ? "Level gehaald" : `${now.good} van ${NEEDED} rondes gehaald`}, {now.played} van de {ROUNDS} rondes gemaakt</p>
-        <div className="mt-6"><Button size="lg" onClick={onStart}>Start een ronde op level {step}</Button></div>
+        {section ? <p className="mt-3"><Link href={`${theory}#${section.id}`} className="font-semibold text-blue hover:underline">Uitleg bij dit level: {section.title.toLowerCase()}</Link></p> : null}
+        <div className="mt-6"><Button size="lg" variant={fresh ? "outline" : "default"} onClick={onStart}>Start een ronde op level {step}</Button></div>
         {done ? <p className="mt-6 text-sm text-muted-ink">Vandaag heb je {done} vragen van dit onderdeel gemaakt.</p> : null}
       </div>
       <ol className="divide-y divide-line lg:border-l lg:border-line lg:pl-8">
+        <li>
+          <Link href={theory} className="flex min-h-11 w-full items-center gap-3 rounded-md px-2 py-2 hover:bg-canvas">
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-sky-strong text-navy"><BookOpen className="size-4" aria-hidden="true" /></span>
+            <span className="flex-1 text-[0.95rem] font-medium text-navy">Theorie en trucjes</span>
+          </Link>
+        </li>
         {Array.from({ length: STEPS }, (_, i) => i + 1).map((s) => {
           const locked = s > open, st = stepState(part, s, rounds);
           return (

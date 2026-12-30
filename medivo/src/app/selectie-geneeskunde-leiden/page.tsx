@@ -67,7 +67,7 @@ export default async function SelectionPage() {
               <p className="mt-6 text-navy"><strong className="text-xl">{next.when ? "Binnenkort" : wait === 0 ? "Vandaag" : wait === 1 ? "Nog 1 dag" : `Nog ${wait} dagen`}</strong><span className="block text-muted-ink">{next.label}, {next.when?.toLowerCase() ?? dayLabel(next.date)}</span></p>
             ) : null}
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <Button asChild size="lg" className="h-12 px-6 text-[0.95rem] font-semibold"><Link href={`${base}/oefenen/${parts[0].id}`}>Begin met oefenen <ArrowRight aria-hidden="true" /></Link></Button>
+              <Button asChild size="lg" className="h-12 px-6 text-[0.95rem] font-semibold"><Link href="#capaciteitentest">Kies een onderdeel <ArrowRight aria-hidden="true" /></Link></Button>
               <a href="#aanpak" className="font-semibold text-blue hover:underline">Bekijk de aanpak</a>
             </div>
           </div>
@@ -123,7 +123,7 @@ export default async function SelectionPage() {
 
       <section id="capaciteitentest" className={cn(container, "scroll-mt-20 py-14 lg:py-20")} aria-labelledby="cap-t">
         <h2 id="cap-t" className={h2}>Ronde 1: de capaciteitentest</h2>
-        <p className="mt-3 max-w-2xl leading-relaxed text-muted-ink">Acht onderdelen met elk tien levels, samen ruim {Math.floor(totalQuestions / 500) * 500} vragen. Je begint makkelijk. Een level hoger kom je pas als je genoeg goed hebt én snel genoeg bent.</p>
+        <p className="mt-3 max-w-2xl leading-relaxed text-muted-ink">Acht onderdelen met elk tien levels, samen ruim {Math.floor(totalQuestions / 500) * 500} vragen. Bij elk onderdeel lees je eerst de theorie met trucjes. Daarna begin je op het makkelijkste level. Een level hoger kom je pas als je genoeg goed hebt én snel genoeg bent.</p>
         <ul className="mt-8 grid gap-x-10 md:grid-cols-2">
           {parts.map((p) => {
             const r = latest.get(`onderdeel:${p.id}`);

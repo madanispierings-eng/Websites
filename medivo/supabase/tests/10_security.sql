@@ -842,3 +842,28 @@ end $$;
 
 rollback;
 \echo 'All database security checks passed.'
+
+-- Blocked sign-ups: refused by name, address and domain; everyone else can still register.
+begin;
+insert into public.blocked_signups (kind, value) values ('name', 'testpersoon'), ('email', 'weg@example.org'), ('domain', 'geblokkeerd.example');
+do $$
+declare
+  r record;
+  refused boolean;
+begin
+  for r in select * from (values
+    ('a1@example.org', 'Test Persoon', true), ('a2@example.org', 'TEST  de-Persoon', false), ('test.persoon9@example.org', 'X Y', true),
+    ('Weg@example.org', 'X Y', true), ('info@geblokkeerd.example', 'X Y', true), ('a3@example.org', 'Andere Student', false)
+  ) as t(mail, naam, expected) loop
+    refused := false;
+    begin
+      insert into auth.users (id, email, raw_user_meta_data) values (gen_random_uuid(), r.mail, jsonb_build_object('full_name', r.naam));
+    exception when raise_exception then refused := true;
+    end;
+    if refused is distinct from r.expected then raise exception 'blocked_signups: % / % gave %', r.mail, r.naam, refused; end if;
+  end loop;
+  if has_table_privilege('anon', 'public.blocked_signups', 'select') or has_table_privilege('authenticated', 'public.blocked_signups', 'select') then
+    raise exception 'blocked_signups is readable';
+  end if;
+end $$;
+rollback;

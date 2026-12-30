@@ -52,54 +52,18 @@ export const partTips: Record<PartId, { hard: string; traps: string[]; train: st
   },
 };
 
-export type PlanStep = { id: string; /** Last day of this step. */ until: string; when: string; title: string; text: string; todo: { id: string; text: string; href?: string }[] };
+export type PlanStep = { title: string; text: string; link?: { href: string; label: string } };
 
 const base = "/selectie-geneeskunde-leiden";
 
 /** From now to round 1 on 12 February and round 2 on 12 March 2027. */
+/** The approach in a sensible order; when and how much is up to the student. */
 export const plan: PlanStep[] = [
-  {
-    id: "p1", until: "2027-01-03", when: "Tot en met 3 januari", title: "Bepaal waar je staat",
-    text: "Je kunt pas gericht oefenen als je weet wat je al kunt. Maak daarom eerst een toets, ook al ken je de vraagvormen nog niet.",
-    todo: [
-      { id: "p1a", text: "Doe de halve toets in de toetsmodus. Bewaar je score als beginpunt", href: `${base}/toetsmodus` },
-      { id: "p1b", text: "Lees bij alle acht onderdelen de aanpak en maak één ronde op level 1", href: `${base}#capaciteitentest` },
-      { id: "p1c", text: "Kies een vast moment op de dag om te oefenen en zet het in je agenda" },
-      { id: "p1d", text: "Meld je aan in Studielink. Dat kan tot en met 15 januari" },
-    ],
-  },
-  {
-    id: "p2", until: "2027-01-31", when: "4 tot en met 31 januari", title: "Elke dag 200 vragen, level voor level",
-    text: "Vier onderdelen per dag, met 50 vragen per onderdeel. De dag erna zijn de andere vier aan de beurt. Zo maak je in vier weken alle rondes van alle levels. Reken op ongeveer anderhalf tot twee uur per dag, met het lezen van de uitleg erbij.",
-    todo: [
-      { id: "p2a", text: "Oefen elke dag je vier onderdelen, ook in het weekend. Mis je een dag, haal hem dan dezelfde week in" },
-      { id: "p2b", text: "Werk eerst nauwkeurig en dan snel. Ga pas een level omhoog als allebei lukt" },
-      { id: "p2c", text: "Doe elke zondag een toets en kijk of je inloopt op de andere oefenaars", href: `${base}/toetsmodus` },
-      { id: "p2d", text: "Maak elke dag één eigenschap van de studievaardighedentest. Dat kost tien minuten", href: `${base}/studievaardigheden` },
-      { id: "p2e", text: "Lever je routeverklaring in, en bij route A ook je cijfers. Dat kan tot en met 31 januari" },
-    ],
-  },
-  {
-    id: "p3", until: "2027-02-12", when: "1 tot en met 12 februari", title: "Train op toetstempo",
-    text: "Nu moet het onder druk lukken. Je maakt om de dag een hele toets in één keer, op een laptop en zonder telefoon in de buurt. Op de dagen ertussen werk je aan je zwakste onderdelen.",
-    todo: [
-      { id: "p3a", text: "Maak op 1, 3, 5, 7 en 9 februari een hele toets", href: `${base}/toetsmodus` },
-      { id: "p3b", text: "Doe op de andere dagen 100 vragen voor je twee zwakste onderdelen, op je hoogste level" },
-      { id: "p3c", text: "Vul de hele vragenlijst in en bekijk of je antwoorden bij elkaar passen", href: `${base}/studievaardigheden` },
-      { id: "p3d", text: "Lees de mail van de universiteit over tijd, plaats en wat je mee moet nemen" },
-      { id: "p3e", text: "Maak op 11 februari alleen een paar korte rondes om warm te blijven en slaap goed" },
-    ],
-  },
-  {
-    id: "w5", until: "2027-03-12", when: "13 februari tot en met 12 maart", title: "Bereid je voor op de onderwijsdag",
-    text: "De uitslag van ronde 1 komt eind februari. Wacht daar niet op: snel nieuwe stof leren kun je nu al oefenen.",
-    todo: [
-      { id: "w5a", text: "Doe onderwijsdag 1 in één keer, met aantekeningen op papier", href: `${base}/onderwijsdag/bloeddruk` },
-      { id: "w5b", text: "Kijk terug: welke vraag had je goed gehad met betere aantekeningen?" },
-      { id: "w5c", text: "Doe een week later onderwijsdag 2 met je verbeterde aanpak", href: `${base}/onderwijsdag/afweer` },
-      { id: "w5d", text: "Fris je kennis van biologie en scheikunde op. Dan kost nieuwe stof je minder moeite" },
-    ],
-  },
+  { title: "Maak eerst een halve toets", text: "Dan weet je hoe de test voelt en welke onderdelen je punten kosten. Je score is je beginpunt.", link: { href: `${base}/toetsmodus`, label: "Naar de toetsmodus" } },
+  { title: "Werk je door de levels", text: "Lees per onderdeel de aanpak en begin op level 1. Werk eerst nauwkeurig en daarna steeds sneller. Je zwakste onderdelen verdienen de meeste tijd.", link: { href: `${base}#capaciteitentest`, label: "Naar de onderdelen" } },
+  { title: "Oefen ook de studievaardighedentest", text: "Per eigenschap ben je een paar minuten bezig. Zo weet je wat de stellingen meten en passen je antwoorden bij elkaar.", link: { href: `${base}/studievaardigheden`, label: "Naar de stellingen" } },
+  { title: "Meet jezelf met anderen", text: "Maak regelmatig een hele toets en kijk of je stijgt ten opzichte van de andere oefenaars. Kom je op een onderdeel niet vooruit, ga daar dan terug naar de levels.", link: { href: `${base}/toetsmodus`, label: "Naar de toetsmodus" } },
+  { title: "Bereid je voor op de onderwijsdag", text: "Wacht niet op de uitslag van ronde 1. Snel nieuwe stof leren kun je nu al trainen.", link: { href: `${base}#onderwijsdag`, label: "Naar de oefendagen" } },
 ];
 
 export type Tip = { title: string; text: string };

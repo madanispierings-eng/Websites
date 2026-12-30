@@ -6,7 +6,7 @@ import { saveResult, saveRound } from "@/app/selectie-geneeskunde-leiden/actions
 import { Button } from "@/components/ui/button";
 import { getPart, isCorrect, makeSet, type PartId, type SelQuestion } from "@/lib/selectie";
 import { NEEDED, passMark, roundQuestions, ROUNDS, roundSize, stepName, STEPS, targetSeconds } from "@/lib/selectie/ladder";
-import { DAILY, inTime, nextRound, openStep, passed, stepState, todayCount, type RoundResult } from "@/lib/selectie/rounds";
+import { inTime, nextRound, openStep, passed, stepState, todayCount, type RoundResult } from "@/lib/selectie/rounds";
 import type { Standing } from "@/lib/selectie/server";
 import { cn } from "@/lib/utils";
 import { AccountGate } from "./account-gate";
@@ -115,10 +115,7 @@ function Ladder({ part, rounds, open, step, today, onStep, onStart }: { part: Pa
         </p>
         <p className="mt-4 text-sm font-medium text-navy">{now.done ? "Level gehaald" : `${now.good} van ${NEEDED} rondes gehaald`}, {now.played} van de {ROUNDS} rondes gemaakt</p>
         <div className="mt-6"><Button size="lg" onClick={onStart}>Start een ronde op level {step}</Button></div>
-        <div className="mt-8 lg:mt-auto lg:pt-8">
-          <p className="flex justify-between text-sm text-navy"><span className="font-medium">Vandaag</span><span className="tabular-nums">{done} van de {DAILY} vragen</span></p>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-sky-strong" aria-hidden="true"><div className="h-full rounded-full bg-blue" style={{ width: `${Math.min(100, (done / DAILY) * 100)}%` }} /></div>
-        </div>
+        {done ? <p className="mt-6 text-sm text-muted-ink">Vandaag heb je {done} vragen van dit onderdeel gemaakt.</p> : null}
       </div>
       <ol className="divide-y divide-line lg:border-l lg:border-line lg:pl-8">
         {Array.from({ length: STEPS }, (_, i) => i + 1).map((s) => {
@@ -199,7 +196,7 @@ function Round({ part, step, questions, two, onDone }: { part: PartId; step: num
 function RoundDone({ stage, rounds, today, onNext, onBack }: { stage: Extract<Stage, { name: "rondeklaar" }>; rounds: RoundResult[]; today: string; onNext: () => void; onBack: () => void }) {
   const { result: r, opened, questions, answers, saved } = stage;
   const size = questions.length, won = passed(r), accurate = r.correct >= passMark(r.part);
-  const left = DAILY - todayCount(r.part, rounds, today), st = stepState(r.part, r.step, rounds);
+  const made = todayCount(r.part, rounds, today), st = stepState(r.part, r.step, rounds);
   const text = opened ? `Level ${r.step + 1} is open: ${stepName(r.part, r.step + 1).toLowerCase()}.`
     : won ? (st.done ? "Ronde gehaald. Dit level zit er goed in." : `Ronde gehaald. Haal er nog ${NEEDED - st.good} op dit level, dan gaat het volgende open.`)
     : accurate ? "Je antwoorden kloppen. Nu het tempo nog: maak een nieuwe ronde op dit level en probeer sneller te kiezen."
@@ -213,7 +210,7 @@ function RoundDone({ stage, rounds, today, onNext, onBack }: { stage: Extract<St
         <div><dt className="text-sm text-muted-ink">Tijd per vraag</dt><dd className={cn("text-2xl font-semibold tabular-nums", inTime(r) ? "text-success-ink" : "text-danger")}>{nr(r.seconds / size)} s</dd><dd className="text-sm text-muted-ink">streef naar {nr(targetSeconds(r.part, r.step))} s</dd></div>
       </dl>
       <p className="mt-5 max-w-2xl leading-relaxed text-navy">{text}</p>
-      <p className="mt-2 text-sm text-muted-ink">{left > 0 ? `Nog ${left} vragen voor je ${DAILY} van vandaag.` : `Je hebt je ${DAILY} vragen van vandaag gehaald.`}</p>
+      <p className="mt-2 text-sm text-muted-ink">Vandaag heb je {made} vragen van dit onderdeel gemaakt.</p>
       {saved === false ? <p className="mt-2 text-sm text-danger" role="status">Deze ronde kon niet worden opgeslagen. Controleer je verbinding.</p> : null}
       <div className="mt-6 flex flex-wrap gap-3"><Button size="lg" onClick={onNext}>Volgende ronde</Button><Button size="lg" variant="outline" onClick={onBack}>Naar de levels</Button></div>
       <div className="mt-8 border-t border-line pt-6"><h3 className="mb-2 font-semibold text-navy">Bekijk je antwoorden</h3><ReviewList questions={questions} answers={answers} /></div>

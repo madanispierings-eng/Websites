@@ -138,7 +138,7 @@ export default async function HomePage() {
           <div className="max-w-2xl">
             <h2 id="selectie-titel" className="text-2xl font-bold tracking-[-0.02em] text-navy sm:text-3xl">Doe je mee aan de selectie in Leiden?</h2>
             <p className="mt-3 leading-relaxed text-navy/80">
-              Train elke dag gratis voor beide rondes: tien levels per onderdeel, een toetsmodus op tijd en uitleg bij elke vraag.
+              Oefen gratis voor beide rondes: tien levels per onderdeel, een toetsmodus op tijd en uitleg bij elke vraag.
             </p>
           </div>
           <Button asChild size="lg" className="h-12 px-6 text-[0.95rem] font-semibold">

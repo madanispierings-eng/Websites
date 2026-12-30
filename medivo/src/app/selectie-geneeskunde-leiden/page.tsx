@@ -3,16 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { FaqList } from "@/components/faq-list";
-import { PlanView } from "@/components/selectie/plan-view";
-import { TodayPanel } from "@/components/selectie/today-panel";
 import { TipList } from "@/components/selectie/tip-list";
 import { Button } from "@/components/ui/button";
 import { parts } from "@/lib/selectie";
 import { days } from "@/lib/selectie/dagen";
 import { amsterdamToday, dayLabel, daysBetween, selectionDates } from "@/lib/selectie/dates";
-import { dayTips, roundTwoTips } from "@/lib/selectie/gids";
-import { STEPS } from "@/lib/selectie/ladder";
-import { openStep, totalQuestions } from "@/lib/selectie/rounds";
+import { dayTips, plan, roundTwoTips } from "@/lib/selectie/gids";
+import { roundSize, STEPS } from "@/lib/selectie/ladder";
+import { openStep, streak, totalQuestions } from "@/lib/selectie/rounds";
 import { getRounds, getSelectionResults } from "@/lib/selectie/server";
 import { container } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -20,7 +18,7 @@ import { cn } from "@/lib/utils";
 const base = "/selectie-geneeskunde-leiden";
 export const metadata: Metadata = {
   title: "Selectie Geneeskunde Leiden: gratis voorbereiding",
-  description: "Bereid je gratis voor op de decentrale selectie Geneeskunde in Leiden: capaciteitentest, studievaardighedentest en onderwijsdag. Met weekplan, tien levels per onderdeel, toetsmodus en uitleg bij elke vraag.",
+  description: "Bereid je gratis voor op de decentrale selectie Geneeskunde in Leiden: capaciteitentest, studievaardighedentest en onderwijsdag. Met een duidelijke aanpak, tien levels per onderdeel, toetsmodus en uitleg bij elke vraag.",
   alternates: { canonical: base },
 };
 
@@ -52,6 +50,7 @@ export default async function SelectionPage() {
   const next = selectionDates.find((d) => d.date >= today);
   const wait = next ? daysBetween(today, next.date) : 0;
   const test = latest.get("proeftoets") ?? latest.get("halve-proeftoets");
+  const made = rounds.reduce((t, r) => t + roundSize(r.part), 0), inARow = streak(rounds, today);
   const jsonLd = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: faq.map((i) => ({ "@type": "Question", name: i.q, acceptedAnswer: { "@type": "Answer", text: i.a } })) };
 
   return (
@@ -62,14 +61,14 @@ export default async function SelectionPage() {
           <div>
             <h1 className="text-[2.1rem] font-bold leading-[1.1] tracking-[-0.03em] text-navy sm:text-5xl">Selectie Geneeskunde Leiden</h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-ink">
-              Een pittige selectie: ruim 1300 kandidaten voor 320 plaatsen. Train elke dag gratis, tot je sneller en nauwkeuriger bent dan de rest.
+              Een pittige selectie: ruim 1300 kandidaten voor 320 plaatsen. Oefen gratis en zo veel als je wilt, tot je sneller en nauwkeuriger bent dan de rest.
             </p>
             {next ? (
               <p className="mt-6 text-navy"><strong className="text-xl">{next.when ? "Binnenkort" : wait === 0 ? "Vandaag" : wait === 1 ? "Nog 1 dag" : `Nog ${wait} dagen`}</strong><span className="block text-muted-ink">{next.label}, {next.when?.toLowerCase() ?? dayLabel(next.date)}</span></p>
             ) : null}
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
               <Button asChild size="lg" className="h-12 px-6 text-[0.95rem] font-semibold"><Link href={`${base}/oefenen/${parts[0].id}`}>Begin met oefenen <ArrowRight aria-hidden="true" /></Link></Button>
-              <a href="#weekplan" className="font-semibold text-blue hover:underline">Bekijk het weekplan</a>
+              <a href="#aanpak" className="font-semibold text-blue hover:underline">Bekijk de aanpak</a>
             </div>
           </div>
           <Image src="/images/lumc.webp" alt="Het gebouw van het LUMC in Leiden" width={1600} height={1200} priority sizes="(min-width: 1024px) 40vw, 100vw" className="aspect-[4/3] w-full rounded-xl object-cover" />
@@ -96,17 +95,29 @@ export default async function SelectionPage() {
         </div>
       </section>
 
-      <section id="weekplan" className="scroll-mt-20 border-y border-line bg-sky" aria-labelledby="weekplan-t">
-        <div className={cn(container, "py-14 lg:py-20")}>
-          <h2 id="weekplan-t" className={h2}>Dit is een pittige selectie. Oefen elke dag</h2>
-          <div className="mb-8 mt-3 max-w-2xl space-y-3 leading-relaxed text-navy/90">
-            <p>In de eerste ronde viel in 2026 bijna twee derde van de kandidaten af. Je wordt vergeleken met anderen die ook graag arts willen worden, dus een beetje oefenen is niet genoeg.</p>
-            <p>Snelheid bouw je op door elke dag te trainen. Hoe vaker je een vraagvorm hebt gezien, hoe minder je erover hoeft na te denken. Die tijd houd je over voor de vragen waar anderen op vastlopen.</p>
+      <section id="aanpak" className="scroll-mt-20 border-y border-line bg-sky" aria-labelledby="aanpak-t">
+        <div className={cn(container, "grid gap-10 py-14 lg:grid-cols-2 lg:py-20")}>
+          <div className="max-w-xl">
+            <h2 id="aanpak-t" className={h2}>Begin minstens een maand van tevoren</h2>
+            <div className="mt-4 space-y-4 leading-relaxed text-navy/90">
+              <p><strong>In 2026 viel 63% van de kandidaten af in de eerste ronde.</strong> Driekwart van hen viel af op de capaciteitentest. Dit is dus een pittige selectie, waarin je het opneemt tegen anderen die net zo graag arts willen worden.</p>
+              <p>Snelheid bouw je niet op in een weekend. Wie een maand van tevoren begint en elke dag oefent, herkent de vraagvormen sneller en houdt tijd over voor de vragen waar anderen op vastlopen. Zo speel je je competitie weg.</p>
+              <p>Hoeveel je per dag doet, bepaal je zelf. Zorg vooral dat je zo veel mogelijk hebt geoefend voordat de testdag er is.</p>
+            </div>
+            {made ? <p className="mt-6 font-medium text-navy">Je hebt al {made} vragen geoefend{inARow > 1 ? `, ${inARow} dagen op rij` : ""}.</p> : null}
           </div>
-          <TodayPanel rounds={rounds} today={today} />
-          <h3 className="mb-4 mt-10 text-xl font-semibold text-navy">Van nu tot de onderwijsdag</h3>
-          <PlanView today={today} />
-          <p className="mt-5 max-w-2xl text-sm leading-relaxed text-navy/80">Begin je later? Doe dan alle acht onderdelen op één dag. Dat zijn 400 vragen per dag, en dan ben je na twee weken door alle levels heen.</p>
+          <ol className="space-y-6">
+            {plan.map((p, i) => (
+              <li key={p.title} className="grid grid-cols-[2rem_1fr] gap-4">
+                <span className="flex size-8 items-center justify-center rounded-full bg-blue text-sm font-semibold text-white" aria-hidden="true">{i + 1}</span>
+                <div>
+                  <h3 className="pt-0.5 text-lg font-semibold text-navy">{p.title}</h3>
+                  <p className="mt-1 leading-relaxed text-navy/90">{p.text}</p>
+                  {p.link ? <Link href={p.link.href} className="mt-1.5 inline-block font-semibold text-blue hover:underline">{p.link.label}</Link> : null}
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 

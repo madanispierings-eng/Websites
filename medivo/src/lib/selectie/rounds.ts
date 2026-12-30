@@ -5,9 +5,6 @@ import type { PartId } from "./types";
 /** One finished practice round; `seconds` counts the answering only, not the reading of the explanation. */
 export type RoundResult = { part: PartId; step: number; round: number; correct: number; seconds: number; at: string };
 
-/** Questions per part on a practice day. */
-export const DAILY = 50;
-
 export const inTime = (r: RoundResult) => r.seconds <= targetSeconds(r.part, r.step) * roundSize(r.part);
 export const passed = (r: RoundResult) => r.correct >= passMark(r.part) && inTime(r);
 const flawless = (r: RoundResult) => r.correct === roundSize(r.part) && inTime(r);
@@ -49,9 +46,4 @@ export function streak(all: RoundResult[], today: string) {
   return n;
 }
 
-/** Four parts one day, the other four the next, so every part returns within two days. */
-export function partsOfDay(today: string) {
-  const odd = Math.round(Date.parse(`${today}T00:00:00Z`) / 86400000) % 2;
-  return parts.filter((_, i) => i % 2 === odd);
-}
 export const totalQuestions = parts.reduce((t, p) => t + STEPS * ROUNDS * roundSize(p.id), 0);

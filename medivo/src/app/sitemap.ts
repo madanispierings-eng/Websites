@@ -11,7 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages = ["", "/vakken", "/over-ons", "/veelgestelde-vragen", "/contact", "/voorwaarden", "/privacy", "/disclaimer"];
   return [
     ...(selectionOpen ? [{ url: `${siteUrl}${selection}`, changeFrequency: "weekly" as const, priority: 0.9 },
-    ...[...parts.map((p) => `/oefenen/${p.id}`), "/toetsmodus", "/studievaardigheden", ...days.map((d) => `/onderwijsdag/${d.id}`)]
+    ...[...parts.flatMap((p) => [`/oefenen/${p.id}`, `/oefenen/${p.id}/theorie`]), "/toetsmodus", "/studievaardigheden", ...days.map((d) => `/onderwijsdag/${d.id}`)]
       .map((p) => ({ url: `${siteUrl}${selection}${p}`, changeFrequency: "monthly" as const, priority: 0.6 }))] : []),
     ...pages.map((p) => ({ url: `${siteUrl}${p}`, changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.7 })),
     // Public course pages only; summaries and practice are premium and kept out of the index.

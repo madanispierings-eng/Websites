@@ -261,7 +261,7 @@ function chiralFigure(rng: Rng, level: Level, kinds: number[] = [0, 1, 2]): Stro
   }
 }
 
-const drawStrokes = (s: Stroke[], a: number, flip: boolean): Figure =>
+export const drawStrokes = (s: Stroke[], a: number, flip: boolean): Figure =>
   fig(s.map((x) => ({ d: line(move(x.ps.map(([u, v]) => rot([flip ? -u : u, v], a)), 50, 50), x.close) })));
 
 /** Kinds: 0 a folded line, 1 shapes on a line, 2 a closed shape with a pointer. */

@@ -1,51 +1,43 @@
 import type { PartId } from "./types";
 
 /** Guidance per part: what makes it hard, what goes wrong and how to train it. Our own advice, not NOA's. */
-export const partTips: Record<PartId, { hard: string; traps: string[]; train: string; pace: string }> = {
+export const partTips: Record<PartId, { traps: string[]; train: string; pace: string }> = {
   rekenvaardigheid: {
-    hard: "De sommen zelf zijn basisschool- en onderbouwstof. Het lastige is dat je ze zonder rekenmachine en onder tijdsdruk maakt. Veel vwo'ers zijn het hoofdrekenen met breuken en decimalen kwijt.",
     traps: ["De komma staat één plaats verkeerd. Schat daarom altijd eerst de grootte.", "Je rekent vooruit terwijl het lege vakje vooraan staat.", "Je telt bij breuken de noemers bij elkaar op."],
     train: "Herhaal eerst de tafels tot 15 en de breuken 1/2 tot en met 1/9 als decimaal getal. Reken daarnaast in het dagelijks leven zo veel mogelijk uit je hoofd, bijvoorbeeld in de winkel.",
     pace: "Je hebt ongeveer 28 seconden per som. Duurt een som langer dan een minuut, kies dan het antwoord dat bij je schatting past, zet er een ster bij en ga door.",
   },
   componenten: {
-    hard: "Je moet stukken in gedachten draaien. Bijna iedereen vindt dit in het begin traag gaan, en bijna iedereen wordt er met oefenen sneller in.",
     traps: ["Je zoekt één goed figuur en vergeet dat het er twee zijn.", "Je klapt een stuk om. Draaien mag, spiegelen niet.", "Je kijkt naar de buitenvorm. Die is vaak bij alle zes gelijk. De snijlijnen maken het verschil."],
     train: "Begin zonder tijd en benoem hardop welk stuk je zoekt. Lukt dat, probeer dan alleen nog weg te strepen: vier figuren uitsluiten gaat vaak sneller dan er twee bewijzen.",
     pace: "Je hebt ongeveer 32 seconden per vraag. Kijk eerst naar het meest opvallende stuk; daarmee vallen meestal twee of drie figuren meteen af.",
   },
   woordrelaties: {
-    hard: "Je woordenschat bepaalt veel, en die bouw je niet in een week op. Wel kun je leren om de vier woorden in een vaste volgorde te vergelijken.",
     traps: ["Je kiest twee woorden over hetzelfde onderwerp, zoals ‘dokter’ en ‘ziek’. Dat is geen gelijke of tegengestelde betekenis.", "Je zoekt alleen naar gelijke woorden en mist een tegenstelling.", "Je kijkt naar de hoofdbetekenis, terwijl een woord ook een tweede betekenis heeft."],
     train: "Schrijf elk woord dat je niet kende op met een synoniem en een tegenstelling. Lees daarnaast dagelijks een langer artikel uit een kwaliteitskrant.",
     pace: "Je hebt ongeveer 15 seconden per vraag. Je weet het of je weet het niet: langer nadenken levert hier weinig op.",
   },
   cijferreeksen: {
-    hard: "Je weet vooraf niet welk soort regel het is. Wie steeds dezelfde controles in dezelfde volgorde doet, verliest de minste tijd.",
     traps: ["Je vindt een regel die voor drie getallen klopt en controleert de rest niet.", "Je mist dat er twee reeksen door elkaar lopen.", "Je maakt een rekenfout in de verschillen en zoekt daarna een regel die niet bestaat."],
     train: "Leer deze volgorde: gelijke verschillen, verschillen die groeien, vermenigvuldigen, twee bewerkingen om en om, twee reeksen door elkaar, som van de vorige twee, kwadraten.",
     pace: "Je hebt ongeveer 36 seconden per reeks. Zie je na 45 seconden niets, sla de reeks dan over met een ster. Later zie je de regel soms ineens wel.",
   },
   controleren: {
-    hard: "Het is niet moeilijk, maar de tijd is erg kort. Hier wint wie rustig en in een vast ritme werkt.",
     traps: ["Je gaat zo snel dat je verwisselde tekens mist.", "Je twijfelt en kijkt elke rij twee keer na.", "Je concentratie zakt halverwege, omdat het saai is."],
     train: "Oefen kort en vaak: elke dag twee rondes werken beter dan een halfuur achter elkaar. Lees de tekens in groepjes, zoals een telefoonnummer.",
     pace: "Je hebt ongeveer 3 seconden per rij. Bijna niemand krijgt alles af. Kijk dus naar je aantal goede antwoorden en niet naar hoeveel je hebt gemist.",
   },
   spiegelbeelden: {
-    hard: "Een gedraaid figuur en een gespiegeld figuur lijken sterk op elkaar. Met een vaste looprichting hoef je niet het hele figuur te onthouden.",
     traps: ["Je draait het hele figuur in je hoofd. Eén herkenbaar stuk volgen is genoeg.", "Je kiest er één te veel, omdat de stand ongewoon is.", "Je stopt na het eerste gespiegelde figuur."],
     train: "Teken in het begin de route op kladpapier: lang stuk, dan links, dan rechts. Na een paar dagen doe je dit in je hoofd.",
     pace: "Je hebt ongeveer 30 seconden per vraag. Je weet dat er precies twee gespiegeld zijn. Heb je er twee, controleer de rest dan niet meer.",
   },
   woordanalogieen: {
-    hard: "De woorden zijn meestal bekend. Het gaat om het precieze verband tussen het eerste paar.",
     traps: ["Je kiest een woord dat bij het onderwerp past, maar niet bij het verband.", "Je draait het verband om.", "Je zin is te algemeen: ‘hoort bij’ past op bijna elke optie."],
     train: "Maak bij elke oefenvraag de zin hardop. Let op veelvoorkomende verbanden: deel en geheel, tegenstelling, gereedschap en taak, sterker en zwakker, dier en jong, beroep en werkplek.",
     pace: "Je hebt ongeveer 20 seconden per vraag. Passen er twee opties, maak je zin dan één keer preciezer en kies.",
   },
   exclusie: {
-    hard: "Er zijn altijd toevallige verschillen tussen de figuren. Je zoekt de ene regel die voor vier figuren geldt.",
     traps: ["Je bedenkt een regel over één figuur, zoals ‘dit is de enige met een zeshoek’. Zoek een regel die de andere vier verbindt.", "Je blijft hangen bij vorm, terwijl het om plaats of aantal gaat.", "Je vergeet te kijken naar spiegeling."],
     train: "Loop bij elke vraag dezelfde lijst af: aantal, grootte, vorm, binnen of buiten, plaats, zwart en wit, hoeken, draairichting, snijpunten, spiegeling.",
     pace: "Je hebt ongeveer 28 seconden per vraag. Zie je na 40 seconden geen regel, kies dan wat het meest opvalt en ga door.",
@@ -56,13 +48,13 @@ export type PlanStep = { title: string; text: string; link?: { href: string; lab
 
 const base = "/selectie-geneeskunde-leiden";
 
-/** From now to round 1 on 12 February and round 2 on 12 March 2027. */
 /** The approach in a sensible order; when and how much is up to the student. */
 export const plan: PlanStep[] = [
-  { title: "Maak eerst een halve toets", text: "Dan weet je hoe de test voelt en welke onderdelen je punten kosten. Je score is je beginpunt.", link: { href: `${base}/toetsmodus`, label: "Naar de toetsmodus" } },
-  { title: "Werk je door de levels", text: "Lees per onderdeel de aanpak en begin op level 1. Werk eerst nauwkeurig en daarna steeds sneller. Je zwakste onderdelen verdienen de meeste tijd.", link: { href: `${base}#capaciteitentest`, label: "Naar de onderdelen" } },
+  { title: "Kies één onderdeel en leer de theorie", text: "Je leest hoe de vragen werken, hoe je ze het beste aanpakt en welke trucjes er zijn. Pas als je de methode kent, heeft oefenen zin.", link: { href: `${base}#capaciteitentest`, label: "Kies een onderdeel" } },
+  { title: "Begin op level 1 en werk omhoog", text: "De eerste levels zijn makkelijk. Zo leer je de methode foutloos gebruiken. Daarna word je per level sneller en worden de vragen moeilijker." },
+  { title: "Doe hetzelfde met de andere onderdelen", text: "Alle acht komen op de test. Je zwakste onderdelen verdienen de meeste tijd, want daar win je het snelst punten." },
   { title: "Oefen ook de studievaardighedentest", text: "Per eigenschap ben je een paar minuten bezig. Zo weet je wat de stellingen meten en passen je antwoorden bij elkaar.", link: { href: `${base}/studievaardigheden`, label: "Naar de stellingen" } },
-  { title: "Meet jezelf met anderen", text: "Maak regelmatig een hele toets en kijk of je stijgt ten opzichte van de andere oefenaars. Kom je op een onderdeel niet vooruit, ga daar dan terug naar de levels.", link: { href: `${base}/toetsmodus`, label: "Naar de toetsmodus" } },
+  { title: "Test jezelf als je de onderdelen kent", text: "Maak dan pas een toets op tijd. Je ziet hoe je scoort tegenover andere oefenaars en aan welke onderdelen je nog moet werken.", link: { href: `${base}/toetsmodus`, label: "Naar de toetsmodus" } },
   { title: "Bereid je voor op de onderwijsdag", text: "Wacht niet op de uitslag van ronde 1. Snel nieuwe stof leren kun je nu al trainen.", link: { href: `${base}#onderwijsdag`, label: "Naar de oefendagen" } },
 ];
 

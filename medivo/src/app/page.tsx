@@ -5,6 +5,7 @@ import { CourseCard } from "@/components/course-card";
 import { FaqList } from "@/components/faq-list";
 import { HeroReviews } from "@/components/hero-reviews";
 import { Reveal } from "@/components/reveal";
+import { SelectionTeaser } from "@/components/selectie/home-teaser";
 import { Button } from "@/components/ui/button";
 import { getCourses } from "@/lib/data/catalog";
 import { getPublishedReviews } from "@/lib/data/reviews";
@@ -50,6 +51,7 @@ const structuredData = {
 export default async function HomePage() {
   const [courses, published, viewer] = await Promise.all([getCourses(), getPublishedReviews(), getViewer()]);
   const approved = published.map((r) => ({ text: r.body, who: `${r.displayName ?? "Student Geneeskunde"} · ${r.courseTitle}` }));
+  const showSelection = selectionOpen || viewer?.role === "admin";
   const years = [1, 2, 3].map((y) => ({ year: y, courses: courses.filter((c) => c.studyYear === y) }));
 
   return (
@@ -97,16 +99,26 @@ export default async function HomePage() {
                   </li>
                 ))}
               </ul>
-              <Button asChild size="lg" className="mt-8 h-12 px-6 text-[0.95rem] font-semibold">
-                <Link href="/vakken">
-                  Bekijk alle vakken <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Button asChild size="lg" className="h-12 px-6 text-[0.95rem] font-semibold">
+                  <Link href="/vakken">
+                    Bekijk alle vakken <ArrowRight aria-hidden="true" />
+                  </Link>
+                </Button>
+                {showSelection ? (
+                  <Button asChild size="lg" variant="outline" className="h-12 border-navy/25 bg-white px-6 text-[0.95rem] font-semibold text-navy">
+                    <Link href={selectionPath}>Oefen voor de selectie</Link>
+                  </Button>
+                ) : null}
+              </div>
               <HeroReviews approved={approved} />
             </Reveal>
           </div>
         </div>
       </section>
+
+      {/* Free preparation for the selection */}
+      {showSelection ? <SelectionTeaser /> : null}
 
       {/* Courses by year */}
       <section className={cn(container, "py-16 lg:py-24")} aria-labelledby="vakken-titel">
@@ -132,21 +144,6 @@ export default async function HomePage() {
           </div>
         ))}
       </section>
-
-      {/* Free preparation for the selection */}
-      {selectionOpen || viewer?.role === "admin" ? <section className="border-t border-line bg-sky" aria-labelledby="selectie-titel">
-        <div className={cn(container, "flex flex-col items-start justify-between gap-6 py-12 lg:flex-row lg:items-center lg:py-14")}>
-          <div className="max-w-2xl">
-            <h2 id="selectie-titel" className="text-2xl font-bold tracking-[-0.02em] text-navy sm:text-3xl">Doe je mee aan de selectie in Leiden?</h2>
-            <p className="mt-3 leading-relaxed text-navy/80">
-              Oefen gratis voor beide rondes: tien levels per onderdeel, een toetsmodus op tijd en uitleg bij elke vraag.
-            </p>
-          </div>
-          <Button asChild size="lg" className="h-12 px-6 text-[0.95rem] font-semibold">
-            <Link href={selectionPath}>Start je voorbereiding <ArrowRight aria-hidden="true" /></Link>
-          </Button>
-        </div>
-      </section> : null}
 
       {/* FAQ */}
       <section className="border-t border-line bg-white" aria-labelledby="faq-titel">

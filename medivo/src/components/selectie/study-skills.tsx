@@ -10,7 +10,7 @@ import { QuestionForms } from "./question-forms";
 import { clock, readLocal, useTimer, writeLocal } from "./use-timer";
 
 type Tab = "vormen" | "leren" | "situaties" | "lijst";
-const tabs: { id: Tab; label: string }[] = [{ id: "vormen", label: "Vraagvormen" }, { id: "leren", label: "De tien schalen" }, { id: "lijst", label: "Oefentest" }, { id: "situaties", label: "Situaties" }];
+const tabs: { id: Tab; label: string }[] = [{ id: "vormen", label: "Vraagvormen" }, { id: "leren", label: "Tien schalen" }, { id: "lijst", label: "Oefentest" }, { id: "situaties", label: "Situaties" }];
 const key = "medivo-selectie-vragenlijst";
 const FREE: ScaleId = "discipline";
 
@@ -18,8 +18,8 @@ export function StudySkills({ signedIn, next }: { signedIn: boolean; next: strin
   const [tab, setTab] = useState<Tab>("vormen");
   return (
     <div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Manier van oefenen">
-        {tabs.map((t) => <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => setTab(t.id)} className={cn("rounded-md border px-4 py-2.5 text-sm font-semibold", tab === t.id ? "border-navy bg-navy text-white" : "border-line bg-white text-navy hover:border-accent-blue/60")}>{t.label}</button>)}
+      <div className="flex gap-4 overflow-x-auto border-b border-line sm:gap-8" role="group" aria-label="Manier van oefenen">
+        {tabs.map((t) => <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => setTab(t.id)} className={cn("shrink-0 border-b-2 py-3 text-sm font-semibold transition-colors sm:text-base", tab === t.id ? "border-blue text-navy" : "border-transparent text-muted-ink hover:text-navy")}>{t.label}</button>)}
       </div>
       <div className="mt-5">
         {tab === "vormen" ? <QuestionForms onDone={() => setTab("lijst")} /> : tab === "leren" ? <ScaleTraining signedIn={signedIn} next={next} />
@@ -196,7 +196,7 @@ function Running({ list, answers, onAnswer, onDone }: { list: Statement[]; answe
     <div ref={top} className="scroll-mt-24 rounded-xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-8">
       <div className="flex items-baseline justify-between text-sm text-muted-ink"><p className="tabular-nums">Scherm {page + 1} van {pages}</p><p role="timer" className={cn("text-lg font-semibold tabular-nums text-navy", left <= 60 && "text-danger")}><span className="sr-only">Tijd over: </span>{clock(left)}</p></div>
       <div className="mt-3 h-1.5 rounded-full bg-sky" aria-hidden="true"><div className="h-full rounded-full bg-accent-blue" style={{ width: `${(Object.keys(answers).length / list.length) * 100}%` }} /></div>
-      {left === 0 ? <p className="mt-5 rounded-lg bg-warn-soft p-4 leading-relaxed text-navy" role="status">De 15 minuten zijn om. Maak de test rustig af, en probeer het de volgende keer iets sneller.</p> : null}
+      {left === 0 ? <p className="mt-5 rounded-lg bg-canvas p-4 leading-relaxed text-navy" role="status">De 15 minuten zijn om. Maak de test rustig af, en probeer het de volgende keer iets sneller.</p> : null}
       <p className="mt-6 font-medium text-muted-ink">In hoeverre ben je het eens met deze stellingen?</p>
       <ol className="mt-5 space-y-8">{shown.map((s, i) => <li key={s.id}><p className="mb-3 text-lg font-medium text-navy">{page * PAGE + i + 1}. {s.text}</p><AnswerScale name={`lijst-${s.id}`} value={answers[s.id]} onChange={(v) => onAnswer(s.id, v)} /></li>)}</ol>
       <div className="mt-8 flex items-center justify-between gap-3">
@@ -216,7 +216,7 @@ function Profile({ answers, onAgain }: { answers: Record<string, number>; onAgai
     <section aria-label="Je profiel" className="rounded-xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-8">
       <h2 className="text-2xl font-semibold text-navy">{off.length ? `${off.length} van de ${total} paren spreken elkaar tegen` : "Je antwoorden passen bij elkaar"}</h2>
       <p className="mt-2 max-w-2xl leading-relaxed text-navy">{off.length ? "Bij deze stellingen gaf je twee antwoorden die niet samengaan. Volgens Leiden leidt tegenspraak tot een lagere score. Lees ze nog eens. Vaak is een omgekeerde stelling te snel gelezen, of koos je de ene keer wat je doet en de andere keer wat goed klinkt." : `Bij alle ${total} paren die hetzelfde vragen, gaf je antwoorden die kloppen met elkaar.`}</p>
-      {off.length ? <ul className="mt-4 space-y-3">{off.map(([a, b]) => <li key={a.id} className="rounded-lg bg-warn-soft p-4 leading-relaxed text-navy">{[a, b].map((s) => <p key={s.id}>{s.text} <strong>{answerLabels[answers[s.id] - 1]}</strong></p>)}</li>)}</ul> : null}
+      {off.length ? <ul className="mt-4 space-y-3">{off.map(([a, b]) => <li key={a.id} className="rounded-lg bg-canvas p-4 leading-relaxed text-navy">{[a, b].map((s) => <p key={s.id}>{s.text} <strong>{answerLabels[answers[s.id] - 1]}</strong></p>)}</li>)}</ul> : null}
       {middle >= 30 ? <p className="mt-4 max-w-2xl leading-relaxed text-navy">Je koos {middle} keer het midden. Dat mag, maar vaak weet je bij doorlezen wel welke kant het meest bij je past.</p> : null}
       <h2 className="mt-10 border-t border-line pt-8 text-2xl font-semibold text-navy">Je profiel</h2>
       <p className="mt-2 max-w-2xl leading-relaxed text-muted-ink">Dit is het gemiddelde van je antwoorden per eigenschap. NOA vergelijkt je met een grote groep anderen. Dat kunnen wij niet, dus zie dit als een indruk en niet als een score.</p>

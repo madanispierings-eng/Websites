@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { FaqList } from "@/components/faq-list";
+import { AccountNote } from "@/components/selectie/account-note";
 import { NoteGuide } from "@/components/selectie/note-guide";
 import { SampleQuestions } from "@/components/selectie/sample-questions";
 import { TipList } from "@/components/selectie/tip-list";
@@ -14,6 +15,7 @@ import { roundSize, STEPS } from "@/lib/selectie/ladder";
 import { openStep, streak, totalQuestions } from "@/lib/selectie/rounds";
 import { getRounds, getSelectionResults } from "@/lib/selectie/server";
 import { container } from "@/lib/site";
+import { getViewer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
 const base = "/selectie-geneeskunde-leiden";
@@ -37,7 +39,7 @@ const faq = [
   { q: "Kun je oefenen voor de decentrale selectie Geneeskunde in Leiden?", a: "Ja, vooral voor de capaciteitentest in ronde 1. Je kunt alle acht vraagvormen oefenen en leren om sneller te werken. Bij de studievaardighedentest kun je wennen aan de vraagvorm, maar een trucje bestaat niet. De onderwerpen van de colleges in ronde 2 zijn vooraf niet bekend, maar je kunt wel oefenen hoe je op één dag veel leert." },
   { q: "Wanneer is de selectie Geneeskunde Leiden in 2027?", a: "Aanmelden in Studielink kan tot en met 15 januari 2027. Ronde 1 met de tests is op 12 februari 2027 en ronde 2, de onderwijsdag, op 12 maart 2027. Je rangnummer krijg je op 15 april 2027." },
   { q: "Kun je de studievaardighedentest oefenen?", a: "De vraagvorm wel, de antwoorden niet. Je kunt leren om omgekeerde stellingen en ontkenningen goed te lezen en om vlot te antwoorden. Een winnende strategie bestaat niet. Volgens Leiden leidt strategisch antwoorden tot tegenspraak, en dat kan je score verlagen." },
-  { q: "Is dit echt gratis?", a: "Ja. Je eerste ronde doe je zonder account. Daarna maak je een gratis account, zodat we je voortgang kunnen bewaren. Je betaalt niets." },
+  { q: "Is dit echt gratis?", a: "Ja. Level 1 van elk onderdeel doe je zonder account. Voor de andere levels en de toetsen maak je een gratis account. Dan slaan we ook je voortgang op. Je betaalt niets." },
   { q: "Zijn dit de echte vragen?", a: "Nee. De echte vragen zijn geheim. We hebben alle vragen zelf gemaakt in de vorm die NOA, de maker van de test, op zijn eigen site laat zien." },
   { q: "Heeft oefenen wel zin?", a: "Je leert de vraagvormen en je tempo kennen, zodat je op de dag zelf geen tijd verliest aan uitzoeken wat de bedoeling is. Hoeveel punten dat oplevert, verschilt per persoon. Een plaats kunnen we niet beloven." },
   { q: "Wat is het verschil tussen route A en route B?", a: "Route A is voor kandidaten die in mei 2027 voor het eerst een volledig vwo-examen doen. Bij hen tellen de cijfers van 5 vwo mee voor het rangnummer. Alle andere kandidaten vallen onder route B. Bij hen telt de score op de capaciteitentest mee." },
@@ -48,7 +50,7 @@ const faq = [
 const h2 = "text-2xl font-bold tracking-[-0.02em] text-navy sm:text-3xl";
 
 export default async function SelectionPage() {
-  const [results, rounds] = await Promise.all([getSelectionResults(), getRounds()]);
+  const [viewer, results, rounds] = await Promise.all([getViewer(), getSelectionResults(), getRounds()]);
   const latest = new Map<string, (typeof results)[number]>();
   for (const r of results) if (!latest.has(r.kind)) latest.set(r.kind, r);
   const today = amsterdamToday();
@@ -75,6 +77,7 @@ export default async function SelectionPage() {
               <Button asChild size="lg" className="h-12 px-6 text-[0.95rem] font-semibold"><Link href="#capaciteitentest">Kies een onderdeel <ArrowRight aria-hidden="true" /></Link></Button>
               <a href="#aanpak" className="font-semibold text-blue hover:underline">Bekijk de aanpak</a>
             </div>
+            {viewer ? null : <p className="mt-5 max-w-xl leading-relaxed text-navy">Level 1 doe je zonder account. Met een <Link href={`/registreren?volgende=${encodeURIComponent(base)}`} className="font-semibold text-blue hover:underline">gratis account</Link> slaan we je voortgang op en kun je alle levels maken.</p>}
           </div>
           <Image src="/images/lumc.webp" alt="Het gebouw van het LUMC in Leiden" width={1600} height={1200} priority sizes="(min-width: 1024px) 40vw, 100vw" className="aspect-[4/3] w-full rounded-xl object-cover" />
         </div>
@@ -135,6 +138,7 @@ export default async function SelectionPage() {
       <section id="capaciteitentest" className={cn(container, "scroll-mt-20 py-14 lg:py-20")} aria-labelledby="cap-t">
         <h2 id="cap-t" className={h2}>Ronde 1: de capaciteitentest</h2>
         <p className="mt-3 max-w-2xl leading-relaxed text-muted-ink">Acht onderdelen met elk tien levels, samen ruim {Math.floor(totalQuestions / 500) * 500} vragen. Bij elk onderdeel lees je eerst de theorie met trucjes. Daarna begin je op het makkelijkste level. Een level hoger kom je pas als je genoeg goed hebt én snel genoeg bent.</p>
+        {viewer ? null : <AccountNote className="mt-8" next={`${base}#capaciteitentest`} text="Level 1 van elk onderdeel oefen je zonder account. Met een gratis account slaan we je voortgang op en kun je alle tien de levels en de toetsen maken." />}
         <ul className="mt-8 grid gap-x-10 md:grid-cols-2">
           {parts.map((p) => {
             const r = latest.get(`onderdeel:${p.id}`);

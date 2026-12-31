@@ -53,7 +53,7 @@ export const plan: PlanStep[] = [
   { title: "Kies één onderdeel en leer de theorie", text: "Je leest hoe de vragen werken, hoe je ze het beste aanpakt en welke trucjes er zijn. Pas als je de methode kent, heeft oefenen zin.", link: { href: `${base}#capaciteitentest`, label: "Kies een onderdeel" } },
   { title: "Begin op level 1 en werk omhoog", text: "De eerste levels zijn makkelijk. Zo leer je de methode foutloos gebruiken. Daarna word je per level sneller en worden de vragen moeilijker." },
   { title: "Doe hetzelfde met de andere onderdelen", text: "Alle acht komen op de test. Je zwakste onderdelen verdienen de meeste tijd, want daar win je het snelst punten." },
-  { title: "Oefen ook de studievaardighedentest", text: "Per eigenschap ben je een paar minuten bezig. Zo weet je wat de stellingen meten en passen je antwoorden bij elkaar.", link: { href: `${base}/studievaardigheden`, label: "Naar de stellingen" } },
+  { title: "Oefen ook de studievaardighedentest", text: "Lees eerst wat de tien schalen meten. Doe daarna de oefentest van 15 minuten en kijk waar je jezelf tegenspreekt.", link: { href: `${base}/studievaardigheden`, label: "Naar de oefentest" } },
   { title: "Test jezelf als je de onderdelen kent", text: "Maak dan pas een toets op tijd. Je ziet hoe je scoort tegenover andere oefenaars en aan welke onderdelen je nog moet werken.", link: { href: `${base}/toetsmodus`, label: "Naar de toetsmodus" } },
   { title: "Bereid je voor op de onderwijsdag", text: "Welke onderwerpen er komen, weet niemand. Hoe je snel leert van een college kun je wel oefenen, bijvoorbeeld met een korte lesvideo over iets wat je nog niet kent.", link: { href: `${base}#onderwijsdag`, label: "Zo leer je van een college" } },
 ];
@@ -71,11 +71,11 @@ export const dayTips: Tip[] = [
 ];
 
 export const studyTips: Tip[] = [
-  { title: "Weet wat er wordt gemeten", text: "Je krijgt stellingen over jezelf als student. Elke stelling hoort bij een van tien eigenschappen. Als je die herkent, begrijp je waarom een vraag wordt gesteld." },
+  { title: "Weet wat er wordt gemeten", text: "Waarschijnlijk krijg je stellingen over jezelf als student. Elke stelling hoort bij een van tien eigenschappen. Als je die herkent, begrijp je waarom een vraag wordt gesteld." },
   { title: "Let op omgekeerde stellingen", text: "‘Ik begin op tijd’ en ‘Ik begin pas op het laatst’ meten hetzelfde, maar andersom. Lees elke stelling helemaal, zeker als er ‘niet’, ‘weinig’ of ‘pas’ in staat." },
   { title: "Antwoord consequent", text: "Volgens Leiden leidt strategisch antwoorden tot tegenspraak, en tegenspraak tot een lagere score. Een beeld van jezelf dat klopt, houd je de hele lijst makkelijk vol." },
   { title: "Denk aan gedrag op je beste gewone dagen", text: "Veel kandidaten zijn te streng voor zichzelf. Denk niet aan die ene mislukte week, maar aan hoe je meestal studeert." },
-  { title: "Wees duidelijk waar je zeker bent", text: "Overal ‘soms wel, soms niet’ geeft een vaag beeld en gemiddelde scores. Herken je jezelf echt in een stelling, kies dan ook een duidelijk antwoord." },
+  { title: "Wees duidelijk waar je zeker bent", text: "Overal ‘niet eens, niet oneens’ geeft een vaag beeld en gemiddelde scores. Herken je jezelf echt in een stelling, kies dan ook een duidelijk antwoord." },
   { title: "Verander liever je gedrag dan je antwoord", text: "Scoor je laag op zelfdiscipline? Dan heb je nog weken om echt met een planning te werken. Daarna is het hoge antwoord gewoon waar." },
 ];
 

@@ -3,18 +3,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Rng } from "@/lib/selectie/rng";
-import { answerLabels, contradictions, getScale, points, profile, scales, situations, statements, verdict, type Scale, type ScaleId, type Statement } from "@/lib/selectie/studie";
+import { answerLabels, contradictions, getScale, hardSituations, mixedStatements, points, profile, scales, situations, statements, verdict, type Scale, type ScaleId, type Statement } from "@/lib/selectie/studie";
 import { cn } from "@/lib/utils";
 import { AccountGate } from "./account-gate";
-import { readLocal, writeLocal } from "./use-timer";
+import { clock, readLocal, useTimer, writeLocal } from "./use-timer";
 
 type Tab = "leren" | "situaties" | "lijst";
-const tabs: { id: Tab; label: string }[] = [{ id: "leren", label: "Per eigenschap" }, { id: "situaties", label: "Situaties" }, { id: "lijst", label: "Hele vragenlijst" }];
+const tabs: { id: Tab; label: string }[] = [{ id: "lijst", label: "Oefentest" }, { id: "situaties", label: "Situaties" }, { id: "leren", label: "Uitleg per eigenschap" }];
 const key = "medivo-selectie-vragenlijst";
 const FREE: ScaleId = "discipline";
 
 export function StudySkills({ signedIn, next }: { signedIn: boolean; next: string }) {
-  const [tab, setTab] = useState<Tab>("leren");
+  const [tab, setTab] = useState<Tab>(signedIn ? "lijst" : "leren");
   return (
     <div>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Manier van oefenen">
@@ -22,7 +22,7 @@ export function StudySkills({ signedIn, next }: { signedIn: boolean; next: strin
       </div>
       <div className="mt-5">
         {tab === "leren" ? <ScaleTraining signedIn={signedIn} next={next} />
-          : !signedIn ? <AccountGate next={next} title="Maak een gratis account om verder te gaan" text="De stellingen over zelfdiscipline kun je zonder account oefenen. Met een gratis account open je ook de andere negen eigenschappen, de situaties en de hele vragenlijst. Je antwoorden blijven op je eigen apparaat." />
+          : !signedIn ? <AccountGate next={next} title="Maak een gratis account om verder te gaan" text="De stellingen over zelfdiscipline kun je zonder account oefenen. Met een gratis account open je ook de andere negen eigenschappen, de situaties en de oefentest op tijd. Je antwoorden blijven op je eigen apparaat." />
           : tab === "situaties" ? <Situations /> : <Questionnaire />}
       </div>
     </div>
@@ -32,7 +32,7 @@ export function StudySkills({ signedIn, next }: { signedIn: boolean; next: strin
 function AnswerScale({ value, onChange, name }: { value?: number; onChange?: (v: number) => void; name: string }) {
   return (
     <fieldset disabled={!onChange} className="grid gap-2 sm:grid-cols-5">
-      <legend className="sr-only">In hoeverre past dit bij jou?</legend>
+      <legend className="sr-only">In hoeverre ben je het hiermee eens?</legend>
       {answerLabels.map((label, i) => (
         <label key={label} className={cn("flex min-h-12 items-center rounded-lg border px-4 py-2.5 text-sm font-medium text-navy transition-colors has-focus-visible:ring-2 has-focus-visible:ring-ring sm:justify-center sm:px-2 sm:text-center", onChange && "cursor-pointer hover:border-accent-blue/60", value === i + 1 ? "border-accent-blue bg-sky ring-1 ring-accent-blue" : "border-line bg-white")}>
           <input type="radio" name={name} className="sr-only" checked={value === i + 1} onChange={() => onChange?.(i + 1)} />{label}
@@ -113,15 +113,21 @@ const situationTone = ["fout", "fout", "neutraal", "goed"] as const;
 const situationLabel = ["Zwak", "Niet zo sterk", "Redelijk", "Sterkste keuze"] as const;
 
 function Situations() {
+  const [hard, setHard] = useState(true);
+  const list = hard ? hardSituations : situations;
   const [at, setAt] = useState(0);
   const [chosen, setChosen] = useState<Record<string, number>>({});
-  const s = situations[at], pick = chosen[s.id];
+  const s = list[at], pick = chosen[s.id];
   // The strongest option is written first; the order on screen is fixed per situation but mixed.
-  const order = useMemo(() => new Rng(at * 7919 + 11).shuffle([0, 1, 2, 3]), [at]);
+  const order = useMemo(() => new Rng(at * 7919 + (hard ? 5 : 11)).shuffle([0, 1, 2, 3]), [at, hard]);
   return (
     <section aria-label="Situatie" className="rounded-xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-8">
-      <p className="text-sm text-muted-ink">Situatie {at + 1} van {situations.length}. In de echte test krijg je stellingen. Met deze situaties oefen je hoe een eigenschap er in gedrag uitziet.</p>
-      <h2 className="mt-4 max-w-2xl text-xl font-semibold leading-snug text-navy">{s.text}</h2>
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Niveau">
+        {[true, false].map((h) => <button key={String(h)} type="button" aria-pressed={hard === h} onClick={() => { setHard(h); setAt(0); }} className={cn("rounded-md border px-3.5 py-2 text-sm font-semibold", hard === h ? "border-accent-blue bg-sky text-navy" : "border-line bg-white text-navy hover:border-accent-blue/60")}>{h ? "Lastige afweging" : "Basis"}</button>)}
+      </div>
+      <p className="mt-4 max-w-2xl leading-relaxed text-muted-ink">{hard ? "Voor elk antwoord is iets te zeggen. Kies wat jij het beste vindt en lees daarna de afweging. " : "Hier zie je hoe een eigenschap er in gedrag uitziet. "}Of de echte test ook zulke situaties bevat, is niet bekend. De beoordeling is van ons.</p>
+      <p className="mt-6 text-sm font-medium text-muted-ink">Situatie {at + 1} van {list.length}</p>
+      <h2 className="mt-1.5 max-w-2xl text-xl font-semibold leading-snug text-navy">{s.text}</h2>
       <ul className="mt-5 space-y-3">
         {order.map((k) => {
           const o = s.options[k], open = pick !== undefined, t = situationTone[o.score];
@@ -139,42 +145,76 @@ function Situations() {
       {pick !== undefined ? <p className="mt-5 text-navy" role="status">Dit gaat vooral over <strong>{getScale(s.scale).title.toLowerCase()}</strong>.</p> : null}
       <div className="mt-6 flex justify-between">
         <Button variant="outline" size="lg" disabled={at === 0} onClick={() => setAt(at - 1)}>Vorige</Button>
-        <Button size="lg" disabled={at === situations.length - 1} onClick={() => setAt(at + 1)}>Volgende situatie</Button>
+        <Button size="lg" disabled={at === list.length - 1} onClick={() => setAt(at + 1)}>Volgende situatie</Button>
       </div>
     </section>
   );
 }
 
-const PAGE = 8;
+const PAGE = 5;
+const TIME = 15 * 60;
+const timeKey = `${key}-tijd`;
+type Stage = "start" | "bezig" | "klaar";
 
+/** The practice test: like the real one as far as we know, so mixed statements, a clock and no feedback on the way. */
 function Questionnaire() {
   const [answers, setAnswers] = useState<Record<string, number>>({});
-  const [page, setPage] = useState(0);
-  const [done, setDone] = useState(false);
+  const [stage, setStage] = useState<Stage>("start");
+  const list = useMemo(() => mixedStatements(), []);
   const top = useRef<HTMLDivElement>(null);
-  const list = useMemo(() => new Rng(2027).shuffle(statements), []);
-  const pages = Math.ceil(list.length / PAGE), shown = list.slice(page * PAGE, page * PAGE + PAGE);
   useEffect(() => {
     const old = readLocal<Record<string, number>>(key, {});
     setAnswers(old);
-    const first = list.findIndex((s) => !old[s.id]);
-    setPage(first < 0 ? 0 : Math.floor(first / PAGE));
-    setDone(first < 0);
+    if (list.every((s) => old[s.id])) setStage("klaar");
   }, [list]);
+  const go = (s: Stage) => { setStage(s); requestAnimationFrame(() => top.current?.scrollIntoView({ block: "start" })); };
+  const reset = () => { setAnswers({}); writeLocal(key, null); writeLocal(timeKey, null); };
   const set = (id: string, v: number) => setAnswers((a) => { const n = { ...a, [id]: v }; writeLocal(key, n); return n; });
-  const scroll = () => requestAnimationFrame(() => top.current?.scrollIntoView({ block: "start" }));
-  if (done) return <div ref={top} className="scroll-mt-24"><Profile answers={answers} onAgain={() => { setAnswers({}); writeLocal(key, null); setPage(0); setDone(false); scroll(); }} /></div>;
-  const ready = shown.every((s) => answers[s.id]);
+  const n = Object.keys(answers).length;
+  return (
+    <div ref={top} className="scroll-mt-24">
+      {stage === "klaar" ? <Profile answers={answers} onAgain={() => { reset(); go("start"); }} />
+        : stage === "bezig" ? <Running list={list} answers={answers} onAnswer={set} onDone={() => { writeLocal(timeKey, null); go("klaar"); }} />
+        : (
+          <section aria-label="Oefentest" className="rounded-xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-8">
+            <h2 className="text-2xl font-semibold text-navy">Oefentest: 80 stellingen in 15 minuten</h2>
+            <p className="mt-3 max-w-2xl leading-relaxed text-navy">Je geeft bij elke stelling aan of je het ermee eens bent. De stellingen staan door elkaar en je krijgt tussendoor geen uitleg.</p>
+            <p className="mt-3 max-w-2xl leading-relaxed text-navy">Er zitten 20 controleparen in: twee stellingen die hetzelfde vragen, maar andersom. Aan het eind zie je waar je jezelf tegenspreekt en hoe je op de tien eigenschappen uitkomt.</p>
+            <p className="mt-5 font-semibold text-navy">De tien schalen van NOA, met elk acht stellingen</p>
+            <ul className="mt-2 grid gap-x-6 gap-y-1.5 text-navy sm:grid-cols-2">{scales.map((x) => <li key={x.id} className="flex gap-2.5"><span aria-hidden="true" className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-accent-blue" />{x.title}</li>)}</ul>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Button size="lg" onClick={() => go("bezig")}>{n ? "Verder met de oefentest" : "Start de oefentest"}</Button>
+              {n ? <Button size="lg" variant="outline" onClick={reset}>Opnieuw beginnen</Button> : null}
+            </div>
+            {n ? <p className="mt-3 text-sm text-muted-ink">Je hebt {n} van de {list.length} stellingen beantwoord.</p> : null}
+          </section>
+        )}
+    </div>
+  );
+}
+
+function Running({ list, answers, onAnswer, onDone }: { list: Statement[]; answers: Record<string, number>; onAnswer: (id: string, v: number) => void; onDone: () => void }) {
+  const pages = Math.ceil(list.length / PAGE);
+  const [page, setPage] = useState(() => { const i = list.findIndex((s) => !answers[s.id]); return i < 0 ? 0 : Math.floor(i / PAGE); });
+  const [seconds] = useState(() => readLocal<number>(timeKey, TIME));
+  const left = useTimer(seconds, () => {}, seconds > 0);
+  const top = useRef<HTMLDivElement>(null);
+  const shown = list.slice(page * PAGE, page * PAGE + PAGE), ready = shown.every((s) => answers[s.id]);
+  // Kept per five seconds, so a refresh does not start the clock again.
+  useEffect(() => { if (left % 5 === 0) writeLocal(timeKey, left); }, [left]);
+  const turn = (p: number) => { setPage(p); requestAnimationFrame(() => top.current?.scrollIntoView({ block: "start" })); };
   return (
     <div ref={top} className="scroll-mt-24 rounded-xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-8">
-      <div className="flex justify-between text-sm text-muted-ink"><p>{list.length} stellingen, zonder uitleg tussendoor</p><p className="tabular-nums">Blad {page + 1} van {pages}</p></div>
+      <div className="flex items-baseline justify-between text-sm text-muted-ink"><p className="tabular-nums">Scherm {page + 1} van {pages}</p><p role="timer" className={cn("text-lg font-semibold tabular-nums text-navy", left <= 60 && "text-danger")}><span className="sr-only">Tijd over: </span>{clock(left)}</p></div>
       <div className="mt-3 h-1.5 rounded-full bg-sky" aria-hidden="true"><div className="h-full rounded-full bg-accent-blue" style={{ width: `${(Object.keys(answers).length / list.length) * 100}%` }} /></div>
-      <ol className="mt-7 space-y-8">{shown.map((s) => <li key={s.id}><p className="mb-3 text-lg font-medium text-navy">{s.text}</p><AnswerScale name={`lijst-${s.id}`} value={answers[s.id]} onChange={(v) => set(s.id, v)} /></li>)}</ol>
+      {left === 0 ? <p className="mt-5 rounded-lg bg-warn-soft p-4 leading-relaxed text-navy" role="status">De 15 minuten zijn om. Maak de test rustig af, en probeer het de volgende keer iets sneller.</p> : null}
+      <p className="mt-6 font-medium text-muted-ink">In hoeverre ben je het eens met deze stellingen?</p>
+      <ol className="mt-5 space-y-8">{shown.map((s, i) => <li key={s.id}><p className="mb-3 text-lg font-medium text-navy">{page * PAGE + i + 1}. {s.text}</p><AnswerScale name={`lijst-${s.id}`} value={answers[s.id]} onChange={(v) => onAnswer(s.id, v)} /></li>)}</ol>
       <div className="mt-8 flex items-center justify-between gap-3">
-        <Button variant="outline" size="lg" disabled={!page} onClick={() => { setPage(page - 1); scroll(); }}>Vorige</Button>
-        <Button size="lg" disabled={!ready} onClick={() => { if (page === pages - 1) setDone(true); else setPage(page + 1); scroll(); }}>{page === pages - 1 ? "Bekijk je profiel" : "Volgende"}</Button>
+        <Button variant="outline" size="lg" disabled={!page} onClick={() => turn(page - 1)}>Vorige</Button>
+        <Button size="lg" disabled={!ready} onClick={() => { if (page === pages - 1) onDone(); else turn(page + 1); }}>{page === pages - 1 ? "Bekijk je profiel" : "Volgende"}</Button>
       </div>
-      {!ready ? <p className="mt-3 text-right text-sm text-muted-ink">Beantwoord alle stellingen op dit blad om verder te gaan.</p> : null}
+      {!ready ? <p className="mt-3 text-right text-sm text-muted-ink">Beantwoord alle stellingen op dit scherm om verder te gaan.</p> : null}
     </div>
   );
 }
@@ -203,7 +243,7 @@ function Profile({ answers, onAgain }: { answers: Record<string, number>; onAgai
       {off.length ? <ul className="mt-4 space-y-3">{off.map(([a, b]) => <li key={a.id} className="rounded-lg bg-warn-soft p-4 leading-relaxed text-navy">{[a, b].map((s) => <p key={s.id}>{s.text} <strong>{answerLabels[answers[s.id] - 1]}</strong></p>)}</li>)}</ul> : null}
       <h3 className="mt-10 text-lg font-semibold text-navy">Hier kun je echt iets aan doen</h3>
       <ul className="mt-3 max-w-2xl space-y-3">{low.map((r) => <li key={r.scale.id} className="leading-relaxed text-navy"><strong>{r.scale.title}.</strong> {advice[r.scale.id]}</li>)}</ul>
-      <Button size="lg" variant="outline" className="mt-8" onClick={onAgain}>Lijst opnieuw invullen</Button>
+      <Button size="lg" variant="outline" className="mt-8" onClick={onAgain}>Oefentest opnieuw doen</Button>
     </section>
   );
 }

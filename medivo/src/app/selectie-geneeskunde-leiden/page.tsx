@@ -157,12 +157,12 @@ export default async function SelectionPage() {
         <div className={cn(container, "grid gap-8 py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:py-20")}>
           <div>
             <h2 id="stu-t" className={h2}>Ronde 1: de studievaardighedentest</h2>
-            <p className="mt-4 max-w-xl leading-relaxed text-navy/90">Je krijgt stellingen over hoe je studeert. Er is geen officiële antwoordenlijst, maar wel veel bekend over wat de test meet. Wij leggen bij elk antwoord uit waarom het waarschijnlijk sterk of zwak is.</p>
-            <Button asChild size="lg" className="mt-6"><Link href={`${base}/studievaardigheden`}>Oefen de stellingen</Link></Button>
+            <p className="mt-4 max-w-xl leading-relaxed text-navy/90">Waarschijnlijk krijg je stellingen over hoe je studeert. Er is geen officiële antwoordenlijst, maar wel veel bekend over wat de test meet. Wij leggen bij elk antwoord uit waarom het waarschijnlijk sterk of zwak is.</p>
+            <Button asChild size="lg" className="mt-6"><Link href={`${base}/studievaardigheden`}>Oefen de studievaardighedentest</Link></Button>
           </div>
           <blockquote className="self-center rounded-xl bg-canvas p-6 sm:p-8">
             <p className="text-lg font-medium text-navy">Als een opdracht onduidelijk is, wacht ik tot iemand anders het navraagt.</p>
-            <p className="mt-4 leading-relaxed text-navy/90"><strong className="text-danger">Past wel bij mij: zwak antwoord.</strong> Je laat de actie aan een ander over. De test meet hier initiatief, en hoog scoort wie zelf de eerste stap zet.</p>
+            <p className="mt-4 leading-relaxed text-navy/90"><strong className="text-danger">Eens: zwak antwoord.</strong> Je laat de actie aan een ander over. De test meet hier initiatief, en hoog scoort wie zelf de eerste stap zet.</p>
           </blockquote>
         </div>
       </section>
@@ -183,7 +183,7 @@ export default async function SelectionPage() {
           <h2 id="zeker-t" className={h2}>Wat we zeker weten en wat niet</h2>
           <div className="mt-5 max-w-xl space-y-4 leading-relaxed text-navy/90">
             <p>Leiden verwijst kandidaten naar de oefenomgeving van NOA. Die bestaat uit precies deze acht onderdelen, en NOA laat de vraagvormen zelf zien. Daarop hebben we onze vragen gebaseerd.</p>
-            <p>Niet bekend zijn het precieze aantal vragen, de tijd per onderdeel en de manier waarop de studievaardighedentest wordt berekend. Ook de vorm van de eindtoets in ronde 2 is niet bekend. De levels en de streeftijden hebben we zelf gekozen. De tips zijn ons eigen advies.</p>
+            <p>Niet bekend zijn het precieze aantal vragen, de tijd per onderdeel en de manier waarop de studievaardighedentest wordt berekend. Leiden zegt ook niet hoe de vragen van die test eruitzien. Wij gebruiken stellingen met vijf keuzes, omdat NOA dat in een eigen folder van de algemene versie laat zien. Ook de vorm van de eindtoets in ronde 2 is niet bekend. De levels en de streeftijden hebben we zelf gekozen. De tips zijn ons eigen advies.</p>
           </div>
           <ul className="mt-5 space-y-2">{sources.map((s) => <li key={s.href}><a href={s.href} target="_blank" rel="noopener noreferrer" className="font-medium text-blue hover:underline">{s.label}</a></li>)}</ul>
         </div>

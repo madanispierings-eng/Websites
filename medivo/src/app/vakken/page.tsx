@@ -6,8 +6,8 @@ import { CourseBrowser } from "./course-browser";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 
 export const metadata: Metadata = {
-  title: "Vakken",
-  description: "Alle vakken van de bachelor Geneeskunde aan de Universiteit Leiden, per studiejaar.",
+  title: "Alle vakken Geneeskunde Leiden: oefententamens en samenvattingen",
+  description: "Kies je vak van de bachelor Geneeskunde in Leiden, per studiejaar. Met oefententamens op basis van oude tentamenvragen, samenvattingen, leerdoelen en flashcards.",
   alternates: { canonical: "/vakken" },
 };
 
@@ -20,7 +20,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
     <main id="inhoud" className={cn(container, "flex-1 pb-10 pt-6 lg:pb-14")}>
       <Breadcrumbs back items={[{ label: "Vakken" }]} />
       <h1 className="mt-6 text-3xl font-bold tracking-[-0.02em] text-navy sm:text-[2.5rem]">
-        Bachelor Geneeskunde&nbsp;· Universiteit Leiden
+        Alle vakken Geneeskunde Leiden
       </h1>
       <p className="mt-3 max-w-2xl text-muted-ink">
         Kies een vak en ga naar de samenvattingen, leerdoelen, oefententamens en oefenvragen.

@@ -29,6 +29,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const course = await getCourse((await params).slug);
   if (!course) return {};
   const label = courseLabel(course.title, course.slug);
+  const { exams, summaries, questions } = await getCourseOverview(course.id);
+  // Nothing made yet: don't promise search engines content that isn't there.
+  if (!exams && !summaries && !questions)
+    return {
+      title: `${label}, Geneeskunde Leiden`,
+      description: `${label} uit ${yearLabel(course.studyYear).toLowerCase()} van de bachelor Geneeskunde in Leiden. De oefenstof voor dit vak komt later op MijnMedivo.`,
+      alternates: { canonical: `/vakken/${course.slug}` },
+      robots: { index: false, follow: true },
+    };
   return {
     title: `${label}: oefententamens op basis van oude tentamenvragen`,
     description: `${label}, ${yearLabel(course.studyYear).toLowerCase()} Geneeskunde Leiden: complete oefententamens op basis van oude tentamenvragen, oefenvragen per onderwerp met uitleg, samenvatting, leerdoelen en flashcards.`,

@@ -19,7 +19,9 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const course = await getCourse((await params).slug);
-  return course ? { title: `Leerdoelen ${courseLabel(course.title, course.slug)}`, description: `Alle leerdoelen van ${courseLabel(course.title, course.slug)} (Geneeskunde Leiden) per thema, uitgewerkt met uitleg en video's.`, alternates: { canonical: `/vakken/${course.slug}/leerdoelen` } } : {};
+  // An empty list stays out of search engines until the course has learning objectives.
+  const empty = course ? !(await getLearningObjectives(course.id)).length : true;
+  return course ? { ...(empty ? { robots: { index: false, follow: true } } : {}), title: `Leerdoelen ${courseLabel(course.title, course.slug)}`, description: `Alle leerdoelen van ${courseLabel(course.title, course.slug)} (Geneeskunde Leiden) per thema, uitgewerkt met uitleg en video's.`, alternates: { canonical: `/vakken/${course.slug}/leerdoelen` } } : {};
 }
 
 export default async function ObjectivesPage({ params }: Props) {

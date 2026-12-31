@@ -20,7 +20,7 @@ export function NoteGuide() {
         ))}
       </ol>
       <dl className="grid gap-5 rounded-xl bg-sky p-5 sm:p-6 lg:sticky lg:top-28">
-        <div><dt className="font-semibold text-navy">De docent zegt</dt><dd className="mt-1.5 leading-relaxed text-navy/85">{noteExample.said}</dd></div>
+        <div><dt className="font-semibold text-navy">Voorbeeld: de docent zegt</dt><dd className="mt-1.5 leading-relaxed text-navy/85">{noteExample.said}</dd></div>
         <div><dt className="font-semibold text-navy">Jij noteert</dt><dd className="mt-1.5 text-lg font-medium leading-relaxed text-navy">{noteExample.short}</dd></div>
       </dl>
       </div>

@@ -7,7 +7,6 @@ import { NoteGuide } from "@/components/selectie/note-guide";
 import { TipList } from "@/components/selectie/tip-list";
 import { Button } from "@/components/ui/button";
 import { parts } from "@/lib/selectie";
-import { days } from "@/lib/selectie/dagen";
 import { amsterdamToday, dayLabel, daysBetween, selectionDates } from "@/lib/selectie/dates";
 import { dayTips, plan, roundTwoTips } from "@/lib/selectie/gids";
 import { roundSize, STEPS } from "@/lib/selectie/ladder";
@@ -161,21 +160,8 @@ export default async function SelectionPage() {
 
       <section id="onderwijsdag" className={cn(container, "scroll-mt-20 py-14 lg:py-20")} aria-labelledby="ow-t">
         <h2 id="ow-t" className={h2}>Ronde 2: de onderwijsdag</h2>
-        <p className="mt-3 max-w-2xl leading-relaxed text-muted-ink">De onderwerpen zijn vooraf niet bekend. Je oefent dus niet de stof, maar het leren zelf: snel begrijpen, goed noteren en onthouden.</p>
-        <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {days.map((d, i) => {
-            const r = latest.get(`dag:${d.id}`);
-            return (
-              <div key={d.id} className="flex flex-col rounded-xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-7">
-                <h3 className="text-xl font-semibold text-navy">Oefendag {i + 1}: {d.title.toLowerCase()}</h3>
-                <p className="mt-2 flex-1 leading-relaxed text-muted-ink">{d.intro}</p>
-                {r ? <p className="mt-2 text-sm font-medium text-success-ink">Laatste eindtoets: {r.correct} van de {r.total} goed</p> : null}
-                <Button asChild size="lg" variant="outline" className="mt-6 self-start"><Link href={`${base}/onderwijsdag/${d.id}`}>Start oefendag {i + 1}</Link></Button>
-              </div>
-            );
-          })}
-        </div>
-        <div id="aantekeningen" className="mt-14 scroll-mt-24"><NoteGuide /></div>
+        <p className="mt-3 max-w-2xl leading-relaxed text-muted-ink">De onderwerpen van de colleges zijn vooraf niet bekend. Je kunt de stof dus niet vooraf leren. Wel kun je oefenen hoe je op één dag veel leert.</p>
+        <div className="mt-10"><NoteGuide /></div>
         <div className="mt-10"><TipList tips={roundTwoTips} /></div>
       </section>
 

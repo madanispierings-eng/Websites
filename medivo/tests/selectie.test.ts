@@ -136,18 +136,3 @@ describe("selectie: studievaardigheden", () => {
     for (const s of situations) expect(s.options.filter((o) => o.score === 3)).toHaveLength(1);
   });
 });
-
-describe("selectie: onderwijsdagen", () => {
-  it("has complete tests whose right answer does not stand out by length or place", async () => {
-    const { days } = await import("@/lib/selectie/dagen");
-    for (const d of days) {
-      expect(d.lectures).toHaveLength(3);
-      expect(d.test.questions).toHaveLength(20);
-      for (const q of d.test.questions) {
-        expect(new Set(q.options).size).toBe(4);
-        const right = q.options[q.right].length;
-        expect(q.options.some((o, i) => i !== q.right && o.length >= right), q.q).toBe(true);
-      }
-    }
-  });
-});

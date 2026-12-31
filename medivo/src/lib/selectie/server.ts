@@ -3,7 +3,6 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { supabaseConfig } from "@/lib/env";
 import { createClient, getViewer } from "@/lib/supabase/server";
-import { getDay } from "./dagen";
 import { isCorrect, makeSet, parts, type PartId, type SelQuestion } from "./index";
 import { roundQuestions } from "./ladder";
 import type { RoundResult } from "./rounds";
@@ -14,7 +13,6 @@ const section = z.object({ part: partId, seed: z.number().int().min(0).max(2 ** 
 const input = z.discriminatedUnion("type", [
   z.object({ type: z.literal("onderdeel"), section }),
   z.object({ type: z.literal("proeftoets"), half: z.boolean(), sections: z.array(section).length(parts.length) }),
-  z.object({ type: z.literal("dag"), id: z.string().max(40), answers, seconds: z.number().int().min(0).max(7200) }),
 ]);
 export type SelectionInput = z.infer<typeof input>;
 const roundInput = z.object({ part: partId, step: z.number().int().min(1).max(10), round: z.number().int().min(1).max(999), answers, seconds: z.number().int().min(0).max(7200) });
@@ -54,7 +52,7 @@ export async function saveSelectionResult(raw: unknown): Promise<Standings | nul
   let perPart: (Score & { kind: string; seconds: number })[] = [];
   if (d.type === "onderdeel") {
     kind = `onderdeel:${d.section.part}`; score = mark(d.section, false); seconds = d.section.seconds;
-  } else if (d.type === "proeftoets") {
+  } else {
     if (new Set(d.sections.map((s) => s.part)).size !== parts.length) return null;
     kind = d.half ? "halve-proeftoets" : "proeftoets";
     const each = d.sections.map((s) => mark(s, d.half));
@@ -63,12 +61,6 @@ export async function saveSelectionResult(raw: unknown): Promise<Standings | nul
     seconds = d.sections.reduce((t, s) => t + s.seconds, 0);
     // A full test has every part at full length, so each also counts as that part on its own.
     if (!d.half) perPart = each.map((s, i) => ({ ...s, kind: `onderdeel:${d.sections[i].part}`, seconds: d.sections[i].seconds })).filter((s) => s.answered);
-  } else {
-    const day = getDay(d.id);
-    if (!day) return null;
-    kind = `dag:${day.id}`; seconds = d.seconds;
-    const qs = day.test.questions;
-    score = { total: qs.length, answered: qs.filter((_, i) => d.answers[i]?.length === 1).length, correct: qs.filter((q, i) => d.answers[i]?.[0] === q.right).length };
   }
   // An empty test says nothing and would only pull the comparison down.
   if (!score.answered) return null;

@@ -55,7 +55,7 @@ export const plan: PlanStep[] = [
   { title: "Doe hetzelfde met de andere onderdelen", text: "Alle acht komen op de test. Je zwakste onderdelen verdienen de meeste tijd, want daar win je het snelst punten." },
   { title: "Oefen ook de studievaardighedentest", text: "Per eigenschap ben je een paar minuten bezig. Zo weet je wat de stellingen meten en passen je antwoorden bij elkaar.", link: { href: `${base}/studievaardigheden`, label: "Naar de stellingen" } },
   { title: "Test jezelf als je de onderdelen kent", text: "Maak dan pas een toets op tijd. Je ziet hoe je scoort tegenover andere oefenaars en aan welke onderdelen je nog moet werken.", link: { href: `${base}/toetsmodus`, label: "Naar de toetsmodus" } },
-  { title: "Bereid je voor op de onderwijsdag", text: "Wacht niet op de uitslag van ronde 1. Snel nieuwe stof leren kun je nu al trainen.", link: { href: `${base}#onderwijsdag`, label: "Naar de oefendagen" } },
+  { title: "Bereid je voor op de onderwijsdag", text: "Welke onderwerpen er komen, weet niemand. Hoe je snel leert van een college kun je wel oefenen, bijvoorbeeld met een korte lesvideo over iets wat je nog niet kent.", link: { href: `${base}#onderwijsdag`, label: "Zo leer je van een college" } },
 ];
 
 export type Tip = { title: string; text: string };

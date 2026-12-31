@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, Bookmark, ChartColumn, CreditCard, History, LayoutGrid, Trash2 } from "lucide-react";
+import { ArrowRight, Bookmark, ChartColumn, CreditCard, Gift, History, LayoutGrid, Trash2 } from "lucide-react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { EmptyState } from "@/components/empty-state";
+import { InviteFriends } from "@/components/invite-friends";
 import { getDashboard } from "@/lib/data/dashboard";
 import { getPreviewCourses } from "@/lib/data/learning";
+import { getInvitation } from "@/lib/referrals";
 import { container, contentSoon, euro, yearLabel } from "@/lib/site";
 import { getViewer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -32,7 +34,7 @@ function Panel({ title, icon: Icon, children, className }: { title: string; icon
 export default async function DashboardPage() {
   const viewer = await getViewer();
   if (!viewer) redirect("/inloggen?volgende=/dashboard");
-  const data = await getDashboard(viewer.user.id);
+  const [data, invitation] = await Promise.all([getDashboard(viewer.user.id), getInvitation(viewer.user.id)]);
   if (!data) redirect("/inloggen");
   const accuracy = data.attempts.answered ? Math.round((data.attempts.correct / data.attempts.answered) * 100) : null;
   const firstName = data.profile.fullName?.split(" ")[0];
@@ -181,6 +183,12 @@ export default async function DashboardPage() {
           )}
         </Panel>
       </div>
+
+      {invitation ? (
+        <Panel title="Nodig een vriend uit" icon={Gift} className="mt-6">
+          <InviteFriends url={invitation.url} balance={invitation.balance ? euro(invitation.balance / 100) : null} invited={invitation.invited} />
+        </Panel>
+      ) : null}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Panel title="Mijn gegevens" icon={LayoutGrid}>

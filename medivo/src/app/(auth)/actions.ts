@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
 import { notifyOwner } from "@/lib/email/notify";
+import { claimReferral, referralCode } from "@/lib/referrals";
 import { siteUrl } from "@/lib/env";
 import { safeNext } from "@/lib/redirect";
 import { createClient } from "@/lib/supabase/server";
@@ -55,6 +56,7 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
       password,
       consent: z.literal("on", { message: "Ga akkoord met de privacyverklaring om verder te gaan." }),
       marketing: z.literal("on").optional(),
+      uitnodiging: z.string().optional(),
       volgende: z.string().optional(),
     })
     .safeParse(Object.fromEntries(formData));
@@ -79,6 +81,8 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
   // A repeated sign-up for an existing address returns a user without identities: no notice then.
   if (data.user?.identities?.length) {
     const { fullName, email: address } = parsed.data;
+    const invitation = referralCode(parsed.data.uitnodiging);
+    if (invitation) await claimReferral(data.user.id, invitation);
     after(() => notifyOwner("Nieuw account op MijnMedivo", ["Er is een nieuw account aangemaakt (e-mailadres nog niet bevestigd).", "", `Naam: ${fullName}`, `E-mail: ${address}`]));
   }
   // Same message whether or not the address already had an account.

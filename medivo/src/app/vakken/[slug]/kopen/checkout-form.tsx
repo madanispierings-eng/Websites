@@ -6,8 +6,8 @@ import { useFormAction } from "@/components/forms/use-form-action";
 import { FormMessage, SubmitButton } from "@/components/forms/fields";
 import { startCheckout, type CheckoutState } from "./actions";
 
-export function CheckoutForm({ slug, price }: { slug: string; price: string }) {
-  const [state, onSubmit, pending] = useFormAction<CheckoutState>(() => startCheckout(slug), {});
+export function CheckoutForm({ slug, price, cents }: { slug: string; price: string; cents: number }) {
+  const [state, onSubmit, pending] = useFormAction<CheckoutState>(() => startCheckout(slug, cents), {});
   return (
     <form onSubmit={onSubmit} className="grid gap-5">
       <FormMessage error={state.error} />

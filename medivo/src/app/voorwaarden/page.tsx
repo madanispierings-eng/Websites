@@ -61,6 +61,8 @@ const sections: LegalSection[] = [
       "Het is een eenmalige betaling. Er is geen abonnement en er wordt nooit automatisch iets afgeschreven.",
       "Betalingen lopen via onze betaalprovider Stripe. De overeenkomst komt tot stand zodra de betaling is gelukt; je krijgt daarvan een bevestiging per e-mail.",
       "Tijdelijke kortingen gelden alleen in de aangegeven periode en niet met terugwerkende kracht.",
+      "Vriendenkorting: koop je je eerste vak nadat je via de persoonlijke link van een andere gebruiker bent uitgenodigd, dan krijg je €5 korting. De uitnodiger krijgt na jouw betaling €5 tegoed voor een volgend vak. Per aankoop gaat er samen hooguit €10 af. De korting en het tegoed gelden niet samen met een andere actie.",
+      "Tegoed is 12 maanden geldig, persoonlijk en niet inwisselbaar voor geld. Wordt de aankoop van je vriend terugbetaald, dan vervalt het tegoed als je het nog niet hebt gebruikt. Jezelf uitnodigen met een ander account is niet toegestaan; tegoed dat zo is ontstaan, kunnen we intrekken.",
     ],
   },
   {
@@ -180,7 +182,7 @@ export default function VoorwaardenPage() {
   return (
     <LegalDoc
       title="Algemene voorwaarden"
-      updated="11 december 2026"
+      updated="31 december 2026"
       intro={<p>Hierin staat wat je van MijnMedivo mag verwachten en welke afspraken gelden als je het platform gebruikt of toegang tot een vak koopt.</p>}
       sections={sections}
     />

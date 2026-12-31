@@ -3,6 +3,7 @@ import Stripe from "stripe";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { euro, pricing } from "@/lib/site";
 import { notifyOwner } from "@/lib/email/notify";
+import { settleReferral } from "@/lib/referrals";
 
 /** Stripe is configured through STRIPE_SECRET_KEY (test or live) and STRIPE_WEBHOOK_SECRET. */
 export function getStripe(): Stripe | null {
@@ -61,6 +62,8 @@ export async function fulfillCheckoutSession(session: Stripe.Checkout.Session): 
       `Toegang tot: ${new Date(r.access_until).toLocaleDateString("nl-NL", { timeZone: "Europe/Amsterdam" })}`,
     ]);
   }
+  // After the notice: a retry for the referral must not send it again.
+  if (!(await settleReferral(session.id, session.metadata?.credit_ids?.split(",").filter(Boolean) ?? []))) return { ok: false, reason: "error" };
   return { ok: true, accessUntil: r.access_until, created: r.created };
 }
 

@@ -6,13 +6,14 @@ import { Field, FormMessage, SubmitButton } from "@/components/forms/fields";
 import { MarketingOptIn } from "@/components/forms/marketing-opt-in";
 import { signUp, type FormState } from "../actions";
 
-export function RegisterForm({ next }: { next?: string }) {
+export function RegisterForm({ next, invitation }: { next?: string; invitation?: string | null }) {
   const [state, onSubmit, pending] = useFormAction<FormState>(signUp, {});
   if (state.success) return <FormMessage success={state.success} />;
   return (
     <form onSubmit={onSubmit} className="grid gap-5" noValidate>
       <FormMessage error={state.error} />
       <input type="hidden" name="volgende" value={next ?? ""} />
+      <input type="hidden" name="uitnodiging" value={invitation ?? ""} />
       <Field name="fullName" label="Naam" autoComplete="name" required error={state.fieldErrors?.fullName} />
       <Field name="email" type="email" label="E-mailadres" autoComplete="email" required error={state.fieldErrors?.email} />
       <Field

@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { getCourse } from "@/lib/data/catalog";
 import { getCourseOverview } from "@/lib/data/learning";
 import { fulfillCheckoutSession, getStripe } from "@/lib/payments/stripe";
-import { container, contentSoon, coursePrice, pricing } from "@/lib/site";
+import { getCheckoutPrice } from "@/lib/referrals";
+import { container, contentSoon, coursePrice, euro, pricing } from "@/lib/site";
 import { createClient, getViewer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { CheckoutForm } from "./checkout-form";
@@ -60,7 +61,8 @@ export default async function BuyPage({ params, searchParams }: Props) {
   const overview = await getCourseOverview(course.id);
   if (!overview.hasAccess && !isForSale(overview, course.slug)) redirect(`/vakken/${course.slug}`);
   const until = overview.hasAccess ? await accessUntil(course.id) : null;
-  const price = coursePrice(course.slug);
+  const price = await getCheckoutPrice(course.slug, viewer.user.id);
+  const regular = coursePrice(course.slug).price;
   const allCards = courseCards(overview);
   const cards = allCards.filter((c) => c.n > 0);
   const comingSoon = cards.length < allCards.length;
@@ -122,6 +124,13 @@ export default async function BuyPage({ params, searchParams }: Props) {
                     <span className="text-4xl font-bold tracking-[-0.02em]">{price.price}</span>
                     {price.original ? <span className="text-base text-muted-ink line-through">{price.original}</span> : null}
                   </p>
+                  {price.friend || price.credit ? (
+                    <dl className="mb-3 mt-3 grid gap-1 border-y border-line py-3 text-sm text-navy">
+                      <div className="flex justify-between gap-4"><dt>Prijs</dt><dd className="tabular-nums">{regular}</dd></div>
+                      {price.friend ? <div className="flex justify-between gap-4"><dt>Korting via je vriend</dt><dd className="tabular-nums">−{euro(price.friend / 100)}</dd></div> : null}
+                      {price.credit ? <div className="flex justify-between gap-4"><dt>Je tegoed</dt><dd className="tabular-nums">−{euro(price.credit / 100)}</dd></div> : null}
+                    </dl>
+                  ) : null}
                   <p className="mt-1 text-sm text-muted-ink">Eenmalig, inclusief btw.</p>
                   <p className="mt-1 text-xs text-muted-ink">
                     {contentSoon.includes(course.slug)
@@ -133,7 +142,7 @@ export default async function BuyPage({ params, searchParams }: Props) {
                 {status === "geannuleerd" ? (
                   <p role="status" className="rounded-lg border border-line bg-canvas px-4 py-3 text-sm text-muted-ink">Je hebt het betalen afgebroken. Er is niets afgeschreven.</p>
                 ) : null}
-                <CheckoutForm slug={course.slug} price={price.price} />
+                <CheckoutForm slug={course.slug} price={price.price} cents={price.cents} />
               </div>
             )}
           </aside>

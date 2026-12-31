@@ -6,13 +6,13 @@ import { isForSale } from "@/components/course/course-sections";
 import { getCourseOverview } from "@/lib/data/learning";
 import { getStripe } from "@/lib/payments/stripe";
 import { siteUrl } from "@/lib/env";
-import { coursePrice } from "@/lib/site";
+import { getCheckoutPrice } from "@/lib/referrals";
 import { getViewer } from "@/lib/supabase/server";
 
 export type CheckoutState = { error?: string };
 
 /** Starts a Stripe Checkout for one course and sends the student there. */
-export async function startCheckout(slug: string): Promise<CheckoutState> {
+export async function startCheckout(slug: string, shownCents: number): Promise<CheckoutState> {
   const [viewer, course] = await Promise.all([getViewer(), getCourse(slug)]);
   if (!course) return { error: "Dit vak bestaat niet (meer)." };
   if (!viewer?.user.email) redirect(`/inloggen?volgende=${encodeURIComponent(`/vakken/${slug}/kopen`)}`);
@@ -23,7 +23,9 @@ export async function startCheckout(slug: string): Promise<CheckoutState> {
   const stripe = getStripe();
   if (!stripe) return { error: "Betalen is op dit moment nog niet mogelijk. Probeer het later opnieuw." };
 
-  const price = coursePrice(course.slug);
+  const price = await getCheckoutPrice(course.slug, viewer.user.id);
+  // Never charge another amount than the page showed.
+  if (price.cents !== shownCents) return { error: "De prijs is net veranderd. Ververs de pagina om de nieuwe prijs te zien." };
   const name = `MijnMedivo: ${course.title}`;
   const consent = "Directe toegang na betaling; het herroepingsrecht vervalt daarmee.";
   let url: string | null = null;
@@ -43,7 +45,7 @@ export async function startCheckout(slug: string): Promise<CheckoutState> {
       }],
       customer_email: viewer.user.email,
       client_reference_id: viewer.user.id,
-      metadata: { user_id: viewer.user.id, course_id: course.id, course_slug: course.slug, consent_immediate_delivery: "yes" },
+      metadata: { user_id: viewer.user.id, course_id: course.id, course_slug: course.slug, consent_immediate_delivery: "yes", ...(price.creditIds.length ? { credit_ids: price.creditIds.join(",") } : {}) },
       payment_intent_data: {
         description: `${name}. ${consent}`,
         metadata: { user_id: viewer.user.id, course_id: course.id },

@@ -841,6 +841,78 @@ do $$ begin
 end $$;
 
 rollback;
+-- Invite a friend: discounts, credits, refunds and who may reach them.
+begin;
+insert into auth.users (id, email) select ('eeeeeeee-0000-4000-8000-' || lpad(i::text, 12, '0'))::uuid, 'ref' || i || '@example.org' from generate_series(1, 5) i;
+do $$
+declare
+  a uuid := 'eeeeeeee-0000-4000-8000-000000000001'; -- inviter
+  b uuid := 'eeeeeeee-0000-4000-8000-000000000002';
+  c uuid := 'eeeeeeee-0000-4000-8000-000000000003';
+  d uuid := 'eeeeeeee-0000-4000-8000-000000000004';
+  e uuid := 'eeeeeeee-0000-4000-8000-000000000005';
+  v_course uuid := (select id from public.courses where slug = 'van-mens-tot-cel');
+  v_code text := public.referral_code(a);
+  r jsonb;
+  ids uuid[];
+begin
+  if v_code <> public.referral_code(a) or v_code !~ '^[a-z0-9]{8}$' then raise exception 'FAIL: code not stable'; end if;
+  if public.claim_referral(a, v_code) then raise exception 'FAIL: invited themselves'; end if;
+  if public.claim_referral(b, 'bestaat1') then raise exception 'FAIL: unknown code accepted'; end if;
+  if not public.claim_referral(b, upper(v_code)) or not public.claim_referral(c, v_code) or not public.claim_referral(d, v_code) then raise exception 'FAIL: valid code refused'; end if;
+  if public.claim_referral(a, public.referral_code(b)) then raise exception 'FAIL: invited each other'; end if;
+  -- A second link does not replace the first.
+  perform public.claim_referral(b, public.referral_code(e));
+  if (select referrer_id from public.referrals where referred_id = b) <> a then raise exception 'FAIL: inviter replaced'; end if;
+  if (public.referral_discount(b) ->> 'friend')::int <> 500 or (public.referral_discount(a) ->> 'credit')::int <> 0 then raise exception 'FAIL: friend discount'; end if;
+
+  -- Three friends buy: one credit each, once, also when the payment is processed twice.
+  perform public.fulfill_course_purchase('cs_r1', 'pi_r1', b, v_course, 2999, 'eur', 'ref2@example.org', 4);
+  perform public.settle_referral('cs_r1', '{}'); perform public.settle_referral('cs_r1', '{}');
+  perform public.fulfill_course_purchase('cs_r2', 'pi_r2', c, v_course, 2999, 'eur', 'ref3@example.org', 4);
+  perform public.settle_referral('cs_r2', '{}');
+  perform public.fulfill_course_purchase('cs_r3', 'pi_r3', d, v_course, 2999, 'eur', 'ref4@example.org', 4);
+  perform public.settle_referral('cs_r3', '{}');
+  if (public.referral_discount(b) ->> 'friend')::int <> 0 then raise exception 'FAIL: friend discount on second course'; end if;
+  if public.claim_referral(b, v_code) then raise exception 'FAIL: claimed after buying'; end if;
+  update public.purchases set created_at = created_at - interval '1 minute' where user_id = b;
+  perform public.fulfill_course_purchase('cs_r4', 'pi_r4', b, v_course, 3499, 'eur', 'ref2@example.org', 4);
+  perform public.settle_referral('cs_r4', '{}');
+  r := public.referral_discount(a);
+  if (r ->> 'balance')::int <> 1500 or (r ->> 'credit')::int <> 1000 or (r ->> 'invited')::int <> 3 then raise exception 'FAIL: credits %', r; end if;
+
+  -- The inviter spends two credits; another student cannot spend the third.
+  select array_agg(x::uuid) into ids from jsonb_array_elements_text(r -> 'credit_ids') x;
+  perform public.fulfill_course_purchase('cs_r5', 'pi_r5', a, v_course, 2499, 'eur', 'ref1@example.org', 4);
+  perform public.settle_referral('cs_r5', ids);
+  perform public.settle_referral('cs_r4', (select array_agg(id) from public.referral_credits where user_id = a));
+  if (public.referral_discount(a) ->> 'balance')::int <> 500 then raise exception 'FAIL: balance after use'; end if;
+
+  -- Refunding the inviter's purchase returns the credits; refunding a friend's purchase takes an unused one back.
+  perform public.refund_course_purchase('pi_r5');
+  if (public.referral_discount(a) ->> 'balance')::int <> 1500 then raise exception 'FAIL: credits not returned'; end if;
+  perform public.refund_course_purchase('pi_r2');
+  perform public.refund_course_purchase('pi_r2');
+  perform public.settle_referral('cs_r2', '{}');
+  if (public.referral_discount(a) ->> 'balance')::int <> 1000 then raise exception 'FAIL: credit kept after refund'; end if;
+  -- A new account with the same address is not a new customer.
+  delete from auth.users where id = d;
+  insert into auth.users (id, email) values (d, 'REF4@example.org');
+  if public.claim_referral(d, v_code) then raise exception 'FAIL: earlier customer counts as new'; end if;
+end $$;
+do $$
+declare f text; t text; w text;
+begin
+  foreach w in array array['anon', 'authenticated'] loop
+    foreach f in array array['has_bought(uuid)', 'referral_code(uuid)', 'claim_referral(uuid,text)', 'referral_discount(uuid)', 'settle_referral(text,uuid[])'] loop
+      if has_function_privilege(w, 'public.' || f, 'execute') then raise exception 'FAIL: % may run %', w, f; end if;
+    end loop;
+    foreach t in array array['referral_codes', 'referrals', 'referral_credits'] loop
+      if has_table_privilege(w, 'public.' || t, 'select, insert, update, delete') then raise exception 'FAIL: % reaches %', w, t; end if;
+    end loop;
+  end loop;
+end $$;
+rollback;
 \echo 'All database security checks passed.'
 
 -- Blocked sign-ups: refused by name, address and domain; everyone else can still register.

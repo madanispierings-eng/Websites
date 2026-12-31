@@ -53,7 +53,7 @@ export const plan: PlanStep[] = [
   { title: "Kies één onderdeel en leer de theorie", text: "Je leest hoe de vragen werken, hoe je ze het beste aanpakt en welke trucjes er zijn. Pas als je de methode kent, heeft oefenen zin.", link: { href: `${base}#capaciteitentest`, label: "Kies een onderdeel" } },
   { title: "Begin op level 1 en werk omhoog", text: "De eerste levels zijn makkelijk. Zo leer je de methode foutloos gebruiken. Daarna word je per level sneller en worden de vragen moeilijker." },
   { title: "Doe hetzelfde met de andere onderdelen", text: "Alle acht komen op de test. Je zwakste onderdelen verdienen de meeste tijd, want daar win je het snelst punten." },
-  { title: "Oefen ook de studievaardighedentest", text: "Lees eerst wat de tien schalen meten. Doe daarna de oefentest van 15 minuten en kijk waar je jezelf tegenspreekt.", link: { href: `${base}/studievaardigheden`, label: "Naar de oefentest" } },
+  { title: "Oefen ook de studievaardighedentest", text: "Leer eerst de vraagvormen lezen. Doe daarna de oefentest van 15 minuten en kijk of je consequent antwoordt.", link: { href: `${base}/studievaardigheden`, label: "Naar de oefentest" } },
   { title: "Test jezelf als je de onderdelen kent", text: "Maak dan pas een toets op tijd. Je ziet hoe je scoort tegenover andere oefenaars en aan welke onderdelen je nog moet werken.", link: { href: `${base}/toetsmodus`, label: "Naar de toetsmodus" } },
   { title: "Bereid je voor op de onderwijsdag", text: "Welke onderwerpen er komen, weet niemand. Hoe je snel leert van een college kun je wel oefenen, bijvoorbeeld met een korte lesvideo over iets wat je nog niet kent.", link: { href: `${base}#onderwijsdag`, label: "Zo leer je van een college" } },
 ];
@@ -71,12 +71,12 @@ export const dayTips: Tip[] = [
 ];
 
 export const studyTips: Tip[] = [
-  { title: "Weet wat er wordt gemeten", text: "Waarschijnlijk krijg je stellingen over jezelf als student. Elke stelling hoort bij een van tien eigenschappen. Als je die herkent, begrijp je waarom een vraag wordt gesteld." },
-  { title: "Let op omgekeerde stellingen", text: "‘Ik begin op tijd’ en ‘Ik begin pas op het laatst’ meten hetzelfde, maar andersom. Lees elke stelling helemaal, zeker als er ‘niet’, ‘weinig’ of ‘pas’ in staat." },
-  { title: "Antwoord consequent", text: "Volgens Leiden leidt strategisch antwoorden tot tegenspraak, en tegenspraak tot een lagere score. Een beeld van jezelf dat klopt, houd je de hele lijst makkelijk vol." },
-  { title: "Denk aan gedrag op je beste gewone dagen", text: "Veel kandidaten zijn te streng voor zichzelf. Denk niet aan die ene mislukte week, maar aan hoe je meestal studeert." },
-  { title: "Wees duidelijk waar je zeker bent", text: "Overal ‘niet eens, niet oneens’ geeft een vaag beeld en gemiddelde scores. Herken je jezelf echt in een stelling, kies dan ook een duidelijk antwoord." },
-  { title: "Verander liever je gedrag dan je antwoord", text: "Scoor je laag op zelfdiscipline? Dan heb je nog weken om echt met een planning te werken. Daarna is het hoge antwoord gewoon waar." },
+  { title: "Antwoord eerlijk en spontaan", text: "Dat is ook het advies van NOA. Kies wat je echt doet, ook als een ander antwoord mooier klinkt." },
+  { title: "Lees tot en met het laatste woord", text: "Woorden als niet, weinig, zelden en alleen als draaien een stelling om. Uit onderzoek blijkt dat mensen juist zulke stellingen verkeerd lezen." },
+  { title: "Denk aan de afgelopen weken", text: "Alle vragen gaan over studeren. Haal bij twijfel een echt moment voor de geest, zoals je laatste toetsweek of groepsopdracht." },
+  { title: "Ga niet op zoek naar controlevragen", text: "Wie bij elke stelling bedenkt wat goed staat, moet dat de hele lijst volhouden en spreekt zichzelf snel tegen. Wie eerlijk is, hoeft niets te onthouden." },
+  { title: "Gebruik het midden als het klopt", text: "Soms weet je het echt niet, of verschilt het per keer. Kies dan gerust het midden. Weet je het wel, kies dan de kant die bij je past." },
+  { title: "Houd tempo", text: "Bij onze oefentest heb je ongeveer elf seconden per stelling. Dat is genoeg om te lezen en te kiezen, maar niet om lang te twijfelen. Hoeveel vragen de echte test heeft, is niet bekend." },
 ];
 
 export const roundTwoTips: Tip[] = [

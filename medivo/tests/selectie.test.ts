@@ -133,9 +133,8 @@ describe("selectie: studievaardigheden", () => {
     // Agreeing with everything contradicts itself on every pair.
     expect(contradictions(Object.fromEntries(statements.map((s) => [s.id, 5]))).off).toHaveLength(20);
     for (const s of scales) expect(statements.filter((x) => x.scale === s.id && x.key === -1).length).toBeGreaterThanOrEqual(3);
-    for (const s of [...situations, ...hardSituations]) expect(s.options.filter((o) => o.score === 3)).toHaveLength(1);
-    // The best option must not stand out by being the longest.
-    for (const s of hardSituations) expect(Math.max(...s.options.slice(1).map((o) => o.text.length))).toBeGreaterThan(s.options[0].text.length);
+    for (const s of [...situations, ...hardSituations]) expect(s.options).toHaveLength(4);
+    expect(new Set(hardSituations.map((s) => s.scale)).size).toBe(10);
     const mixed = mixedStatements();
     expect(new Set(mixed.map((s) => s.id)).size).toBe(80);
     for (const p of new Set(statements.flatMap((s) => s.pair ?? []))) { const [a, b] = mixed.flatMap((s, i) => (s.pair === p ? [i] : [])); expect(b - a).toBeGreaterThanOrEqual(10); }

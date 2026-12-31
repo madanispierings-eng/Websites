@@ -10,12 +10,14 @@ import { StudyProgress } from "@/components/course/study-progress";
 import { CourseAbout } from "@/components/course/course-about";
 import { CourseReview } from "@/components/course/course-review";
 import { VisitBeacon } from "@/components/course/visit-beacon";
+import { InviteButton } from "@/components/invite-button";
 import { EmptyState } from "@/components/empty-state";
 import { getCourse, getTopicsWithSummary, getTopicTree } from "@/lib/data/catalog";
 import { getCourseOverview, getCoursePreview, getCourseProgress } from "@/lib/data/learning";
 import { getMyReview, getPublishedReviews } from "@/lib/data/reviews";
+import { getInvitation } from "@/lib/referrals";
 import { courseImage } from "@/lib/course-visuals";
-import { container, buyHref, contentSoon, coursePrice, ecLabel, pricing, yearLabel } from "@/lib/site";
+import { container, buyHref, contentSoon, coursePrice, ecLabel, euro, pricing, yearLabel } from "@/lib/site";
 import { getViewer } from "@/lib/supabase/server";
 import { courseLabel, getCourseSeo } from "@/lib/course-seo";
 import { siteUrl } from "@/lib/env";
@@ -37,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CoursePage({ params }: Props) {
   const course = await getCourse((await params).slug);
   if (!course) notFound();
-  const [overview, allTopics, withSummary, viewer, progress, myReview, preview, reviews] = await Promise.all([
+  const [overview, allTopics, withSummary, viewer, progress, myReview, preview, reviews, invitation] = await Promise.all([
     getCourseOverview(course.id),
     getTopicTree(course.id),
     getTopicsWithSummary(course.id),
@@ -46,6 +48,7 @@ export default async function CoursePage({ params }: Props) {
     getMyReview(course.id),
     getCoursePreview(course.id),
     getPublishedReviews(course.id),
+    getViewer().then((v) => (v ? getInvitation(v.user.id) : null)),
   ]);
   // Topics that only group exam questions have no summary to link to; leave them out (unless none has one yet).
   const topics = withSummary.size ? allTopics.filter((t) => withSummary.has(t.id)) : allTopics;
@@ -93,7 +96,10 @@ export default async function CoursePage({ params }: Props) {
           <Image src={image.src} alt="" fill priority sizes="(min-width: 640px) 62vw, 100vw" className="object-cover" />
           <div className="absolute inset-0 bg-gradient-to-r from-navy via-navy/85 to-navy/65 sm:via-navy/85 sm:to-navy/30 lg:via-navy/55 lg:to-navy/0" aria-hidden="true" />
         </div>
-        <div className="relative max-w-2xl px-6 py-10 sm:px-10 sm:py-12">
+        {invitation ? (
+          <InviteButton className="absolute right-4 top-4 z-10 sm:right-6 sm:top-6" url={invitation.url} balance={invitation.balance ? euro(invitation.balance / 100) : null} invited={invitation.invited} />
+        ) : null}
+        <div className={cn("relative max-w-2xl px-6 py-10 sm:px-10 sm:py-12", invitation && "max-sm:pt-20")}>
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-white/75">
             {yearLabel(course.studyYear)}
             {seo.code ? ` · ${seo.code}` : ""}

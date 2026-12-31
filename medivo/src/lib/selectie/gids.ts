@@ -80,17 +80,25 @@ export const studyTips: Tip[] = [
 ];
 
 export const roundTwoTips: Tip[] = [
-  { title: "Gebruik de groep", text: "Leg een onderwerp in je eigen woorden uit aan een ander. Waar je vastloopt, zit het gat in je kennis." },
+  { title: "Zet de leerdoelen om in vragen", text: "Lees voor de eindtoets elk leerdoel nog een keer en beantwoord het uit je hoofd. Lukt dat niet, dan weet je precies wat je nog moet nakijken." },
   { title: "Reken na en lees de vraag twee keer", text: "Bij een tentamen zitten fouten vaak in woorden als ‘niet’, ‘vooral’ en ‘het minst’. Bij rekenvragen zijn de foute opties vaak een tussenstap." },
 ];
 
 /** How to take notes in a short lecture. Every claim about research is traceable to a source in `noteSources`. */
 export const noteSteps: Tip[] = [
-  { title: "Vooraf: bedenk de hoofdvraag", text: "Lees de titel en schrijf op welke vraag dit college gaat beantwoorden. Je weet dan waar je op moet letten." },
+  { title: "Vooraf: achterhaal de leerdoelen", text: "Soms geeft de docent ze, vaak op een van de eerste dia’s. Neem ze dan over en let hier tijdens het college het meest op. Krijg je ze niet, bedenk ze dan zelf uit de titel en de eerste dia’s: ‘na dit college kan ik uitleggen hoe …’. Zet ze bovenaan je aantekeningen." },
   { title: "Tijdens: eerst luisteren, dan noteren", text: "Wacht tot de docent een gedachte heeft afgemaakt. Schrijf die daarna in een paar woorden van jezelf op. Kun je dat niet, dan heb je het nog niet begrepen: zet een vraagteken en luister door." },
-  { title: "Noteer vier dingen", text: "Oorzaak en gevolg met pijlen, getallen en grenswaarden, verschillen tussen twee dingen, en uitzonderingen. Voorbeelden en inleidende zinnen laat je weg. Een getal of definitie neem je wel precies over." },
-  { title: "Elke pauze: vul aan", text: "Gebruik de eerste minuten na elk college om gaten te vullen en verbanden te tekenen. Overschrijven in het net heeft weinig zin. Vergelijk ook met iemand naast je." },
+  { title: "Noteer wat bij een leerdoel hoort", text: "Let vooral op vier dingen: oorzaak en gevolg met pijlen, getallen en grenswaarden, verschillen tussen twee dingen, en uitzonderingen. Voorbeelden en inleidende zinnen laat je weg. Een getal of definitie neem je wel precies over." },
+  { title: "Elke pauze: vul aan", text: "Loop de leerdoelen langs en vul aan waar je nog niets hebt staan. Teken ook verbanden. Overschrijven in het net heeft weinig zin. Vergelijk ook met iemand naast je." },
   { title: "Daarna: leg alles weg", text: "Schrijf per college uit je hoofd op wat je nog weet. Kijk pas daarna in je aantekeningen en leer wat ontbrak. Alleen herlezen voelt goed, maar levert minder op." },
+];
+
+/** The group work after the lectures: finish and understand as many questions as possible in little time. */
+export const groupTips: Tip[] = [
+  { title: "Lees eerst alle vragen", text: "Zoek bij elke vraag het leerdoel. Zo zie je welke stof terugkomt en welke vragen het meeste werk zijn." },
+  { title: "Verdeel snel", text: "Waarschijnlijk verdelen jullie de vragen. Spreek ook een tijd af waarop iedereen klaar is, zodat er tijd overblijft om de antwoorden te bespreken." },
+  { title: "Overleg, of ga zelf aan de slag", text: "Overleggen helpt als je vastloopt of als iemand iets goed kan uitleggen. Loopt het gesprek traag of dwaalt het af, werk dan zelf verder. Je mag dit per vraag kiezen." },
+  { title: "Zorg dat je elk antwoord begrijpt", text: "Een antwoord van een ander overnemen is niet genoeg, want bij de eindtoets heb je je aantekeningen niet. Vraag waarom het klopt en zeg het daarna in je eigen woorden na." },
 ];
 
 export const noteExample = {

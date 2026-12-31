@@ -56,7 +56,7 @@ export function EducationDayRunner({ dayId, signedIn, next }: { dayId: string; s
           {steps.map((s, i) => <li key={s} className="flex justify-between gap-4 py-3 text-navy"><span>{s}</span><span className="shrink-0 text-muted-ink">{i < 3 ? `${day.lectures[i].minutes} min` : i === 3 ? "ongeveer 30 min" : `${day.test.minutes} min`}</span></li>)}
         </ol>
         <p className="mt-5 max-w-2xl leading-relaxed text-muted-ink">
-          Je ziet elk college één keer. Bij deze toets leg je je aantekeningen weg. Typ dus niet alles over: <a href="#aantekeningen" className="font-medium text-blue underline underline-offset-2 hover:text-navy">zo maak je handige aantekeningen</a>. Het eerste college kun je zonder account bekijken.
+          Je ziet elk college één keer. Bij de eindtoets heb je geen aantekeningen, net als op de onderwijsdag. Typ dus niet alles over: <a href="#aantekeningen" className="font-medium text-blue underline underline-offset-2 hover:text-navy">zo maak je handige aantekeningen</a>. Het eerste college kun je zonder account bekijken.
         </p>
         <Button size="lg" className="mt-6" onClick={() => setStep(0)}>Begin met college 1</Button>
       </div>
@@ -76,7 +76,7 @@ export function EducationDayRunner({ dayId, signedIn, next }: { dayId: string; s
       ) : step === 4 ? (
         <div className="rounded-xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-8">
           <h2 className="text-2xl font-semibold text-navy">Eindtoets</h2>
-          <p className="mt-3 max-w-2xl leading-relaxed text-navy">{questions.length} vragen in {day.test.minutes} minuten. Leg je aantekeningen weg. Schrijf nu eerst uit je hoofd per college drie punten op. Dat kost twee minuten en haalt de stof terug.</p>
+          <p className="mt-3 max-w-2xl leading-relaxed text-navy">{questions.length} vragen in {day.test.minutes} minuten. Leg je aantekeningen weg. Beantwoord nu eerst elk leerdoel dat je opschreef uit je hoofd. Dat kost een paar minuten en haalt de stof terug.</p>
           <Button size="lg" className="mt-6" onClick={() => setStep(5)}>Start de toets</Button>
         </div>
       ) : step === 5 ? (
@@ -93,7 +93,7 @@ function Notes({ value, onChange }: { value: string; onChange: (v: string) => vo
     <div className="rounded-xl border border-line bg-white p-4 shadow-[var(--shadow-card)] sm:p-5">
       <label htmlFor="aantekeningen" className="font-semibold text-navy">Je aantekeningen</label>
       <p className="mt-1 text-sm text-muted-ink">Op papier mag ook. Dit blijft op je eigen apparaat.</p>
-      <Textarea id="aantekeningen" value={value} onChange={(e) => onChange(e.target.value)} className="mt-3 min-h-40 bg-white lg:min-h-72" placeholder="In je eigen woorden: oorzaak → gevolg, getallen, verschillen, uitzonderingen" />
+      <Textarea id="aantekeningen" value={value} onChange={(e) => onChange(e.target.value)} className="mt-3 min-h-40 bg-white lg:min-h-72" placeholder="Begin met de leerdoelen. Daarna in je eigen woorden: oorzaak → gevolg, getallen, verschillen, uitzonderingen" />
     </div>
   );
 }
@@ -160,7 +160,7 @@ function Tasks({ tasks, notes, onNotes, onDone }: { tasks: { question: string; m
     <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <section aria-labelledby="opdracht" className="rounded-xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-8">
         <h2 id="opdracht" className="text-2xl font-semibold text-navy">Groepsopdracht</h2>
-        <p className="mt-3 max-w-2xl leading-relaxed text-muted-ink">Op de onderwijsdag werk je de stof in groepjes uit. Doe dit met iemand die ook meedoet, of leg je antwoord hardop uit. Vergelijk daarna pas met het voorbeeldantwoord.</p>
+        <p className="mt-3 max-w-2xl leading-relaxed text-muted-ink">Op de onderwijsdag werk je na de colleges vragen uit met een groepje. Je hebt weinig tijd, dus verdeel de vragen of ga zelf aan de slag. Neem hier ongeveer 30 minuten voor. Vergelijk daarna pas met het voorbeeldantwoord en ga door tot je snapt waarom het klopt.</p>
         <ol className="mt-7 space-y-9">
           {tasks.map((t, i) => (
             <li key={t.question}>

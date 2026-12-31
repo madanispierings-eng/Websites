@@ -80,10 +80,35 @@ export const studyTips: Tip[] = [
 ];
 
 export const roundTwoTips: Tip[] = [
-  { title: "Bekijk vooraf de titels", text: "Schrijf bij de start van elk college op wat je denkt dat de hoofdvraag is. Je luistert dan gerichter." },
-  { title: "Noteer oorzaak en gevolg", text: "Schrijf niet alles mee. Noteer ketens met pijlen, getallen en uitzonderingen. Daar zijn makkelijk toetsvragen over te maken." },
-  { title: "Zet een vraagteken in de kantlijn", text: "Begrijp je iets niet, markeer het en luister door. In de groep kun je het navragen." },
   { title: "Gebruik de groep", text: "Leg een onderwerp in je eigen woorden uit aan een ander. Waar je vastloopt, zit het gat in je kennis." },
-  { title: "Toets jezelf in de pauze", text: "Leg je aantekeningen weg en schrijf de drie belangrijkste punten per college op. Ophalen uit je geheugen werkt beter dan nog een keer lezen." },
   { title: "Reken na en lees de vraag twee keer", text: "Bij een tentamen zitten fouten vaak in woorden als ‘niet’, ‘vooral’ en ‘het minst’. Bij rekenvragen zijn de foute opties vaak een tussenstap." },
+];
+
+/** How to take notes in a short lecture. Every claim about research is traceable to a source in `noteSources`. */
+export const noteSteps: Tip[] = [
+  { title: "Vooraf: bedenk de hoofdvraag", text: "Lees de titel en schrijf op welke vraag dit college gaat beantwoorden. Je weet dan waar je op moet letten." },
+  { title: "Tijdens: eerst luisteren, dan noteren", text: "Wacht tot de docent een gedachte heeft afgemaakt. Schrijf die daarna in een paar woorden van jezelf op. Kun je dat niet, dan heb je het nog niet begrepen: zet een vraagteken en luister door." },
+  { title: "Noteer vier dingen", text: "Oorzaak en gevolg met pijlen, getallen en grenswaarden, verschillen tussen twee dingen, en uitzonderingen. Voorbeelden en inleidende zinnen laat je weg. Een getal of definitie neem je wel precies over." },
+  { title: "Elke pauze: vul aan", text: "Gebruik de eerste minuten na elk college om gaten te vullen en verbanden te tekenen. Overschrijven in het net heeft weinig zin. Vergelijk ook met iemand naast je." },
+  { title: "Daarna: leg alles weg", text: "Schrijf per college uit je hoofd op wat je nog weet. Kijk pas daarna in je aantekeningen en leer wat ontbrak. Alleen herlezen voelt goed, maar levert minder op." },
+];
+
+export const noteExample = {
+  said: "‘De AV-knoop houdt de prikkel ongeveer 0,1 seconde vast, en dat is handig, want daardoor kunnen de boezems hun bloed nog in de kamers persen voordat de kamers gaan samentrekken.’",
+  short: "AV-knoop: 0,1 s vertraging → boezems eerst leeg → kamers voller",
+};
+
+export const noteFindings: string[] = [
+  "Studenten die een college letterlijk meetypten, onthielden direct erna het meest. Een dag later was dat voordeel weg als ze niets hadden nagekeken. Toen deden studenten met geordende aantekeningen het beter.",
+  "Met de hand schrijven geeft gemiddeld een klein voordeel. In een grote herhaling van het bekendste onderzoek was er bij een toets direct erna geen duidelijk verschil. Kies dus wat voor jou werkt.",
+  "Aantekeningen aanvullen in pauzes tijdens het college werkte beter dan één keer aanvullen na afloop.",
+  "Jezelf overhoren werkt beter dan opnieuw lezen, ook als de toets nog dezelfde dag is.",
+];
+
+export const noteSources = [
+  { label: "Bui e.a. (2013), meetypen of ordenen", url: "https://doi.org/10.1037/a0030367" },
+  { label: "Flanigan e.a. (2024), typen of schrijven, 24 studies", url: "https://doi.org/10.1007/s10648-024-09914-w" },
+  { label: "Urry e.a. (2021), herhaling van het onderzoek", url: "https://doi.org/10.1177/0956797620965541" },
+  { label: "Luo e.a. (2016), aanvullen in pauzes", url: "https://doi.org/10.1007/s11251-016-9370-4" },
+  { label: "Rowland (2014), overhoren of herlezen", url: "https://pubmed.ncbi.nlm.nih.gov/25150680/" },
 ];

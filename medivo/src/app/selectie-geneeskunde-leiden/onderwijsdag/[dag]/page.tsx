@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { EducationDayRunner } from "@/components/selectie/education-day";
+import { NoteGuide } from "@/components/selectie/note-guide";
 import { TipList } from "@/components/selectie/tip-list";
 import { getDay } from "@/lib/selectie/dagen";
 import { roundTwoTips } from "@/lib/selectie/gids";
@@ -32,7 +33,7 @@ export default async function DayPage({ params }: Props) {
       <h1 className="mt-5 text-3xl font-bold tracking-[-0.02em] text-navy sm:text-[2.5rem]">Onderwijsdag: {day.title.toLowerCase()}</h1>
       <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted-ink">{day.intro}</p>
       <div className="mt-8"><EducationDayRunner dayId={day.id} signedIn={Boolean(viewer)} next={`${base}/onderwijsdag/${day.id}`} /></div>
-      <section className="mt-14" aria-labelledby="tips"><h2 id="tips" className="mb-6 text-2xl font-semibold text-navy">Zo leer je veel op één dag</h2><TipList tips={roundTwoTips} /></section>
+      <section id="aantekeningen" className="mt-14 scroll-mt-24" aria-labelledby="tips"><h2 id="tips" className="mb-6 text-2xl font-semibold text-navy">Zo leer je veel op één dag</h2><NoteGuide /><div className="mt-10"><TipList tips={roundTwoTips} /></div></section>
     </main>
   );
 }

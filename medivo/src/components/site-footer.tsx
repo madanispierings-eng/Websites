@@ -10,7 +10,7 @@ const columns = [
     title: "Platform",
     links: [
       { href: "/vakken", label: "Alle vakken" },
-      { href: selectionPath, label: "Selectie Geneeskunde Leiden" },
+      { href: selectionPath, label: "Decentrale selectie Leiden oefenen" },
       { href: "/dashboard", label: "Mijn dashboard" },
       { href: "/registreren", label: "Account aanmaken", guestOnly: true },
     ],

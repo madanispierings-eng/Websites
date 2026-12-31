@@ -1,11 +1,18 @@
 import Link from "next/link";
 import { ChevronRight, House } from "lucide-react";
+import { siteUrl } from "@/lib/env";
 import { BackButton } from "./back-button";
 
 export function Breadcrumbs({ items, back = false }: { items: { href?: string; label: string }[]; back?: boolean }) {
   const fallback = [...items].reverse().find((i) => i.href)?.href ?? "/";
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [{ href: "/", label: "Home" }, ...items].map((i, n) => ({ "@type": "ListItem", position: n + 1, name: i.label, ...(i.href ? { item: `${siteUrl}${i.href}` } : {}) })),
+  };
   return (
     <nav aria-label="Kruimelpad" className="flex items-center gap-3 text-xs text-muted-ink">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       {back ? <BackButton fallback={fallback} /> : null}
       <ol className="flex flex-wrap items-center gap-1.5">
         <li>

@@ -20,7 +20,7 @@ export function SelectionTeaser() {
       <div className={cn(container, "grid items-center gap-10 py-14 lg:grid-cols-2 lg:gap-16 lg:py-20")}>
         <div className="max-w-xl">
           <h2 id="selectie-titel" className="text-3xl font-bold tracking-[-0.02em] sm:text-4xl">
-            Gratis oefenen voor de selectie Geneeskunde Leiden
+            Gratis oefenen voor de decentrale selectie Geneeskunde Leiden
           </h2>
           <p className="mt-4 text-lg leading-relaxed text-white/85">
             In 2026 viel 63% van de kandidaten af in de eerste ronde. Train alle acht onderdelen van de capaciteitentest, van makkelijk

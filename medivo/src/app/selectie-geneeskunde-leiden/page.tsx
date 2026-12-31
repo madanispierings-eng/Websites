@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { FaqList } from "@/components/faq-list";
 import { NoteGuide } from "@/components/selectie/note-guide";
+import { SampleQuestions } from "@/components/selectie/sample-questions";
 import { TipList } from "@/components/selectie/tip-list";
 import { Button } from "@/components/ui/button";
 import { parts } from "@/lib/selectie";
@@ -17,8 +18,8 @@ import { cn } from "@/lib/utils";
 
 const base = "/selectie-geneeskunde-leiden";
 export const metadata: Metadata = {
-  title: "Selectie Geneeskunde Leiden: gratis voorbereiding",
-  description: "Bereid je gratis voor op de decentrale selectie Geneeskunde in Leiden: capaciteitentest, studievaardighedentest en onderwijsdag. Met een duidelijke aanpak, tien levels per onderdeel, toetsmodus en uitleg bij elke vraag.",
+  title: { absolute: "Decentrale selectie Geneeskunde Leiden 2027: gratis oefenen" },
+  description: "Oefen gratis voor de decentrale selectie Geneeskunde in Leiden: alle acht onderdelen van de capaciteitentest, de studievaardighedentest en een toets op tijd.",
   alternates: { canonical: base },
 };
 
@@ -32,6 +33,8 @@ const sources = [
 ];
 
 const faq = [
+  { q: "Kun je oefenen voor de decentrale selectie Geneeskunde in Leiden?", a: "Ja, vooral voor de capaciteitentest in ronde 1. Je kunt alle acht vraagvormen oefenen en leren om sneller te werken. Bij de studievaardighedentest kun je leren wat er wordt gemeten. De onderwerpen van de colleges in ronde 2 zijn vooraf niet bekend, maar je kunt wel oefenen hoe je op één dag veel leert." },
+  { q: "Wanneer is de selectie Geneeskunde Leiden in 2027?", a: "Aanmelden in Studielink kan tot en met 15 januari 2027. Ronde 1 met de tests is op 12 februari 2027 en ronde 2, de onderwijsdag, op 12 maart 2027. Je rangnummer krijg je op 15 april 2027." },
   { q: "Is dit echt gratis?", a: "Ja. Je eerste ronde doe je zonder account. Daarna maak je een gratis account, zodat we je voortgang kunnen bewaren. Je betaalt niets." },
   { q: "Zijn dit de echte vragen?", a: "Nee. De echte vragen zijn geheim. We hebben alle vragen zelf gemaakt in de vorm die NOA, de maker van de test, op zijn eigen site laat zien." },
   { q: "Heeft oefenen wel zin?", a: "Je leert de vraagvormen en je tempo kennen, zodat je op de dag zelf geen tijd verliest aan uitzoeken wat de bedoeling is. Hoeveel punten dat oplevert, verschilt per persoon. Een plaats kunnen we niet beloven." },
@@ -59,7 +62,7 @@ export default async function SelectionPage() {
       <section className="border-b border-line bg-white">
         <div className={cn(container, "grid gap-10 py-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:py-16")}>
           <div>
-            <h1 className="text-[2.1rem] font-bold leading-[1.1] tracking-[-0.03em] text-navy sm:text-5xl">Selectie Geneeskunde Leiden</h1>
+            <h1 className="text-[2.1rem] font-bold leading-[1.1] tracking-[-0.03em] text-navy sm:text-5xl">Decentrale selectie Geneeskunde Leiden oefenen</h1>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-ink">
               Een pittige selectie: ruim 1300 kandidaten voor 320 plaatsen. Oefen gratis en zo veel als je wilt, tot je sneller en nauwkeuriger bent dan de rest.
             </p>
@@ -73,6 +76,12 @@ export default async function SelectionPage() {
           </div>
           <Image src="/images/lumc.webp" alt="Het gebouw van het LUMC in Leiden" width={1600} height={1200} priority sizes="(min-width: 1024px) 40vw, 100vw" className="aspect-[4/3] w-full rounded-xl object-cover" />
         </div>
+      </section>
+
+      <section className={cn(container, "pt-14 lg:pt-20")} aria-labelledby="voorbeeld">
+        <h2 id="voorbeeld" className={h2}>Voorbeeldvragen van de capaciteitentest</h2>
+        <p className="mt-3 max-w-2xl leading-relaxed text-muted-ink">Zo zien vier van de acht onderdelen eruit. We hebben deze vragen zelf gemaakt. Bedenk eerst je antwoord en bekijk dan de uitleg.</p>
+        <SampleQuestions />
       </section>
 
       <section className={cn(container, "py-14 lg:py-20")} aria-labelledby="werking">

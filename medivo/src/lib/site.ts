@@ -147,5 +147,5 @@ export function ecLabel(ec: number | null) {
  * The free preparation for the medicine selection. While false only admins can open it or see a link to it;
  * everyone else gets "page not found". Set to true to publish it.
  */
-export const selectionOpen: boolean = false;
+export const selectionOpen: boolean = true;
 export const selectionPath = "/selectie-geneeskunde-leiden";

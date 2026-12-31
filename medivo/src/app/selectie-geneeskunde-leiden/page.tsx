@@ -80,7 +80,7 @@ export default async function SelectionPage() {
 
       <section className={cn(container, "pt-14 lg:pt-20")} aria-labelledby="voorbeeld">
         <h2 id="voorbeeld" className={h2}>Voorbeeldvragen van de capaciteitentest</h2>
-        <p className="mt-3 max-w-2xl leading-relaxed text-muted-ink">Zo zien vier van de acht onderdelen eruit. We hebben deze vragen zelf gemaakt. Bedenk eerst je antwoord en bekijk dan de uitleg.</p>
+        <p className="mt-3 max-w-2xl leading-relaxed text-muted-ink">Zo zien vier van de acht onderdelen eruit. We hebben deze vragen zelf gemaakt. Kies een antwoord, dan zie je meteen of het klopt.</p>
         <SampleQuestions />
       </section>
 

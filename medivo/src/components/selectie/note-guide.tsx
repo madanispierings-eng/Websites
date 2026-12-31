@@ -1,4 +1,5 @@
-import { noteExample, noteFindings, noteSources, noteSteps } from "@/lib/selectie/gids";
+import { TipList } from "@/components/selectie/tip-list";
+import { groupTips, noteExample, noteFindings, noteSources, noteSteps } from "@/lib/selectie/gids";
 
 /** Round 2: why typing along word for word is not the best use of a short lecture, and what to do instead. */
 export function NoteGuide() {
@@ -28,6 +29,9 @@ export function NoteGuide() {
         <ul className="mt-2 list-disc space-y-2 pl-5 leading-relaxed text-navy/85">{noteFindings.map((f) => <li key={f}>{f}</li>)}</ul>
         <p className="mt-4 text-sm leading-relaxed text-muted-ink">Bronnen: {noteSources.map((s, i) => <span key={s.url}>{i ? "; " : ""}<a href={s.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-navy">{s.label}</a></span>)}.</p>
       </details>
+      <h3 className="mt-12 text-xl font-semibold text-navy">Na de colleges: samen of zelf aan de slag</h3>
+      <p className="mb-6 mt-3 max-w-2xl leading-relaxed text-navy/90">Volgens Leiden werk je de stof na de colleges uit in groepjes. Je hebt weinig tijd. De kunst is om zo veel mogelijk vragen uit te werken en de antwoorden ook echt te begrijpen. Kies de manier waarop jij het meeste leert.</p>
+      <TipList tips={groupTips} />
     </div>
   );
 }

@@ -28,7 +28,7 @@ const sections: LegalSection[] = [
       "Accountgegevens: je naam, e-mailadres en een versleuteld wachtwoord. We kunnen je wachtwoord zelf niet inzien.",
       "Studiegegevens die je zelf invult, zoals je studiejaar.",
       selectionOpen
-        ? "Gebruik en voortgang: je antwoorden op oefenvragen, afgevinkte leerdoelen, gemarkeerde vragen, bezochte vakken, je resultaten op oefententamens en je scores op de oefentoetsen voor de selectie. Je antwoorden op de studievaardighedenvragenlijst blijven op je eigen apparaat; wij ontvangen die niet."
+        ? "Gebruik en voortgang: je antwoorden op oefenvragen, afgevinkte leerdoelen, gemarkeerde vragen, bezochte vakken, je resultaten op oefententamens en je scores op de oefentoetsen voor de selectie. Je antwoorden op de studievaardighedenvragenlijst blijven op je eigen apparaat; wij ontvangen die niet. Oefen je voor de selectie zonder account, dan blijven je rondes ook op je apparaat. Ze worden pas opgeslagen als je daarna inlogt."
         : "Gebruik en voortgang: je antwoorden op oefenvragen, afgevinkte leerdoelen, gemarkeerde vragen, bezochte vakken en je resultaten op oefententamens.",
       "Aankopen: welk vak je wanneer hebt gekocht, het bedrag en tot wanneer je toegang hebt. Je betaalgegevens (zoals rekening- of kaartnummer) verwerkt Stripe; die ontvangen wij niet.",
       "Uitnodigingen: je persoonlijke uitnodigingslink, wie jou heeft uitgenodigd en je tegoed. Wie jou uitnodigt, ziet alleen hoeveel vrienden een vak hebben gekocht en niet hun namen.",

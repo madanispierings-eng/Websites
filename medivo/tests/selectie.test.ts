@@ -140,3 +140,13 @@ describe("selectie: studievaardigheden", () => {
     for (const p of new Set(statements.flatMap((s) => s.pair ?? []))) { const [a, b] = mixed.flatMap((s, i) => (s.pair === p ? [i] : [])); expect(b - a).toBeGreaterThanOrEqual(10); }
   });
 });
+
+describe("selectie: zonder account", () => {
+  it("keeps rounds per part and leaves the answers out of the progress", async () => {
+    const { addGuestRound, guestRounds } = await import("@/lib/selectie/guest");
+    const r = (part: "cijferreeksen" | "rekenvaardigheid", round: number) => ({ part, step: 1, round, correct: 8, seconds: 50, at: "2027-01-01T10:00:00Z", answers: { 0: [1] } });
+    const all = addGuestRound(addGuestRound([r("cijferreeksen", 1)], r("rekenvaardigheid", 1)), r("cijferreeksen", 2));
+    expect(guestRounds(all, "cijferreeksen").map((x) => x.round)).toEqual([2, 1]);
+    expect(guestRounds(all, "cijferreeksen")[0]).not.toHaveProperty("answers");
+  });
+});

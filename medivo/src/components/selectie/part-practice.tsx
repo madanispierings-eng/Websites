@@ -6,18 +6,19 @@ import { BookOpen, Check, Lock } from "lucide-react";
 import { saveResult, saveRound } from "@/app/selectie-geneeskunde-leiden/actions";
 import { Button } from "@/components/ui/button";
 import { getPart, isCorrect, makeSet, type PartId, type SelQuestion } from "@/lib/selectie";
+import { addGuestRound, GUEST_STEP, guestKey, guestRounds, type GuestRound } from "@/lib/selectie/guest";
 import { NEEDED, passMark, roundQuestions, ROUNDS, roundSize, stepName, STEPS, targetSeconds } from "@/lib/selectie/ladder";
 import { inTime, nextRound, openStep, passed, stepState, todayCount, type RoundResult } from "@/lib/selectie/rounds";
 import type { Standing } from "@/lib/selectie/server";
 import { cn } from "@/lib/utils";
 import { AccountGate } from "./account-gate";
+import { AccountNote } from "./account-note";
 import { QuestionView, toggle } from "./question-view";
 import { ReviewList, type Answers } from "./review-list";
 import { StandingNote } from "./standing-note";
 import { TimedSection } from "./timed-section";
 import { clock, newSeed, readLocal, writeLocal } from "./use-timer";
 
-const freeKey = "medivo-selectie-gratis";
 const nr = (n: number) => String(Math.round(n * 10) / 10).replace(".", ",");
 const card = "rounded-xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-7";
 
@@ -37,19 +38,29 @@ export function PartPractice({ partId, signedIn, rounds: initial, today, next, s
   const [stage, setStage] = useState<Stage>({ name: "start" });
   const open = openStep(partId, rounds);
   const [chosen, setChosen] = useState<number | null>(null);
-  const step = chosen ?? open;
+  const step = chosen ?? (signedIn ? open : GUEST_STEP);
   const top = useRef<HTMLDivElement>(null);
   const first = useRef(true);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
     top.current?.scrollIntoView({ block: "start" });
   }, [stage.name]);
+  // Without an account the rounds are kept on the device. Once there is one, they move to it, for every part at once.
+  useEffect(() => {
+    const kept = readLocal<GuestRound[]>(guestKey, []);
+    if (!kept.length) return;
+    if (!signedIn) return setRounds(guestRounds(kept, partId));
+    writeLocal(guestKey, null);
+    setRounds((x) => [...guestRounds(kept, partId), ...x]);
+    void (async () => {
+      const failed: GuestRound[] = [];
+      for (const r of [...kept].reverse()) if (!(await saveRound({ part: r.part, step: r.step, round: r.round, answers: r.answers, seconds: r.seconds }).catch(() => false))) failed.unshift(r);
+      if (failed.length) writeLocal(guestKey, failed);
+    })();
+  }, [signedIn, partId]);
 
-  // Without an account one round is free, whichever part it is.
   const startRound = (s: number) => {
-    const used = readLocal<number>(freeKey, 0);
-    if (!signedIn && used >= 1) return setStage({ name: "account" });
-    if (!signedIn) writeLocal(freeKey, used + 1);
+    if (!signedIn && s > GUEST_STEP) return setStage({ name: "account" });
     const round = nextRound(partId, s, rounds);
     setStage({ name: "ronde", step: s, round, questions: roundQuestions(partId, s, round) });
   };
@@ -59,7 +70,7 @@ export function PartPractice({ partId, signedIn, rounds: initial, today, next, s
     setRounds(all);
     setChosen(null);
     setStage({ name: "rondeklaar", result, opened: openStep(partId, all) > open, questions: s.questions, answers, saved: signedIn ? "laden" : true });
-    if (!signedIn) return;
+    if (!signedIn) return writeLocal(guestKey, addGuestRound(readLocal<GuestRound[]>(guestKey, []), { ...result, answers }));
     const saved = await saveRound({ part: partId, step: s.step, round: s.round, answers, seconds }).catch(() => false);
     setStage((x) => (x.name === "rondeklaar" && x.result === result ? { ...x, saved } : x));
   };
@@ -80,7 +91,8 @@ export function PartPractice({ partId, signedIn, rounds: initial, today, next, s
     <div ref={top} className="scroll-mt-24">
       {stage.name === "start" ? (
         <div className="space-y-5">
-          <Ladder part={partId} rounds={rounds} open={open} step={step} today={today} theory={`${next}/theorie`} sections={sections} onStep={setChosen} onStart={() => startRound(step)} />
+          {signedIn ? null : <AccountNote next={next} text="Level 1 oefen je zonder account. Met een gratis account slaan we je voortgang op en kun je alle tien de levels maken." />}
+          <Ladder guest={!signedIn} part={partId} rounds={rounds} open={open} step={step} today={today} theory={`${next}/theorie`} sections={sections} onStep={(s) => (!signedIn && s > GUEST_STEP ? setStage({ name: "account" }) : setChosen(s))} onStart={() => startRound(step)} />
           <div className={cn(card, "flex flex-col items-start justify-between gap-4 md:flex-row md:items-center")}>
             <div>
               <h2 className="text-xl font-semibold text-navy">Toets dit onderdeel</h2>
@@ -90,11 +102,11 @@ export function PartPractice({ partId, signedIn, rounds: initial, today, next, s
           </div>
         </div>
       ) : stage.name === "account" ? (
-        <AccountGate next={next} title="Maak een gratis account om verder te gaan" text="Je eerste ronde was zonder account. Met een gratis account bewaren we je levels en je score, en doe je mee aan de toetsmodus. De hele voorbereiding is gratis." />
+        <AccountGate next={next} title="Ga verder met een gratis account" text="Zonder account kun je level 1 oefenen. Met een gratis account slaan we je voortgang op, kun je alle tien de levels maken en doe je mee aan de toetsen. Je betaalt niets." onBack={() => setStage({ name: "start" })} />
       ) : stage.name === "ronde" ? (
         <Round part={partId} step={stage.step} questions={stage.questions} two={part.pick === 2} onDone={(a, s) => void finishRound(stage, a, s)} />
       ) : stage.name === "rondeklaar" ? (
-        <RoundDone stage={stage} rounds={rounds} today={today} onNext={() => startRound(openStep(partId, rounds))} onBack={() => setStage({ name: "start" })} />
+        <RoundDone stage={stage} guestNext={signedIn ? null : next} rounds={rounds} today={today} onNext={() => startRound(openStep(partId, rounds))} onBack={() => setStage({ name: "start" })} />
       ) : stage.name === "toets" ? (
         <TimedSection title={part.title} questions={stage.questions} seconds={part.minutes * 60} onDone={(a, s) => void finishTest(stage.seed, stage.questions, a, s)} />
       ) : (
@@ -104,7 +116,7 @@ export function PartPractice({ partId, signedIn, rounds: initial, today, next, s
   );
 }
 
-function Ladder({ part, rounds, open, step, today, theory, sections, onStep, onStart }: { part: PartId; rounds: RoundResult[]; open: number; step: number; today: string; theory: string; sections: SectionLink[]; onStep: (s: number) => void; onStart: () => void }) {
+function Ladder({ guest, part, rounds, open, step, today, theory, sections, onStep, onStart }: { guest: boolean; part: PartId; rounds: RoundResult[]; open: number; step: number; today: string; theory: string; sections: SectionLink[]; onStep: (s: number) => void; onStart: () => void }) {
   const now = stepState(part, step, rounds), done = todayCount(part, rounds, today), size = roundSize(part);
   const section = sections.find((s) => s.levels.includes(step)), fresh = !rounds.length;
   return (
@@ -137,14 +149,14 @@ function Ladder({ part, rounds, open, step, today, theory, sections, onStep, onS
           </Link>
         </li>
         {Array.from({ length: STEPS }, (_, i) => i + 1).map((s) => {
-          const locked = s > open, st = stepState(part, s, rounds);
+          const account = guest && s > GUEST_STEP, locked = !account && s > open, st = stepState(part, s, rounds);
           return (
             <li key={s}>
               <button type="button" disabled={locked} aria-current={s === step ? "step" : undefined} onClick={() => onStep(s)}
                 className={cn("flex min-h-11 w-full items-center gap-3 rounded-md px-2 py-2 text-left", s === step ? "bg-sky" : !locked && "hover:bg-canvas")}>
-                <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold tabular-nums", st.done ? "bg-success-ink text-white" : locked ? "bg-canvas text-muted-ink" : "bg-blue text-white")}>{st.done ? <Check className="size-4" aria-label="gehaald" /> : s}</span>
-                <span className={cn("flex-1 text-[0.95rem]", locked ? "text-muted-ink" : "font-medium text-navy")}>{stepName(part, s)}</span>
-                {locked ? <Lock className="size-4 shrink-0 text-muted-ink" aria-label="nog dicht" /> : null}
+                <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold tabular-nums", st.done ? "bg-success-ink text-white" : locked || account ? "bg-canvas text-muted-ink" : "bg-blue text-white")}>{st.done ? <Check className="size-4" aria-label="gehaald" /> : s}</span>
+                <span className={cn("flex-1 text-[0.95rem]", locked || account ? "text-muted-ink" : "font-medium text-navy")}>{stepName(part, s)}</span>
+                {account ? <span className="shrink-0 text-sm text-muted-ink">met account</span> : locked ? <Lock className="size-4 shrink-0 text-muted-ink" aria-label="nog dicht" /> : null}
               </button>
             </li>
           );
@@ -211,7 +223,7 @@ function Round({ part, step, questions, two, onDone }: { part: PartId; step: num
   );
 }
 
-function RoundDone({ stage, rounds, today, onNext, onBack }: { stage: Extract<Stage, { name: "rondeklaar" }>; rounds: RoundResult[]; today: string; onNext: () => void; onBack: () => void }) {
+function RoundDone({ stage, guestNext, rounds, today, onNext, onBack }: { stage: Extract<Stage, { name: "rondeklaar" }>; guestNext: string | null; rounds: RoundResult[]; today: string; onNext: () => void; onBack: () => void }) {
   const { result: r, opened, questions, answers, saved } = stage;
   const size = questions.length, won = passed(r), accurate = r.correct >= passMark(r.part);
   const made = todayCount(r.part, rounds, today), st = stepState(r.part, r.step, rounds);
@@ -231,6 +243,7 @@ function RoundDone({ stage, rounds, today, onNext, onBack }: { stage: Extract<St
       <p className="mt-2 text-sm text-muted-ink">Vandaag heb je {made} vragen van dit onderdeel gemaakt.</p>
       {saved === false ? <p className="mt-2 text-sm text-danger" role="status">Deze ronde kon niet worden opgeslagen. Controleer je verbinding.</p> : null}
       <div className="mt-6 flex flex-wrap gap-3"><Button size="lg" onClick={onNext}>Volgende ronde</Button><Button size="lg" variant="outline" onClick={onBack}>Naar de levels</Button></div>
+      {guestNext ? <AccountNote className="mt-8 bg-canvas" next={guestNext} title={opened ? `Ga door naar level ${r.step + 1}` : undefined} text={opened ? "Met een gratis account ga je verder met de volgende levels en slaan we je voortgang op. De rondes die je op dit apparaat hebt gemaakt, nemen we mee." : "Deze ronde staat nu alleen op dit apparaat. Maak een gratis account, dan slaan we je voortgang op en kun je alle levels maken."} /> : null}
       <div className="mt-8 border-t border-line pt-6"><h3 className="mb-2 font-semibold text-navy">Bekijk je antwoorden</h3><ReviewList questions={questions} answers={answers} /></div>
     </section>
   );

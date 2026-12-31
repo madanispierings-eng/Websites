@@ -1,4 +1,5 @@
-import { noteExample, noteFindings, noteSources, noteSteps } from "@/lib/selectie/gids";
+import { TipList } from "@/components/selectie/tip-list";
+import { groupTips, noteExample, noteFindings, noteSources, noteSteps } from "@/lib/selectie/gids";
 
 /** Round 2: why typing along word for word is not the best use of a short lecture, and what to do instead. */
 export function NoteGuide() {
@@ -7,7 +8,7 @@ export function NoteGuide() {
       <h3 className="text-xl font-semibold text-navy">Typ niet alles over wat de docent zegt</h3>
       <div className="mt-3 max-w-2xl space-y-3 leading-relaxed text-navy/90">
         <p>Veel kandidaten typen het college woord voor woord mee. Je handen zijn dan bezig met de zin van net, terwijl de docent al verder is. Je hebt aan het eind veel tekst, maar je hebt nog niet nagedacht over wat er staat.</p>
-        <p>Op de onderwijsdag moet je de stof snel begrijpen: dezelfde dag werk je ermee in een groep en maak je de eindtoets. Werk daarom zo:</p>
+        <p>Tijdens de colleges mag je een laptop gebruiken, maar bij de eindtoets mag je je aantekeningen niet houden. Wat je dan niet begrijpt of onthoudt, ben je kwijt. Werk daarom zo:</p>
       </div>
       <div className="mt-6 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-12">
       <ol className="max-w-3xl space-y-5">
@@ -23,12 +24,14 @@ export function NoteGuide() {
         <div><dt className="font-semibold text-navy">Jij noteert</dt><dd className="mt-1.5 text-lg font-medium leading-relaxed text-navy">{noteExample.short}</dd></div>
       </dl>
       </div>
-      <p className="mt-6 max-w-2xl leading-relaxed text-navy/90">Leiden zegt op de website niet of je een laptop mag gebruiken en of je aantekeningen bij de eindtoets mag houden. De praktische informatie krijg je in februari. Oefen daarom een keer met pen en papier en een keer op een laptop.</p>
       <details className="group mt-6 max-w-3xl">
         <summary className="cursor-pointer py-2 font-semibold text-blue hover:text-navy">Wat onderzoek hierover zegt</summary>
         <ul className="mt-2 list-disc space-y-2 pl-5 leading-relaxed text-navy/85">{noteFindings.map((f) => <li key={f}>{f}</li>)}</ul>
         <p className="mt-4 text-sm leading-relaxed text-muted-ink">Bronnen: {noteSources.map((s, i) => <span key={s.url}>{i ? "; " : ""}<a href={s.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-navy">{s.label}</a></span>)}.</p>
       </details>
+      <h3 className="mt-12 text-xl font-semibold text-navy">Na de colleges: vragen uitwerken met je groepje</h3>
+      <p className="mb-6 mt-3 max-w-2xl leading-relaxed text-navy/90">Na de colleges krijg je met een groepje vragen over de stof, een soort werkgroep. Je hebt weinig tijd. De kunst is om zo veel mogelijk vragen uit te werken en de antwoorden ook echt te begrijpen.</p>
+      <TipList tips={groupTips} />
     </div>
   );
 }

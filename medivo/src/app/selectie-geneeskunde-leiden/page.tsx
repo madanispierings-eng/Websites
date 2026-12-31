@@ -30,11 +30,13 @@ const sources = [
   { href: `${official}/tweede-ronde`, label: "Universiteit Leiden: tweede ronde" },
   { href: "https://noa-vu.nl/support/oefen-capaciteitentests/oefenen-met-de-mct-h/", label: "NOA: oefenomgeving van de capaciteitentest" },
   { href: "https://noa-vu.nl/producten/online-tests/losse-tests/persoonlijkheidtests/mpt-bs-studie/", label: "NOA: de studievaardighedenvragenlijst" },
+  { href: "https://noa-vu.nl/support/support-kandidaten/informatie-online-tests/", label: "NOA: uitleg van de vraagvormen voor kandidaten" },
 ];
 
 const faq = [
-  { q: "Kun je oefenen voor de decentrale selectie Geneeskunde in Leiden?", a: "Ja, vooral voor de capaciteitentest in ronde 1. Je kunt alle acht vraagvormen oefenen en leren om sneller te werken. Bij de studievaardighedentest kun je leren wat er wordt gemeten. De onderwerpen van de colleges in ronde 2 zijn vooraf niet bekend, maar je kunt wel oefenen hoe je op één dag veel leert." },
+  { q: "Kun je oefenen voor de decentrale selectie Geneeskunde in Leiden?", a: "Ja, vooral voor de capaciteitentest in ronde 1. Je kunt alle acht vraagvormen oefenen en leren om sneller te werken. Bij de studievaardighedentest kun je wennen aan de vraagvorm, maar een trucje bestaat niet. De onderwerpen van de colleges in ronde 2 zijn vooraf niet bekend, maar je kunt wel oefenen hoe je op één dag veel leert." },
   { q: "Wanneer is de selectie Geneeskunde Leiden in 2027?", a: "Aanmelden in Studielink kan tot en met 15 januari 2027. Ronde 1 met de tests is op 12 februari 2027 en ronde 2, de onderwijsdag, op 12 maart 2027. Je rangnummer krijg je op 15 april 2027." },
+  { q: "Kun je de studievaardighedentest oefenen?", a: "De vraagvorm wel, de antwoorden niet. Je kunt leren om omgekeerde stellingen en ontkenningen goed te lezen en om vlot te antwoorden. Een winnende strategie bestaat niet. Volgens Leiden leidt strategisch antwoorden tot tegenspraak, en dat kan je score verlagen." },
   { q: "Is dit echt gratis?", a: "Ja. Je eerste ronde doe je zonder account. Daarna maak je een gratis account, zodat we je voortgang kunnen bewaren. Je betaalt niets." },
   { q: "Zijn dit de echte vragen?", a: "Nee. De echte vragen zijn geheim. We hebben alle vragen zelf gemaakt in de vorm die NOA, de maker van de test, op zijn eigen site laat zien." },
   { q: "Heeft oefenen wel zin?", a: "Je leert de vraagvormen en je tempo kennen, zodat je op de dag zelf geen tijd verliest aan uitzoeken wat de bedoeling is. Hoeveel punten dat oplevert, verschilt per persoon. Een plaats kunnen we niet beloven." },
@@ -157,12 +159,12 @@ export default async function SelectionPage() {
         <div className={cn(container, "grid gap-8 py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:py-20")}>
           <div>
             <h2 id="stu-t" className={h2}>Ronde 1: de studievaardighedentest</h2>
-            <p className="mt-4 max-w-xl leading-relaxed text-navy/90">Waarschijnlijk krijg je stellingen over hoe je studeert. Er is geen officiële antwoordenlijst, maar wel veel bekend over wat de test meet. Wij leggen bij elk antwoord uit waarom het waarschijnlijk sterk of zwak is.</p>
+            <p className="mt-4 max-w-xl leading-relaxed text-navy/90">Een vragenlijst over hoe jij studeert, geen kennistoets. Een winnende strategie bestaat niet: eerlijk en consequent antwoorden werkt het best. Wel kun je wennen aan de vraagvorm, zodat je elke stelling goed leest.</p>
             <Button asChild size="lg" className="mt-6"><Link href={`${base}/studievaardigheden`}>Oefen de studievaardighedentest</Link></Button>
           </div>
           <blockquote className="self-center rounded-xl bg-canvas p-6 sm:p-8">
             <p className="text-lg font-medium text-navy">Als een opdracht onduidelijk is, wacht ik tot iemand anders het navraagt.</p>
-            <p className="mt-4 leading-relaxed text-navy/90"><strong className="text-danger">Eens: zwak antwoord.</strong> Je laat de actie aan een ander over. De test meet hier initiatief, en hoog scoort wie zelf de eerste stap zet.</p>
+            <p className="mt-4 leading-relaxed text-navy/90"><strong>Dit is een omgekeerde stelling.</strong> Wie altijd zelf naar de docent gaat, kiest hier oneens. Op onze site leer je zes van zulke vraagvormen herkennen.</p>
           </blockquote>
         </div>
       </section>
@@ -183,7 +185,7 @@ export default async function SelectionPage() {
           <h2 id="zeker-t" className={h2}>Wat we zeker weten en wat niet</h2>
           <div className="mt-5 max-w-xl space-y-4 leading-relaxed text-navy/90">
             <p>Leiden verwijst kandidaten naar de oefenomgeving van NOA. Die bestaat uit precies deze acht onderdelen, en NOA laat de vraagvormen zelf zien. Daarop hebben we onze vragen gebaseerd.</p>
-            <p>Niet bekend zijn het precieze aantal vragen, de tijd per onderdeel en de manier waarop de studievaardighedentest wordt berekend. Leiden zegt ook niet hoe de vragen van die test eruitzien. Wij gebruiken stellingen met vijf keuzes, omdat NOA dat in een eigen folder van de algemene versie laat zien. Ook de vorm van de eindtoets in ronde 2 is niet bekend. De levels en de streeftijden hebben we zelf gekozen. De tips zijn ons eigen advies.</p>
+            <p>Niet bekend zijn het precieze aantal vragen, de tijd per onderdeel en de manier waarop de studievaardighedentest wordt berekend. Leiden laat geen vragen van die test zien. Wij gebruiken stellingen met vijf keuzes, omdat NOA de eigen persoonlijkheidstest zo uitlegt aan kandidaten. Ook de vorm van de eindtoets in ronde 2 is niet bekend. De levels en de streeftijden hebben we zelf gekozen. De tips zijn ons eigen advies.</p>
           </div>
           <ul className="mt-5 space-y-2">{sources.map((s) => <li key={s.href}><a href={s.href} target="_blank" rel="noopener noreferrer" className="font-medium text-blue hover:underline">{s.label}</a></li>)}</ul>
         </div>

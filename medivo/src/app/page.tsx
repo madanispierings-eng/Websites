@@ -50,7 +50,7 @@ const structuredData = {
 
 export default async function HomePage() {
   const [courses, published, viewer] = await Promise.all([getCourses(), getPublishedReviews(), getViewer()]);
-  const approved = published.map((r) => ({ text: r.body, who: `${r.displayName ?? "Student Geneeskunde"} · ${r.courseTitle}` }));
+  const approved = published.map((r) => ({ text: r.body, who: `${r.displayName ?? "Student Geneeskunde"} · ${r.courseTitle}`, stars: Math.round(r.rating / 2) }));
   const showSelection = selectionOpen || viewer?.role === "admin";
   const years = [1, 2, 3].map((y) => ({ year: y, courses: courses.filter((c) => c.studyYear === y) }));
 

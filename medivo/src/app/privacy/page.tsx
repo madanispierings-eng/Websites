@@ -31,6 +31,7 @@ const sections: LegalSection[] = [
         ? "Gebruik en voortgang: je antwoorden op oefenvragen, afgevinkte leerdoelen, gemarkeerde vragen, bezochte vakken, je resultaten op oefententamens en je scores op de oefentoetsen voor de selectie. Je antwoorden op de studievaardighedenvragenlijst blijven op je eigen apparaat; wij ontvangen die niet."
         : "Gebruik en voortgang: je antwoorden op oefenvragen, afgevinkte leerdoelen, gemarkeerde vragen, bezochte vakken en je resultaten op oefententamens.",
       "Aankopen: welk vak je wanneer hebt gekocht, het bedrag en tot wanneer je toegang hebt. Je betaalgegevens (zoals rekening- of kaartnummer) verwerkt Stripe; die ontvangen wij niet.",
+      "Uitnodigingen: je persoonlijke uitnodigingslink, wie jou heeft uitgenodigd en je tegoed. Wie jou uitnodigt, ziet alleen hoeveel vrienden een vak hebben gekocht en niet hun namen.",
       "Berichten die je ons stuurt via het contactformulier of per e-mail.",
       "Reviews die je zelf schrijft over een vak dat je hebt gekocht: je cijfer, je tekst en (als je die invult) de naam die je erbij zet. We tonen een review alleen op de site als jij daarvoor toestemming geeft.",
       "Technische gegevens die nodig zijn om het platform veilig te laten werken, zoals je IP-adres en het tijdstip van inloggen, in logbestanden van onze leveranciers.",
@@ -121,7 +122,7 @@ export default function PrivacyPage() {
   return (
     <LegalDoc
       title="Privacyverklaring"
-      updated="8 december 2026"
+      updated="31 december 2026"
       intro={<p>MijnMedivo gaat zorgvuldig om met je gegevens en verzamelt niet meer dan nodig is om het platform te laten werken. Hieronder lees je precies wat we verwerken, waarom en welke rechten je hebt.</p>}
       sections={sections}
     />

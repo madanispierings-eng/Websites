@@ -25,7 +25,9 @@ const typeLabel: Record<Exam["examType"], string> = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const course = await getCourse((await params).slug);
-  return course ? { title: `Oefententamens ${courseLabel(course.title, course.slug)}: op basis van oude tentamenvragen`, description: `Complete oefententamens voor ${courseLabel(course.title, course.slug)} (Geneeskunde Leiden), gebaseerd op oude tentamenvragen: dezelfde opbouw en vraagtypen als het echte tentamen, met cijfer en uitleg bij elke vraag.`, alternates: { canonical: `/vakken/${course.slug}/tentamens` } } : {};
+  // An empty list stays out of search engines until the course has exams.
+  const empty = course ? !(await getExams(course.id)).length : true;
+  return course ? { ...(empty ? { robots: { index: false, follow: true } } : {}), title: `Oefententamens ${courseLabel(course.title, course.slug)}: op basis van oude tentamenvragen`, description: `Complete oefententamens voor ${courseLabel(course.title, course.slug)} (Geneeskunde Leiden), gebaseerd op oude tentamenvragen: dezelfde opbouw en vraagtypen als het echte tentamen, met cijfer en uitleg bij elke vraag.`, alternates: { canonical: `/vakken/${course.slug}/tentamens` } } : {};
 }
 
 /** "Vraagstukken Buik Oefententamen 2" → "Oefententamen 2": the course name is already on the page. */

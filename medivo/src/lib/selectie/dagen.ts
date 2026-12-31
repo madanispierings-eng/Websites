@@ -1,9 +1,13 @@
-/** Two practice education days for round 2: own lectures at vwo level, group work and a final test. */
+import { hartDay } from "./dag-hart";
+
+/** Practice education days for round 2: own lectures at vwo level, group work and a final test. */
+export type SlideImage = { src: string; width: number; height: number; alt: string; credit: string; url: string };
 export type Slide = {
   title: string;
   body: string[];
   bullets?: string[];
   flow?: string[];
+  image?: SlideImage;
   table?: { head: string[]; rows: string[][] };
   chart?: { title: string; unit: string; x: string[]; series: { name: string; values: number[] }[] };
 };
@@ -155,6 +159,7 @@ export const days: EducationDay[] = [
       ],
     },
   },
+  hartDay,
 ];
 
 export const getDay = (id: string) => days.find((d) => d.id === id);

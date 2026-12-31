@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { saveResult } from "@/app/selectie-geneeskunde-leiden/actions";
@@ -55,7 +56,7 @@ export function EducationDayRunner({ dayId, signedIn, next }: { dayId: string; s
           {steps.map((s, i) => <li key={s} className="flex justify-between gap-4 py-3 text-navy"><span>{s}</span><span className="shrink-0 text-muted-ink">{i < 3 ? `${day.lectures[i].minutes} min` : i === 3 ? "ongeveer 30 min" : `${day.test.minutes} min`}</span></li>)}
         </ol>
         <p className="mt-5 max-w-2xl leading-relaxed text-muted-ink">
-          Je ziet elk college één keer. Neem pen en papier, want bij de toets heb je geen aantekeningen. Je kunt het eerste college zonder account bekijken.
+          Je ziet elk college één keer. Bij deze toets leg je je aantekeningen weg. Typ dus niet alles over: <a href="#aantekeningen" className="font-medium text-blue underline underline-offset-2 hover:text-navy">zo maak je handige aantekeningen</a>. Het eerste college kun je zonder account bekijken.
         </p>
         <Button size="lg" className="mt-6" onClick={() => setStep(0)}>Begin met college 1</Button>
       </div>
@@ -92,7 +93,7 @@ function Notes({ value, onChange }: { value: string; onChange: (v: string) => vo
     <div className="rounded-xl border border-line bg-white p-4 shadow-[var(--shadow-card)] sm:p-5">
       <label htmlFor="aantekeningen" className="font-semibold text-navy">Je aantekeningen</label>
       <p className="mt-1 text-sm text-muted-ink">Op papier mag ook. Dit blijft op je eigen apparaat.</p>
-      <Textarea id="aantekeningen" value={value} onChange={(e) => onChange(e.target.value)} className="mt-3 min-h-40 bg-white lg:min-h-72" placeholder="Oorzaak → gevolg, getallen, uitzonderingen" />
+      <Textarea id="aantekeningen" value={value} onChange={(e) => onChange(e.target.value)} className="mt-3 min-h-40 bg-white lg:min-h-72" placeholder="In je eigen woorden: oorzaak → gevolg, getallen, verschillen, uitzonderingen" />
     </div>
   );
 }
@@ -103,7 +104,7 @@ function LectureView({ index, title, slides, minutes, notes, onNotes, onDone }: 
   const left = useTimer(minutes * 60, () => setOver(true));
   const last = at === slides.length - 1;
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <section aria-label={title} className="rounded-xl border border-line bg-white shadow-[var(--shadow-card)]">
         <header className="flex items-center justify-between gap-4 border-b border-line px-5 py-3 sm:px-8">
           <h2 className="font-semibold text-navy">College {index + 1}: {title}</h2>
@@ -127,6 +128,14 @@ function SlideView({ slide }: { slide: Slide }) {
     <>
       <h3 className="text-2xl font-semibold tracking-[-0.01em] text-navy">{slide.title}</h3>
       <div className="mt-4 max-w-2xl space-y-3 text-[1.02rem] leading-relaxed text-navy/90">{slide.body.map((b) => <p key={b}>{b}</p>)}</div>
+      {slide.image ? (
+        <figure className="mt-6">
+          <a href={slide.image.src} target="_blank" rel="noopener" className="inline-block" aria-label="Open het beeld groot in een nieuw tabblad">
+            <Image src={slide.image.src} width={slide.image.width} height={slide.image.height} alt={slide.image.alt} sizes="(min-width: 1024px) 720px, 100vw" className="max-h-[32rem] w-auto rounded-lg border border-line" />
+          </a>
+          <figcaption className="mt-2 text-xs text-muted-ink">Klik op het beeld om het te vergroten. Bron: <a href={slide.image.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-navy">{slide.image.credit}</a></figcaption>
+        </figure>
+      ) : null}
       {slide.flow ? (
         <ol className="mt-6 max-w-2xl space-y-1.5">
           {slide.flow.map((f, i) => <li key={f} className="flex items-center gap-3 rounded-lg bg-sky px-4 py-2.5 text-navy"><span className="w-4 shrink-0 font-semibold tabular-nums text-blue">{i + 1}</span>{f}</li>)}
@@ -148,7 +157,7 @@ function SlideView({ slide }: { slide: Slide }) {
 function Tasks({ tasks, notes, onNotes, onDone }: { tasks: { question: string; model: string }[]; notes: string; onNotes: (v: string) => void; onDone: () => void }) {
   const [open, setOpen] = useState<number[]>([]);
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <section aria-labelledby="opdracht" className="rounded-xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-8">
         <h2 id="opdracht" className="text-2xl font-semibold text-navy">Groepsopdracht</h2>
         <p className="mt-3 max-w-2xl leading-relaxed text-muted-ink">Op de onderwijsdag werk je de stof in groepjes uit. Doe dit met iemand die ook meedoet, of leg je antwoord hardop uit. Vergelijk daarna pas met het voorbeeldantwoord.</p>

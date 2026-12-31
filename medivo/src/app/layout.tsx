@@ -22,8 +22,6 @@ export const metadata: Metadata = {
     type: "website",
     locale: "nl_NL",
     siteName: "MijnMedivo",
-    title: "MijnMedivo · Oefententamens en oude tentamenvragen Geneeskunde Leiden",
-    description: site.description,
     images: [{ url: "/images/leiden-universiteit.webp", width: 1600, height: 1066, alt: "Universiteitsgebouw in Leiden" }],
   },
   alternates: { canonical: "/" },

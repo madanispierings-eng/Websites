@@ -19,7 +19,7 @@ export default async function StudySkillsPage() {
   return (
     <main id="inhoud" className={cn(container, "flex-1 pb-16 pt-6")}>
       <Breadcrumbs items={[{ href: base, label: "Selectie Geneeskunde Leiden" }, { label: "Studievaardighedentest" }]} back />
-      <h1 className="mt-5 text-3xl font-bold tracking-[-0.02em] text-navy sm:text-[2.5rem]">Studievaardighedentest</h1>
+      <h1 className="mt-5 text-3xl font-bold tracking-[-0.02em] text-navy sm:text-[2.5rem]">Studievaardighedentest oefenen</h1>
       <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted-ink">
         Een vragenlijst van ongeveer een kwartier over hoe jij studeert. Hier leer je welke eigenschappen worden gemeten, en zie je bij elk antwoord waarom het sterk of zwak is.
       </p>

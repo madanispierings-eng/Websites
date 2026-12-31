@@ -32,7 +32,7 @@ export default async function PartPage({ params }: Props) {
   return (
     <main id="inhoud" className={cn(container, "flex-1 pb-16 pt-6")}>
       <Breadcrumbs items={[{ href: base, label: "Selectie Geneeskunde Leiden" }, { label: part.title }]} back />
-      <h1 className="mt-5 text-3xl font-bold tracking-[-0.02em] text-navy sm:text-[2.5rem]">{part.title}</h1>
+      <h1 className="mt-5 text-3xl font-bold tracking-[-0.02em] text-navy sm:text-[2.5rem]">{part.title} oefenen</h1>
       <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted-ink">{part.task}</p>
       <div className="mt-8"><PartPractice partId={part.id} signedIn={Boolean(viewer)} rounds={rounds} today={amsterdamToday()} next={`${base}/oefenen/${part.id}`} sections={theory[part.id].sections.map(({ id, title, levels }) => ({ id, title, levels }))} /></div>
       <section aria-labelledby="aanpak" className="mt-12">

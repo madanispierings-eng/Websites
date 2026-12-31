@@ -25,7 +25,7 @@ export default async function MockPage() {
   return (
     <main id="inhoud" className={cn(container, "flex-1 pb-16 pt-6")}>
       <Breadcrumbs items={[{ href: base, label: "Selectie Geneeskunde Leiden" }, { label: "Toetsmodus" }]} back />
-      <h1 className="mt-5 text-3xl font-bold tracking-[-0.02em] text-navy sm:text-[2.5rem]">Toetsmodus</h1>
+      <h1 className="mt-5 text-3xl font-bold tracking-[-0.02em] text-navy sm:text-[2.5rem]">Capaciteitentest oefenen op tijd</h1>
       <p className="mt-3 max-w-2xl text-lg leading-relaxed text-muted-ink">
         Zo maak je de capaciteitentest op de dag zelf: alle acht onderdelen achter elkaar en op tijd. Je ziet pas na afloop wat je goed en fout had, en hoe je scoort tegenover andere oefenaars.
       </p>

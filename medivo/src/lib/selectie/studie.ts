@@ -1,3 +1,5 @@
+import { Rng } from "./rng";
+
 /**
  * The study-skills test (NOA's MPT-BS Studie): statements about yourself as a student on ten scales.
  * The scale names and what each measures come from NOA's public description and sample report; the
@@ -194,7 +196,8 @@ export const statements: Statement[] = scales.flatMap((s) => raw[s.id].map(([tex
   id: `${s.id}-${i + 1}`, scale: s.id, text, key, why, pair: i < 4 ? `${s.id}-${i < 2 ? 1 : 2}` : null,
 })));
 
-export const answerLabels = ["Past helemaal niet bij mij", "Past niet zo bij mij", "Soms wel, soms niet", "Past wel bij mij", "Past helemaal bij mij"] as const;
+/** The five choices NOA shows in its own brochure of the general version of this questionnaire. */
+export const answerLabels = ["Helemaal oneens", "Oneens", "Niet eens, niet oneens", "Eens", "Helemaal eens"] as const;
 
 /** 1-5 on the scale itself: a reversed statement counts the other way round. */
 export const points = (s: Pick<Statement, "key">, answer: number) => (s.key === 1 ? answer : 6 - answer);
@@ -216,6 +219,15 @@ export function contradictions(answers: Record<string, number>) {
   for (const s of statements) if (s.pair && answers[s.id]) pairs.set(s.pair, [...(pairs.get(s.pair) ?? []), s]);
   const full = [...pairs.values()].filter((p) => p.length === 2);
   return { total: full.length, off: full.filter(([a, b]) => verdict(points(a, answers[a.id])) !== verdict(points(b, answers[b.id])) && points(a, answers[a.id]) !== 3 && points(b, answers[b.id]) !== 3) };
+}
+
+/** The whole list in a mixed, fixed order. Two statements that ask the same are always at least two screens apart. */
+export function mixedStatements(): Statement[] {
+  for (let seed = 1; ; seed++) {
+    const list = new Rng(seed).shuffle(statements);
+    const at = new Map<string, number>();
+    if (list.every((s, i) => { if (!s.pair) return true; const first = at.get(s.pair); at.set(s.pair, first ?? i); return first === undefined || i - first >= 10; })) return list;
+  }
 }
 
 /** Situations: each option with how it comes across. Best = 3, fine = 2, weak = 1, wrong = 0. */
@@ -305,5 +317,79 @@ export const situations: Situation[] = [
       { text: "Je vraagt een medestudent hoe die het leert.", score: 2, why: "Je zoekt een andere aanpak en leert van een ander." },
       { text: "Je leest het hoofdstuk nog een vierde keer.", score: 1, why: "Je zet door, maar met een aanpak die niet werkt." },
       { text: "Je hoopt dat er weinig vragen over komen.", score: 0, why: "Je geeft het op en laat het van geluk afhangen." },
+    ] },
+];
+
+/** Harder situations: every option has something to say for it, so the weighing is what you practise. */
+export const hardSituations: Situation[] = [
+  { id: "h1", scale: "integer", text: "Jullie groepsverslag moet over een uur worden ingeleverd. Je ziet dat een groepsgenoot twee alinea's bijna letterlijk van een website heeft overgenomen. Wat doe je?",
+    options: [
+      { text: "Je belt je groepsgenoot en jullie herschrijven de alinea's samen met bronvermelding.", score: 3, why: "Je bespreekt het met de persoon zelf en levert eerlijk werk in. Het kost je misschien wat kwaliteit, maar niet je eerlijkheid." },
+      { text: "Je haalt de alinea's weg, levert het verslag in en vertelt je groepsgenoot daarna wat je hebt gedaan en waarom.", score: 2, why: "Het verslag is eerlijk en je bent open. Je beslist alleen voor een ander, terwijl er nog tijd was om te bellen." },
+      { text: "Je levert het verslag in en meldt het direct daarna bij de docent, zodat de groep de deadline haalt.", score: 1, why: "Je bent open, maar je levert bewust werk in waarvan je weet dat het niet klopt." },
+      { text: "Je zet zelf snel een bronvermelding onder de tekst en zegt er niets over.", score: 1, why: "Een bron erbij maakt letterlijk overnemen nog niet goed. Je groepsgenoot weet ook niet dat het mis was." },
+    ] },
+  { id: "h2", scale: "sociaal", text: "Een medestudent vraagt je de avond voor een tentamen om hulp. Je bent zelf nog niet klaar met leren. Wat doe je?",
+    options: [
+      { text: "Je helpt een halfuur met het lastigste onderwerp en leert daarna zelf verder.", score: 3, why: "Je helpt echt en bewaakt je eigen voorbereiding. De grens is duidelijk." },
+      { text: "Je zegt dat het vanavond niet lukt en stuurt je aantekeningen over dat onderwerp.", score: 2, why: "Je bent eerlijk en helpt een beetje. Er zit wel weinig persoonlijke aandacht in." },
+      { text: "Je helpt zolang het nodig is, want een ander helpen gaat voor je eigen cijfer.", score: 1, why: "Heel sociaal, maar je verwaarloost je eigen verantwoordelijkheid. Morgen heb je zelf een probleem." },
+      { text: "Je zegt dat iedereen zelf verantwoordelijk is voor zijn voorbereiding.", score: 0, why: "Daar zit iets in, maar je wijst iemand af zonder mee te denken." },
+    ] },
+  { id: "h3", scale: "discipline", text: "Je loopt twee colleges achter. Morgen is er een werkgroep waarvoor je een opdracht moet maken. Je hebt nog twee uur. Wat doe je?",
+    options: [
+      { text: "Je maakt de opdracht en plant morgen een vast moment om de colleges in te halen.", score: 3, why: "Je kiest wat nu telt en zorgt dat de achterstand niet blijft liggen." },
+      { text: "Je haalt eerst de colleges in, omdat je de opdracht dan beter begrijpt, en maakt daarna wat nog lukt.", score: 2, why: "Een goede gedachte, maar je loopt het risico dat je onvoorbereid in de werkgroep zit." },
+      { text: "Je doet van allebei een uur, zodat je overal iets aan hebt gedaan.", score: 1, why: "Het klinkt eerlijk verdeeld, maar je krijgt niets af." },
+      { text: "Je vraagt een groepsgenoot om diens uitwerking, zodat je de colleges kunt inhalen.", score: 1, why: "Je gebruikt je tijd goed, maar iemand anders doet het werk dat jij moest doen." },
+    ] },
+  { id: "h4", scale: "regels", text: "In het practicum werkt je begeleider anders dan het protocol voorschrijft. Het gaat sneller en er lijkt niets mis te gaan. Wat doe je?",
+    options: [
+      { text: "Je vraagt de begeleider waarom er van het protocol wordt afgeweken.", score: 3, why: "Je neemt het protocol serieus en geeft de ander de kans om het uit te leggen. Misschien is er een goede reden." },
+      { text: "Je werkt zelf volgens het protocol en zegt na afloop tegen de begeleider dat je een verschil zag.", score: 2, why: "Je werkt veilig en je bent open. Als er echt iets mis is, had je het beter meteen kunnen zeggen." },
+      { text: "Je volgt de begeleider, want die heeft meer ervaring dan jij en draagt de verantwoordelijkheid.", score: 1, why: "Vertrouwen in ervaring is logisch, maar je ziet een afwijking en zegt niets." },
+      { text: "Je meldt het bij de coördinator van het practicum.", score: 1, why: "Melden kan goed zijn, maar vraag eerst aan de begeleider zelf hoe het zit." },
+    ] },
+  { id: "h5", scale: "initiatief", text: "Jij hebt een beter idee voor de opzet van het groepsproject. De groep is al een week bezig met een ander plan. Wat doe je?",
+    options: [
+      { text: "Je legt je idee kort voor en vraagt of het de extra tijd waard is.", score: 3, why: "Je neemt initiatief en laat de groep meebeslissen over de gevolgen." },
+      { text: "Je houdt je aan het plan en bewaart je idee voor de evaluatie, zodat de groep door kan.", score: 1, why: "Je denkt aan de groep, maar je houdt iets achter waar jullie nu iets aan hebben." },
+      { text: "Je past alleen je eigen deel aan volgens jouw idee.", score: 0, why: "Je onderneemt iets, maar het verslag past niet meer bij elkaar en niemand weet het." },
+      { text: "Je werkt jouw idee thuis helemaal uit, zodat de groep goed kan vergelijken.", score: 2, why: "Veel inzet en duidelijk voor de groep. Je steekt er wel veel tijd in zonder te weten of iemand het wil." },
+    ] },
+  { id: "h6", scale: "vertrouwen", text: "Een docent zegt voor de hele groep dat jouw presentatie slecht was opgebouwd. Jij vindt dat niet terecht. Wat doe je?",
+    options: [
+      { text: "Je vraagt wat er precies beter kon en denkt er later over na.", score: 3, why: "Je blijft rustig en haalt er iets bruikbaars uit, ook al ben je het niet eens." },
+      { text: "Je bedankt de docent en past je volgende presentatie aan zoals de docent het wil.", score: 2, why: "Je staat open voor kritiek. Je weet alleen nog niet precies wat er beter moest." },
+      { text: "Je legt meteen uit waarom je voor deze opbouw hebt gekozen.", score: 1, why: "Uitleg geven mag, maar op dit moment klinkt het snel als verdediging." },
+      { text: "Je zegt niets en bespreekt na afloop met medestudenten of zij het ook oneerlijk vonden.", score: 1, why: "Steun zoeken is menselijk, maar je leert zo niet wat de docent bedoelde." },
+    ] },
+  { id: "h7", scale: "aanpassen", text: "Halverwege het blok krijgt jullie groep een nieuwe student die een heel andere manier van werken heeft. Het gaat trager. Wat doe je?",
+    options: [
+      { text: "Je stelt voor om samen nieuwe afspraken te maken over hoe jullie werken.", score: 3, why: "Je ziet dat de situatie is veranderd en zoekt iets wat voor iedereen werkt." },
+      { text: "Je legt de nieuwe student goed uit hoe jullie het tot nu toe deden en helpt waar nodig.", score: 2, why: "Vriendelijk en duidelijk. De aanpassing komt alleen helemaal van één kant." },
+      { text: "Je geeft de nieuwe student een eigen deel, zodat de rest op het oude tempo verder kan.", score: 1, why: "Praktisch, maar je zet iemand buiten de samenwerking." },
+      { text: "Je wacht een paar weken af, want een nieuwe groep heeft tijd nodig.", score: 1, why: "Geduld is goed, maar je doet niets aan een probleem dat je nu al ziet." },
+    ] },
+  { id: "h8", scale: "leergierig", text: "Je haalt een 9 voor een toets. Bij de inzage zie je dat je twee vragen goed had gegokt. Wat doe je?",
+    options: [
+      { text: "Je zoekt uit hoe die twee vragen zitten.", score: 3, why: "Het cijfer is binnen, maar je wilt de stof ook echt begrijpen." },
+      { text: "Je noteert de onderwerpen en bekijkt ze als ze in een volgend blok terugkomen.", score: 2, why: "Je weet wat je niet weet. De kans is wel groot dat het blijft liggen." },
+      { text: "Je steekt de tijd liever in het vak waarvoor je een 5 haalde.", score: 2, why: "Een verstandige keuze voor je studie. Je laat alleen iets liggen wat weinig tijd kost." },
+      { text: "Je bent tevreden, want een 9 laat zien dat je de stof goed genoeg beheerst.", score: 1, why: "Het cijfer zegt dat, maar jij weet dat het bij deze vragen geluk was." },
+    ] },
+  { id: "h9", scale: "extravert", text: "Een stille student in je werkgroep zegt nooit iets. De docent beoordeelt ook of iedereen meedoet. Wat doe je?",
+    options: [
+      { text: "Je vraagt de student in de pauze hoe de werkgroep bevalt.", score: 3, why: "Je legt contact zonder iemand voor de groep onder druk te zetten." },
+      { text: "Je vraagt tijdens de bespreking wat de student ervan vindt.", score: 2, why: "Je betrekt de ander erbij. Voor iemand die verlegen is, kan dat ook lastig zijn." },
+      { text: "Je zegt niets, want misschien voelt de student zich juist prettig als luisteraar.", score: 1, why: "Dat kan kloppen, maar je weet het niet en de beoordeling hangt ervan af." },
+      { text: "Je stelt voor dat iedereen om de beurt iets zegt, zodat het voor de docent duidelijk is.", score: 2, why: "Iedereen krijgt ruimte. Je weet dan nog niet waarom de student stil is." },
+    ] },
+  { id: "h10", scale: "creatief", text: "Jouw manier van leren werkt al jaren goed. Een docent raadt een andere manier aan, maar het tentamen is over een week. Wat doe je?",
+    options: [
+      { text: "Je probeert de nieuwe manier bij één onderwerp en vergelijkt.", score: 3, why: "Je staat open voor iets nieuws en neemt vlak voor een tentamen weinig risico." },
+      { text: "Je houdt je eigen manier en probeert de nieuwe in het volgende blok.", score: 2, why: "Verstandig en je staat er open voor. Je leert nu alleen nog niet of het beter werkt." },
+      { text: "Je stapt helemaal over, want de docent weet hoe je dit vak het beste leert.", score: 1, why: "Je durft te veranderen, maar je neemt een groot risico op een slecht moment." },
+      { text: "Je blijft bij je eigen manier, omdat die al jaren bewezen goed voor je werkt.", score: 1, why: "Begrijpelijk, maar je onderzoekt niet of het nog beter kan." },
     ] },
 ];

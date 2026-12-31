@@ -245,11 +245,10 @@ export default async function CoursePage({ params }: Props) {
           <ul className="mt-4 grid gap-4 md:grid-cols-2">
             {reviews.map((r) => (
               <li key={r.id} className="rounded-lg border border-line bg-canvas p-4">
-                <p className="flex items-center gap-2 text-sm font-semibold text-navy">
-                  <span className="flex gap-0.5 text-[#f5b301]" aria-hidden="true">
+                <p>
+                  <span className="flex gap-0.5 text-[#f5b301]" role="img" aria-label={`${Math.round(r.rating / 2)} van de 5 sterren`}>
                     {Array.from({ length: 5 }).map((_, k) => <Star key={k} className={cn("size-3.5", k < Math.round(r.rating / 2) ? "fill-current" : "text-line")} />)}
                   </span>
-                  {r.rating}/10
                 </p>
                 <p className="mt-2 text-[0.95rem] italic leading-relaxed text-navy/90">“{r.body}”</p>
                 <p className="mt-2 text-xs font-medium text-muted-ink">{r.displayName ?? "Student Geneeskunde"}</p>

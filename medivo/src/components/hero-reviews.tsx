@@ -7,10 +7,9 @@ import { cn } from "@/lib/utils";
 
 /**
  * One elegant, auto rotating student review inside the hero. Content is real student feedback reported
- * by the course team; keep it that way. The 9,3 is the average they gave. No invented review counts.
+ * by the course team; keep it that way. No average and no invented review counts.
  */
 
-const RATING = "9,3";
 const fixedReviews: { text: string; who: string }[] = [
   {
     text: "Het systeem werkt erg goed. De oefenvragen sluiten goed aan bij de stof en het is fijn dat je direct uitleg en feedback krijgt. De oefententamens kwamen bijna één op één overeen met het echte tentamen. Zo kon ik goed zien welke stof ik al beheerste en welke ik nog een keer moest doornemen.",
@@ -33,8 +32,8 @@ const fixedReviews: { text: string; who: string }[] = [
 const LONG = 160;
 
 /** `approved` are reviews approved in the admin (shown first, newest first), followed by the fixed ones above. */
-export function HeroReviews({ approved = [] }: { approved?: { text: string; who: string }[] }) {
-  const reviews = [...approved, ...fixedReviews];
+export function HeroReviews({ approved = [] }: { approved?: { text: string; who: string; stars: number }[] }) {
+  const reviews = [...approved, ...fixedReviews.map((f) => ({ ...f, stars: 5 }))];
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const reduce = useReducedMotion();
@@ -67,8 +66,8 @@ export function HeroReviews({ approved = [] }: { approved?: { text: string; who:
               aria-hidden={i !== index}
               className={cn("[grid-area:1/1]", i === index ? "animate-in fade-in duration-500" : "invisible")}
             >
-              <div className="flex gap-0.5 text-[#f5b301]" aria-hidden="true">
-                {Array.from({ length: 5 }).map((_, k) => <Star key={k} className="size-3.5 fill-current" />)}
+              <div className="flex gap-0.5 text-[#f5b301]" role="img" aria-label={`${rv.stars} van de 5 sterren`}>
+                {Array.from({ length: 5 }).map((_, k) => <Star key={k} className={cn("size-3.5", k < rv.stars ? "fill-current" : "text-line")} />)}
               </div>
               <p className={cn("mt-2 italic text-navy/90", rv.text.length > LONG ? "text-[0.8rem] leading-snug sm:text-[0.82rem]" : "text-[0.95rem] leading-relaxed")}>“{rv.text}”</p>
               <p className="mt-1.5 text-xs font-medium text-muted-ink">{rv.who}</p>
@@ -95,9 +94,6 @@ export function HeroReviews({ approved = [] }: { approved?: { text: string; who:
             </li>
           ))}
         </ol>
-        <span className="text-xs text-muted-ink">
-          <span className="font-semibold text-navy">{RATING}/10</span> beoordeeld door studenten Geneeskunde
-        </span>
       </div>
     </div>
   );

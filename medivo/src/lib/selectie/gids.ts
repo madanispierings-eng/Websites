@@ -93,14 +93,6 @@ export const noteSteps: Tip[] = [
   { title: "Daarna: leg alles weg", text: "Schrijf per college uit je hoofd op wat je nog weet. Kijk pas daarna in je aantekeningen en leer wat ontbrak. Alleen herlezen voelt goed, maar levert minder op." },
 ];
 
-/** The group work after the lectures: finish and understand as many questions as possible in little time. */
-export const groupTips: Tip[] = [
-  { title: "Lees eerst alle vragen", text: "Zoek bij elke vraag het leerdoel. Zo zie je welke stof terugkomt en welke vragen het meeste werk zijn." },
-  { title: "Verdeel snel", text: "Waarschijnlijk verdelen jullie de vragen. Spreek ook een tijd af waarop iedereen klaar is, zodat er tijd overblijft om de antwoorden te bespreken." },
-  { title: "Overleg, of ga zelf aan de slag", text: "Overleggen helpt als je vastloopt of als iemand iets goed kan uitleggen. Loopt het gesprek traag of dwaalt het af, werk dan zelf verder. Je mag dit per vraag kiezen." },
-  { title: "Zorg dat je elk antwoord begrijpt", text: "Een antwoord van een ander overnemen is niet genoeg, want bij de eindtoets heb je je aantekeningen niet. Vraag waarom het klopt en zeg het daarna in je eigen woorden na." },
-];
-
 export const noteExample = {
   said: "‘De AV-knoop houdt de prikkel ongeveer 0,1 seconde vast, en dat is handig, want daardoor kunnen de boezems hun bloed nog in de kamers persen voordat de kamers gaan samentrekken.’",
   short: "AV-knoop: 0,1 s vertraging → boezems eerst leeg → kamers voller",

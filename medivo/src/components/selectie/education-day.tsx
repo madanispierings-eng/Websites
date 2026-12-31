@@ -160,7 +160,7 @@ function Tasks({ tasks, notes, onNotes, onDone }: { tasks: { question: string; m
     <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <section aria-labelledby="opdracht" className="rounded-xl border border-line bg-white p-5 shadow-[var(--shadow-card)] sm:p-8">
         <h2 id="opdracht" className="text-2xl font-semibold text-navy">Groepsopdracht</h2>
-        <p className="mt-3 max-w-2xl leading-relaxed text-muted-ink">Op de onderwijsdag werk je de stof in groepjes uit. Doe dit met iemand die ook meedoet, of leg je antwoord hardop uit. Vergelijk daarna pas met het voorbeeldantwoord.</p>
+        <p className="mt-3 max-w-2xl leading-relaxed text-muted-ink">Op de onderwijsdag werk je de stof na de colleges in groepjes uit. Doe dit met iemand die ook meedoet, of ga zelf aan de slag als je daar meer uit haalt. Neem hier ongeveer 30 minuten voor. Vergelijk daarna pas met het voorbeeldantwoord en ga door tot je snapt waarom het klopt.</p>
         <ol className="mt-7 space-y-9">
           {tasks.map((t, i) => (
             <li key={t.question}>

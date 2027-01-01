@@ -31,7 +31,12 @@ export const fallbackCourses: Course[] = rows.map(([slug, title, studyYear, ec])
   title,
   studyYear,
   ec,
+  weeks: null,
   description: null,
   university,
+  place: "Leiden",
+  overviewPath: "/vakken",
   program,
+  image: null,
+  hidden: false,
 }));

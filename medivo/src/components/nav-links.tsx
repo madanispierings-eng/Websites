@@ -7,27 +7,33 @@ import { useState } from "react";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { UniversityList } from "@/components/university-switcher";
+import { activeUniversity, type Environment } from "@/lib/environment";
 import { selectionPath, site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-/** The main menu, with the selection right after "Vakken" for those who may see it. */
-function menu(selection: boolean) {
-  return site.nav.flatMap((item) =>
-    selection && item.href === "/vakken" ? [item, { href: selectionPath, label: "Selectie" }] : [item],
-  );
+/** The main menu: "Vakken" leads to the courses of your university, followed by the selection (Leiden only) for those who may see it. */
+function menu(selection: boolean, env: Environment | null, pathname: string) {
+  const active = env ? activeUniversity(env, pathname) : null;
+  const showSelection = selection && (!active || active.key === "leiden");
+  return site.nav.flatMap((item) => {
+    if (item.href !== "/vakken") return [item];
+    const courses = { ...item, href: active?.path ?? item.href, inCourse: pathname.startsWith("/vakken/") };
+    return showSelection ? [courses, { href: selectionPath, label: "Selectie" }] : [courses];
+  });
 }
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function NavLinks({ className, selection }: { className?: string; selection: boolean }) {
+export function NavLinks({ className, selection, env }: { className?: string; selection: boolean; env: Environment | null }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Hoofdmenu" className={className}>
       <ul className="flex items-center gap-1">
-        {menu(selection).map((item) => {
-          const active = isActive(pathname, item.href);
+        {menu(selection, env, pathname).map((item) => {
+          const active = isActive(pathname, item.href) || ("inCourse" in item && item.inCourse);
           return (
             <li key={item.href}>
               <Link
@@ -48,7 +54,7 @@ export function NavLinks({ className, selection }: { className?: string; selecti
   );
 }
 
-export function MobileNav({ signedIn, isAdmin, selection }: { signedIn: boolean; isAdmin: boolean; selection: boolean }) {
+export function MobileNav({ signedIn, isAdmin, selection, env }: { signedIn: boolean; isAdmin: boolean; selection: boolean; env: Environment | null }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   return (
@@ -66,7 +72,7 @@ export function MobileNav({ signedIn, isAdmin, selection }: { signedIn: boolean;
           <SheetDescription className="sr-only">Navigatie</SheetDescription>
         </SheetHeader>
         <nav aria-label="Mobiel menu" className="flex flex-col p-3">
-          {menu(selection).map((item) => (
+          {menu(selection, env, pathname).map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -81,6 +87,7 @@ export function MobileNav({ signedIn, isAdmin, selection }: { signedIn: boolean;
             </Link>
           ))}
         </nav>
+        {env ? <UniversityList env={env} onChoose={() => setOpen(false)} /> : null}
         <div className="mt-auto grid gap-2 border-t border-line p-5">
           {signedIn ? (
             <Button asChild className="h-11" onClick={() => setOpen(false)}>

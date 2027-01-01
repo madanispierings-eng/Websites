@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { courseImage } from "@/lib/course-visuals";
 import type { Course } from "@/lib/data/types";
-import { ecLabel, yearLabel } from "@/lib/site";
+import { loadLabel, yearLabel } from "@/lib/site";
 
 export function CourseCard({
   course,
@@ -15,7 +15,7 @@ export function CourseCard({
   showYear?: boolean;
   titleAs?: "h3" | "h4";
 }) {
-  const image = courseImage(course.slug);
+  const image = courseImage(course);
   return (
     <Link
       href={`/vakken/${course.slug}`}
@@ -36,7 +36,7 @@ export function CourseCard({
           <Title className="text-[1.05rem] font-semibold leading-snug text-navy">{course.title}</Title>
           <p className="mt-1 text-sm text-muted-ink">
             {showYear ? `${yearLabel(course.studyYear)} · ` : ""}
-            {ecLabel(course.ec)}
+            {loadLabel(course)}
           </p>
         </div>
         <ArrowRight

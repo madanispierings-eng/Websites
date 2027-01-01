@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { getViewer } from "@/lib/supabase/server";
+import { getEnvironment, localize } from "@/lib/universities";
 import { SocialIcon } from "@/components/social-icon";
 import { company, container, photoCredits, selectionOpen, selectionPath, site } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -29,14 +30,15 @@ const columns = [
 ];
 
 export async function SiteFooter() {
-  const viewer = await getViewer();
-  const signedIn = Boolean(viewer), showSelection = selectionOpen || viewer?.role === "admin";
+  const [viewer, { all, current }] = await Promise.all([getViewer(), getEnvironment()]);
+  const credits = [...photoCredits, ...all.flatMap((u) => (u.image?.credit ? [{ file: u.image.src, ...u.image.credit }] : []))];
+  const signedIn = Boolean(viewer), showSelection = (selectionOpen || viewer?.role === "admin") && (!current || current.key === "leiden");
   return (
     <footer className="mt-auto border-t border-line bg-white">
       <div className={cn(container, "grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]")}>
         <div className="max-w-sm">
           <Logo />
-          <p className="mt-4 text-sm leading-relaxed text-muted-ink">{site.description}</p>
+          <p className="mt-4 text-sm leading-relaxed text-muted-ink">{localize(site.description, current)}</p>
           <ul className="mt-5 flex gap-2.5" aria-label="MijnMedivo op sociale media">
             {site.socials.map((s) => (
               <li key={s.href}>
@@ -60,7 +62,7 @@ export async function SiteFooter() {
             <ul className="mt-4 space-y-2.5">
               {col.links.filter((l) => !(signedIn && "guestOnly" in l && l.guestOnly) && (showSelection || l.href !== selectionPath)).map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="text-sm text-muted-ink hover:text-navy">
+                  <Link href={l.href === "/vakken" ? (current?.path ?? l.href) : l.href} className="text-sm text-muted-ink hover:text-navy">
                     {l.label}
                   </Link>
                 </li>
@@ -71,20 +73,20 @@ export async function SiteFooter() {
       </div>
       <div className="border-t border-line">
         <div className={cn(container, "space-y-2 py-6 text-xs leading-relaxed text-muted-ink")}>
-          <p>{site.disclaimer}</p>
+          <p>{localize(site.disclaimer, current)}</p>
           <details className="group">
             <summary className="w-fit cursor-pointer list-none underline-offset-2 hover:text-navy hover:underline [&::-webkit-details-marker]:hidden">
               Bronnen van de foto&apos;s
             </summary>
             <p className="mt-2">
               Foto&apos;s via Unsplash en Wikimedia Commons:{" "}
-              {photoCredits.map((c, i) => (
+              {credits.map((c, i) => (
                 <span key={c.file}>
                   <a href={c.url} className="underline-offset-2 hover:underline" rel="noopener noreferrer" target="_blank">
                     {lowerFirst(c.what)} door {c.author}
-                    {"license" in c ? ` (${c.license})` : ""}
+                    {"license" in c && c.license ? ` (${c.license})` : ""}
                   </a>
-                  {i < photoCredits.length - 1 ? ", " : "."}
+                  {i < credits.length - 1 ? ", " : "."}
                 </span>
               ))}
             </p>

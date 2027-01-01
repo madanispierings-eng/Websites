@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const label = courseLabel(course.title, course.slug);
   return {
     title: preview ? `Gratis: ${preview.title} · ${getCourseSeo(course.slug).code ?? course.title}` : `Gratis kijkje ${label}`,
-    description: `Gratis een compleet college van ${label} (Geneeskunde Leiden)${preview ? `, ${preview.title}` : ""}: de samenvatting met figuren, een uitgewerkt leerdoel met video, oefenvragen en flashcards.`,
+    description: `Gratis een compleet college van ${label} (Geneeskunde ${course.place})${preview ? `, ${preview.title}` : ""}: de samenvatting met figuren, een uitgewerkt leerdoel met video, oefenvragen en flashcards.`,
     alternates: { canonical: `/vakken/${course.slug}/gratis-kijkje` },
   };
 }

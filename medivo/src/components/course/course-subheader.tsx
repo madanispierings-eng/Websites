@@ -5,7 +5,7 @@ import { courseSections } from "@/components/course/course-sections";
 import { TabScroller } from "@/components/course/tab-scroller";
 import { getCourseOverview } from "@/lib/data/learning";
 import type { Course } from "@/lib/data/types";
-import { container, ecLabel, yearLabel } from "@/lib/site";
+import { container, loadLabel, yearLabel } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 /** Compact header for the course sections, with tabs to move between them. */
@@ -24,7 +24,7 @@ export async function CourseSubheader({ course, active, title, heading, intro }:
       <div className={cn(container, "pt-6")}>
         <Breadcrumbs
           items={[
-            { href: "/vakken", label: "Vakken" },
+            { href: course.overviewPath, label: "Vakken" },
             { href: `/vakken/${course.slug}`, label: course.title },
             { label: title },
           ]}
@@ -37,7 +37,7 @@ export async function CourseSubheader({ course, active, title, heading, intro }:
           Terug naar {course.title}
         </Link>
         <p className="mt-2 text-sm font-medium text-muted-ink">
-          {yearLabel(course.studyYear)} · {ecLabel(course.ec)}
+          {yearLabel(course.studyYear)} · {loadLabel(course)}
         </p>
         <h1 className="mt-1 text-3xl font-bold tracking-[-0.02em] text-navy sm:text-[2.25rem]">{heading ?? title}</h1>
         {intro ? <p className="mt-2 max-w-2xl text-muted-ink">{intro}</p> : null}

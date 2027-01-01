@@ -10,6 +10,7 @@ import { getPreviewCourses } from "@/lib/data/learning";
 import { getInvitation } from "@/lib/referrals";
 import { container, contentSoon, euro, yearLabel } from "@/lib/site";
 import { getViewer } from "@/lib/supabase/server";
+import { getEnvironment } from "@/lib/universities";
 import { cn } from "@/lib/utils";
 import { DeleteAccountForm } from "./delete-account-form";
 import { ProfileForm } from "./profile-form";
@@ -34,7 +35,7 @@ function Panel({ title, icon: Icon, children, className }: { title: string; icon
 export default async function DashboardPage() {
   const viewer = await getViewer();
   if (!viewer) redirect("/inloggen?volgende=/dashboard");
-  const [data, invitation] = await Promise.all([getDashboard(viewer.user.id), getInvitation(viewer.user.id)]);
+  const [data, invitation, { current }] = await Promise.all([getDashboard(viewer.user.id), getInvitation(viewer.user.id), getEnvironment()]);
   if (!data) redirect("/inloggen");
   const accuracy = data.attempts.answered ? Math.round((data.attempts.correct / data.attempts.answered) * 100) : null;
   const firstName = data.profile.fullName?.split(" ")[0];
@@ -51,7 +52,7 @@ export default async function DashboardPage() {
           <p className="mt-2 text-muted-ink">Je voortgang, opgeslagen vragen en aankopen op één plek.</p>
         </div>
         <Link
-          href="/vakken"
+          href={current?.path ?? "/vakken"}
           className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-navy/90"
         >
           Naar de vakken <ArrowRight className="size-4" aria-hidden="true" />
@@ -108,7 +109,7 @@ export default async function DashboardPage() {
             </ul>
           ) : (
             <EmptyState title="Nog geen vakken bekeken" className="py-8">
-              <Link href="/vakken" className="font-medium text-blue hover:underline">Kies een vak</Link> om te beginnen.
+              <Link href={current?.path ?? "/vakken"} className="font-medium text-blue hover:underline">Kies een vak</Link> om te beginnen.
             </EmptyState>
           )}
         </Panel>
@@ -178,7 +179,7 @@ export default async function DashboardPage() {
             </ul>
           ) : (
             <EmptyState title="Nog geen vakken gekocht" className="py-8">
-              Je kunt de vakken bekijken en gratis inhoud gebruiken. <Link href="/vakken" className="font-medium text-blue hover:underline">Naar de vakken</Link>
+              Je kunt de vakken bekijken en gratis inhoud gebruiken. <Link href={current?.path ?? "/vakken"} className="font-medium text-blue hover:underline">Naar de vakken</Link>
             </EmptyState>
           )}
         </Panel>

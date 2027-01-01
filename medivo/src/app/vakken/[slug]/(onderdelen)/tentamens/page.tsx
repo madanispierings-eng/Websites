@@ -28,9 +28,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Nothing made yet: listed already, but without promising content that isn't there.
   if (course && !(await getExams(course.id)).length) {
     const label = courseLabel(course.title, course.slug);
-    return { title: `Oefententamens ${label} (binnenkort)`, description: `Oefententamens voor ${label} (Geneeskunde Leiden) komen binnenkort op MijnMedivo.`, alternates: { canonical: `/vakken/${course.slug}/tentamens` } };
+    return { title: `Oefententamens ${label} (binnenkort)`, description: `Oefententamens voor ${label} (Geneeskunde ${course.place}) komen binnenkort op MijnMedivo.`, alternates: { canonical: `/vakken/${course.slug}/tentamens` } };
   }
-  return course ? { title: `Oefententamens ${courseLabel(course.title, course.slug)}: op basis van oude tentamenvragen`, description: `Complete oefententamens voor ${courseLabel(course.title, course.slug)} (Geneeskunde Leiden), gebaseerd op oude tentamenvragen: dezelfde opbouw en vraagtypen als het echte tentamen, met cijfer en uitleg bij elke vraag.`, alternates: { canonical: `/vakken/${course.slug}/tentamens` } } : {};
+  return course ? { title: `Oefententamens ${courseLabel(course.title, course.slug)}: op basis van oude tentamenvragen`, description: `Complete oefententamens voor ${courseLabel(course.title, course.slug)} (Geneeskunde ${course.place}), gebaseerd op oude tentamenvragen: dezelfde opbouw en vraagtypen als het echte tentamen, met cijfer en uitleg bij elke vraag.`, alternates: { canonical: `/vakken/${course.slug}/tentamens` } } : {};
 }
 
 /** "Vraagstukken Buik Oefententamen 2" → "Oefententamen 2": the course name is already on the page. */

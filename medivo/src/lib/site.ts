@@ -143,6 +143,11 @@ export function ecLabel(ec: number | null) {
   return ec === null ? "EC volgt" : `${ec.toLocaleString("nl-NL")} EC`;
 }
 
+/** The size of a course: its EC, or its length where the university gives no EC per course. */
+export function loadLabel({ ec, weeks }: { ec: number | null; weeks: number | null }) {
+  return ec === null && weeks ? `${weeks} weken` : ecLabel(ec);
+}
+
 /**
  * The free preparation for the medicine selection. While false only admins can open it or see a link to it;
  * everyone else gets "page not found". Set to true to publish it.

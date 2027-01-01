@@ -17,6 +17,7 @@ const images: Record<string, { src: string; alt: string }> = {
   "vraagstukken-spoedeisende-zorg": { src: "/images/vakken/vraagstukken-spoedeisende-zorg.webp", alt: "Ambulance onderweg" },
 };
 
-export function courseImage(slug: string) {
+export function courseImage({ slug, image }: { slug: string; image: string | null }) {
+  if (image) return { src: image, alt: "" };
   return images[slug] ?? { src: "/images/microscoop.webp", alt: "Microscoop" };
 }

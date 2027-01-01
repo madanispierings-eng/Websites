@@ -14,6 +14,34 @@ export type CourseSeo = {
 };
 
 const courseSeo: Record<string, CourseSeo> = {
+  // Rotterdam: students call a block by its number.
+  "groei-en-ontwikkeling-1": { code: "Blok 2" },
+  "groei-en-ontwikkeling-2": { code: "Blok 3" },
+  "afweer-en-aanpak-van-infecties": { code: "Blok 4" },
+  "bedreigingen-van-binnenuit-en-buitenaf": { code: "Blok 5" },
+  "homeostase-1": { code: "Blok 6" },
+  "regulatie": { code: "Blok 7" },
+  "voortplanting-en-gynaecologie": { code: "Blok 8" },
+  "homeostase-2": { code: "Blok 9" },
+  "voedselopname-en-verwerking": { code: "Blok 10" },
+  "houding-en-beweging": { code: "Blok 11" },
+  "hersenen-en-zintuigen": { code: "Blok 12" },
+  "veroudering-en-laatste-levensfase": { code: "Blok 13" },
+  // UvA
+  "ontwikkeling-voortplanting-en-veroudering-1": { code: "OVV1" },
+  "ontwikkeling-voortplanting-en-veroudering-2": { code: "OVV2" },
+  "ontwikkeling-voortplanting-en-veroudering-3": { code: "OVV3" },
+  "waarnemen-denken-doen-1": { code: "WDD1" },
+  "waarnemen-denken-doen-2": { code: "WDD2" },
+  "waarnemen-denken-doen-3": { code: "WDD3" },
+  "circulatie-en-milieu-interieur-1": { code: "CMI1" },
+  "circulatie-en-milieu-interieur-2": { code: "CMI2" },
+  "circulatie-en-milieu-interieur-3": { code: "CMI3" },
+  "regulatie-en-afweer-1": { code: "RA1" },
+  "regulatie-en-afweer-2": { code: "RA2" },
+  "regulatie-en-afweer-3": { code: "RA3" },
+  "regulatie-en-afweer-4": { code: "RA4" },
+  // Leiden
   "van-cel-tot-molecuul": { code: "CtM" },
   "van-mens-tot-cel": { code: "MtC" },
   "van-basis-tot-homeostase": {

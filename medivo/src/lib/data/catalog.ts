@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { fallbackCourses } from "./catalog-fallback";
+import { universityBySlug } from "@/lib/universities";
 import type { Course, Exam, LearningObjective, Topic, TopicNode } from "./types";
 
 type CourseRow = {
@@ -10,15 +11,18 @@ type CourseRow = {
   title: string;
   study_year: number;
   ec: number | string | null;
+  weeks: number | null;
+  hero_image: string | null;
+  status: string;
   description: string | null;
-  curriculum_versions: { programs: { name: string; universities: { name: string } } };
+  curriculum_versions: { programs: { name: string; universities: { name: string; slug: string } } };
 };
 
 const COURSE_SELECT =
-  "id, slug, title, study_year, ec, description, curriculum_versions!inner(is_current, programs!inner(name, universities!inner(name)))";
+  "id, slug, title, study_year, ec, weeks, hero_image, status, description, curriculum_versions!inner(is_current, programs!inner(name, universities!inner(name, slug)))";
 
 function toCourse(row: CourseRow): Course {
-  const program = row.curriculum_versions.programs;
+  const program = row.curriculum_versions.programs, university = universityBySlug(program.universities.slug);
   return {
     id: row.id,
     slug: row.slug,
@@ -26,19 +30,24 @@ function toCourse(row: CourseRow): Course {
     studyYear: row.study_year,
     ec: row.ec === null ? null : Number(row.ec),
     description: row.description,
+    weeks: row.weeks,
     university: program.universities.name,
+    place: university.place,
+    overviewPath: university.path,
+    image: row.hero_image,
+    hidden: row.status !== "published",
     program: program.name,
   };
 }
 
-/** All published courses of the current curriculum, ordered by study year. */
+/** The courses of every current curriculum this visitor may see (the database hides unpublished ones from everyone but admins), by study year. */
 export const getCourses = cache(async (): Promise<Course[]> => {
   const supabase = await createClient();
   if (!supabase) return fallbackCourses;
   const { data, error } = await supabase
     .from("courses")
     .select(COURSE_SELECT)
-    .eq("status", "published")
+    .neq("status", "archived")
     .eq("curriculum_versions.is_current", true)
     .order("study_year")
     .order("sort_order");

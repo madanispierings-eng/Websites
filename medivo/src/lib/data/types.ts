@@ -7,9 +7,19 @@ export type Course = {
   studyYear: number;
   /** Null when the EC value has not been verified yet. */
   ec: number | null;
+  /** Length in weeks, for a university that gives no EC per course. */
+  weeks: number | null;
   description: string | null;
   university: string;
+  /** For titles: "Geneeskunde Leiden". */
+  place: string;
+  /** Address of the course overview this course belongs to. */
+  overviewPath: string;
   program: string;
+  /** Photograph from the database; most courses take theirs from lib/course-visuals. */
+  image: string | null;
+  /** Not public yet: only admins see this course. */
+  hidden: boolean;
 };
 
 export type Topic = {

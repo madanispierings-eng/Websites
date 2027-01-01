@@ -22,9 +22,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Nothing made yet: listed already, but without promising content that isn't there.
   if (course && !(await getLearningObjectives(course.id)).length) {
     const label = courseLabel(course.title, course.slug);
-    return { title: `Leerdoelen ${label} (binnenkort)`, description: `Uitgewerkte leerdoelen voor ${label} (Geneeskunde Leiden) komen binnenkort op MijnMedivo.`, alternates: { canonical: `/vakken/${course.slug}/leerdoelen` } };
+    return { title: `Leerdoelen ${label} (binnenkort)`, description: `Uitgewerkte leerdoelen voor ${label} (Geneeskunde ${course.place}) komen binnenkort op MijnMedivo.`, alternates: { canonical: `/vakken/${course.slug}/leerdoelen` } };
   }
-  return course ? { title: `Leerdoelen ${courseLabel(course.title, course.slug)}`, description: `Alle leerdoelen van ${courseLabel(course.title, course.slug)} (Geneeskunde Leiden) per thema, uitgewerkt met uitleg en video's.`, alternates: { canonical: `/vakken/${course.slug}/leerdoelen` } } : {};
+  return course ? { title: `Leerdoelen ${courseLabel(course.title, course.slug)}`, description: `Alle leerdoelen van ${courseLabel(course.title, course.slug)} (Geneeskunde ${course.place}) per thema, uitgewerkt met uitleg en video's.`, alternates: { canonical: `/vakken/${course.slug}/leerdoelen` } } : {};
 }
 
 export default async function ObjectivesPage({ params }: Props) {

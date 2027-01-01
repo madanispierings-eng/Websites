@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { container, ecLabel } from "@/lib/site";
+import { container, loadLabel } from "@/lib/site";
+import { getUniversities } from "@/lib/universities";
 import { cn } from "@/lib/utils";
 import { StatusBadge } from "./_components/ui";
 
@@ -35,11 +36,14 @@ export default async function AdminPage() {
     .eq("status", "nieuw");
   const { data: courses } = await supabase
     .from("courses")
-    .select("id, title, slug, study_year, ec, status, topics(count), questions(count)")
+    .select("id, title, slug, study_year, ec, weeks, status, topics(count), questions(count), curriculum_versions!inner(programs!inner(universities!inner(name)))")
     .order("study_year")
     .order("sort_order");
 
-  type Row = { id: string; title: string; slug: string; study_year: number; ec: number | null; status: "draft" | "published" | "archived"; topics: { count: number }[]; questions: { count: number }[] };
+  type Row = { id: string; title: string; slug: string; study_year: number; ec: number | null; weeks: number | null; curriculum_versions: { programs: { universities: { name: string } } }; status: "draft" | "published" | "archived"; topics: { count: number }[]; questions: { count: number }[] };
+
+  const all = (courses ?? []) as unknown as Row[], nameOf = (c: Row) => c.curriculum_versions.programs.universities.name;
+  const groups = (await getUniversities()).flatMap((u) => [1, 2, 3].map((year) => ({ u, year, rows: all.filter((c) => nameOf(c) === u.name) })));
 
   return (
     <main id="inhoud" className={cn(container, "flex-1 py-10")}>
@@ -78,15 +82,16 @@ export default async function AdminPage() {
         ))}
       </dl>
 
-      {[1, 2, 3].map((year) => (
-        <section key={year} className="mt-10" aria-labelledby={`jaar-${year}`}>
-          <h2 id={`jaar-${year}`} className="text-sm font-semibold uppercase tracking-[0.08em] text-muted-ink">Jaar {year}</h2>
+      {groups.map(({ u, year, rows }) => (
+        <section key={`${u.key}-${year}`} className="mt-10" aria-labelledby={`${u.key}-jaar-${year}`}>
+          {year === 1 ? <h2 className="mb-5 text-xl font-bold text-navy">{u.name}</h2> : null}
+          <h3 id={`${u.key}-jaar-${year}`} className="text-sm font-semibold uppercase tracking-[0.08em] text-muted-ink">Jaar {year}</h3>
           <ul className="mt-3 divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
-            {((courses ?? []) as Row[]).filter((c) => c.study_year === year).map((c) => (
+            {rows.filter((c) => c.study_year === year).map((c) => (
               <li key={c.id}>
                 <Link href={`/admin/vakken/${c.slug}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-4 hover:bg-canvas">
                   <span className="min-w-0 flex-1 font-medium text-navy">{c.title}</span>
-                  <span className="text-xs text-muted-ink">{ecLabel(c.ec)}</span>
+                  <span className="text-xs text-muted-ink">{loadLabel(c)}</span>
                   <span className="text-xs tabular-nums text-muted-ink">
                     {c.topics[0]?.count ?? 0} onderwerpen · {c.questions[0]?.count ?? 0} vragen
                   </span>

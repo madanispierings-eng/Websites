@@ -17,7 +17,7 @@ import { getCourseOverview, getCoursePreview, getCourseProgress } from "@/lib/da
 import { getMyReview, getPublishedReviews } from "@/lib/data/reviews";
 import { getInvitation } from "@/lib/referrals";
 import { courseImage } from "@/lib/course-visuals";
-import { container, buyHref, contentSoon, coursePrice, ecLabel, euro, pricing, yearLabel } from "@/lib/site";
+import { container, buyHref, contentSoon, coursePrice, euro, loadLabel, pricing, yearLabel } from "@/lib/site";
 import { getViewer } from "@/lib/supabase/server";
 import { courseLabel, getCourseSeo } from "@/lib/course-seo";
 import { siteUrl } from "@/lib/env";
@@ -34,12 +34,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!exams && !summaries && !questions)
     return {
       title: `${label}: oefententamens en samenvatting (binnenkort)`,
-      description: `${label} uit ${yearLabel(course.studyYear).toLowerCase()} van de bachelor Geneeskunde in Leiden. Oefententamens, oefenvragen, samenvatting en leerdoelen voor dit vak komen binnenkort op MijnMedivo.`,
+      description: `${label} uit ${yearLabel(course.studyYear).toLowerCase()} van de bachelor Geneeskunde aan de ${course.university}. Oefententamens, oefenvragen, samenvatting en leerdoelen voor dit vak komen binnenkort op MijnMedivo.`,
       alternates: { canonical: `/vakken/${course.slug}` },
     };
   return {
     title: `${label}: oefententamens op basis van oude tentamenvragen`,
-    description: `${label}, ${yearLabel(course.studyYear).toLowerCase()} Geneeskunde Leiden: complete oefententamens op basis van oude tentamenvragen, oefenvragen per onderwerp met uitleg, samenvatting, leerdoelen en flashcards.`,
+    description: `${label}, ${yearLabel(course.studyYear).toLowerCase()} Geneeskunde ${course.place}: complete oefententamens op basis van oude tentamenvragen, oefenvragen per onderwerp met uitleg, samenvatting, leerdoelen en flashcards.`,
     alternates: { canonical: `/vakken/${course.slug}` },
   };
 }
@@ -61,7 +61,7 @@ export default async function CoursePage({ params }: Props) {
   // Topics that only group exam questions have no summary to link to; leave them out (unless none has one yet).
   const topics = withSummary.size ? allTopics.filter((t) => withSummary.has(t.id)) : allTopics;
   const base = `/vakken/${course.slug}`;
-  const image = courseImage(course.slug);
+  const image = courseImage(course);
   const locked = !overview.hasAccess;
   const price = coursePrice(course.slug);
   const cards = courseCards(overview);
@@ -73,7 +73,7 @@ export default async function CoursePage({ params }: Props) {
       "@context": "https://schema.org",
       "@type": "Course",
       name: courseLabel(course.title, course.slug),
-      description: seo.about?.[0] ?? `Oefententamens, oefenvragen, samenvatting en leerdoelen voor ${course.title}, bachelor Geneeskunde Leiden.`,
+      description: seo.about?.[0] ?? `Oefententamens, oefenvragen, samenvatting en leerdoelen voor ${course.title}, bachelor Geneeskunde ${course.place}.`,
       url: `${siteUrl}${base}`,
       inLanguage: "nl",
       educationalLevel: "Bachelor Geneeskunde",
@@ -96,7 +96,7 @@ export default async function CoursePage({ params }: Props) {
     <main id="inhoud" className={cn(container, "flex-1 pb-16 pt-6")}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       {viewer ? <VisitBeacon courseId={course.id} /> : null}
-      <Breadcrumbs back items={[{ href: "/vakken", label: "Vakken" }, { label: course.title }]} />
+      <Breadcrumbs back items={[{ href: course.overviewPath, label: "Vakken" }, { label: course.title }]} />
 
       {/* Course hero: the course photograph on the right, the title on solid navy on the left. */}
       <section className="relative mt-5 overflow-hidden rounded-2xl bg-navy text-white">
@@ -114,7 +114,7 @@ export default async function CoursePage({ params }: Props) {
           </p>
           <h1 className="mt-2 text-3xl font-bold tracking-[-0.02em] sm:text-[2.75rem] sm:leading-[1.1]">{course.title}</h1>
           <ul className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.95rem] font-medium text-white/90">
-            <li className="inline-flex items-center gap-2"><GraduationCap className="size-[1.1rem]" aria-hidden="true" />{ecLabel(course.ec)}</li>
+            <li className="inline-flex items-center gap-2"><GraduationCap className="size-[1.1rem]" aria-hidden="true" />{loadLabel(course)}</li>
             <li className="inline-flex items-center gap-2"><Landmark className="size-[1.1rem]" aria-hidden="true" />{course.university}</li>
             <li className="inline-flex items-center gap-2"><FileText className="size-[1.1rem]" aria-hidden="true" />{yearLabel(course.studyYear)}</li>
           </ul>
@@ -154,6 +154,9 @@ export default async function CoursePage({ params }: Props) {
                 · {pricing.singleCourseTerms}
               </p>
             </div>
+          ) : null}
+          {course.hidden ? (
+            <p className="mt-5 inline-flex w-fit rounded-full bg-white/15 px-3 py-1 text-sm font-semibold text-white">Nog niet openbaar</p>
           ) : null}
           {soon ? (
             <p className="mt-4 inline-flex w-fit rounded-full bg-white/15 px-3 py-1 text-sm font-semibold text-white">Inhoud binnenkort beschikbaar</p>

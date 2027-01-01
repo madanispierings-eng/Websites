@@ -975,4 +975,28 @@ do $$ begin
     raise exception 'FAIL: anon reaches selection results';
   end if;
 end $$;
+
+-- Hidden universities: students and visitors see Leiden only, admins see everything.
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('eeeeeeee-0000-4000-8000-000000000001', 'uni-student@test.local', '{}'), ('eeeeeeee-0000-4000-8000-000000000002', 'uni-admin@test.local', '{}');
+update public.profiles set role = 'admin' where id = 'eeeeeeee-0000-4000-8000-000000000002';
+set local role authenticated;
+set local request.jwt.claim.sub = 'eeeeeeee-0000-4000-8000-000000000001';
+do $$ begin
+  if (select count(*) from public.universities) <> 1 or (select count(*) from public.programs) <> 1 or (select count(*) from public.curriculum_versions) <> 1
+     or (select count(*) from public.courses) <> 15 then raise exception 'FAIL: student sees a hidden university'; end if;
+end $$;
+set local request.jwt.claim.sub = 'eeeeeeee-0000-4000-8000-000000000002';
+do $$ declare v uuid; begin
+  if (select count(*) from public.universities) <> 3 or (select count(*) from public.courses) <> 40 then raise exception 'FAIL: admin misses a university (% universities, % courses)', (select count(*) from public.universities), (select count(*) from public.courses); end if;
+  select id into v from public.courses where slug = 'homeostase-1';
+  if not (public.course_content_overview(v)->>'has_access')::boolean then raise exception 'FAIL: admin has no overview of a hidden course'; end if;
+end $$;
+reset role;
+set local request.jwt.claim.sub = '';
+set local role anon;
+do $$ begin
+  if (select count(*) from public.universities) <> 1 or (select count(*) from public.courses) <> 15 then raise exception 'FAIL: visitor sees a hidden university'; end if;
+end $$;
+reset role;
 rollback;

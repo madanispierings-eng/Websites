@@ -12,11 +12,12 @@ import { activeUniversity, type Environment } from "@/lib/environment";
 import { selectionPath, site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-/** The main menu: "Vakken" leads to the courses of your university, followed by the selection (Leiden only) for those who may see it. */
+/** The main menu: "Home" and "Vakken" stay within your university (the logo leads to the main screen), followed by the selection (Leiden only) for those who may see it. */
 function menu(selection: boolean, env: Environment | null, pathname: string) {
   const active = env ? activeUniversity(env, pathname) : null;
   const showSelection = selection && (!active || active.key === "leiden");
   return site.nav.flatMap((item) => {
+    if (item.href === "/" && active) return [{ ...item, href: `/universiteit/${active.key}` }];
     if (item.href !== "/vakken") return [item];
     const courses = { ...item, href: active?.path ?? item.href, inCourse: pathname.startsWith("/vakken/") };
     return showSelection ? [courses, { href: selectionPath, label: "Selectie" }] : [courses];

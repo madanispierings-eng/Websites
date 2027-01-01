@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { chooseUniversity } from "@/app/universiteit-actions";
+import { UniversityForm } from "@/components/university-form";
 import type { Course } from "@/lib/data/types";
 import { container, selectionPath } from "@/lib/site";
 import type { VisibleUniversity } from "@/lib/universities";
@@ -13,7 +13,7 @@ export function UniversityChoice({ universities, courses, selection }: { univers
     <section className={cn(container, "py-10 lg:py-16")} aria-labelledby="keuze-titel">
       <h1 id="keuze-titel" className="max-w-3xl text-[2.2rem] font-bold leading-[1.08] tracking-[-0.03em] text-navy sm:text-5xl">Waar studeer je Geneeskunde?</h1>
       <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-ink">Kies je universiteit. Daarna zie je de vakken van jouw opleiding.</p>
-      <form action={chooseUniversity} className={cn("mt-8 grid gap-4 sm:gap-5 md:grid-cols-3 lg:mt-10", universities.length > 6 && "lg:grid-cols-4")}>
+      <UniversityForm className={cn("mt-8 grid gap-4 sm:gap-5 md:grid-cols-3 lg:mt-10", universities.length > 6 && "lg:grid-cols-4")}>
         {universities.map((u, i) => {
           const n = courses.filter((c) => c.university === u.name).length;
           return (
@@ -41,7 +41,7 @@ export function UniversityChoice({ universities, courses, selection }: { univers
             </button>
           );
         })}
-      </form>
+      </UniversityForm>
       {selection ? (
         <p className="mt-8 text-navy">
           Studeer je nog niet? <Link href={selectionPath} className="font-semibold text-blue hover:underline">Oefen gratis voor de selectie in Leiden</Link>

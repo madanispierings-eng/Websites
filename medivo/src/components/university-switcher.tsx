@@ -3,12 +3,13 @@
 import { usePathname } from "next/navigation";
 import { Check, ChevronDown, GraduationCap } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
-import { chooseUniversity } from "@/app/universiteit-actions";
+import { UniversityForm, useChooseUniversity } from "@/components/university-form";
 import { activeUniversity, type Environment } from "@/lib/environment";
 import { cn } from "@/lib/utils";
 
 /** Header menu to move to the environment of another university. */
 export function UniversitySwitcher({ env, className }: { env: Environment; className?: string }) {
+  const choose = useChooseUniversity();
   const active = activeUniversity(env, usePathname());
   return (
     <DropdownMenu.Root>
@@ -29,7 +30,7 @@ export function UniversitySwitcher({ env, className }: { env: Environment; class
               onSelect={() => {
                 const data = new FormData();
                 data.set("universiteit", u.key);
-                void chooseUniversity(data);
+                void choose(data);
               }}
               className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-navy outline-none data-[highlighted]:bg-sky"
             >
@@ -47,7 +48,7 @@ export function UniversitySwitcher({ env, className }: { env: Environment; class
 export function UniversityList({ env, onChoose }: { env: Environment; onChoose: () => void }) {
   const active = activeUniversity(env, usePathname());
   return (
-    <form action={chooseUniversity} onSubmit={onChoose} className="border-t border-line p-3">
+    <UniversityForm onSubmit={onChoose} className="border-t border-line p-3">
       <p className="px-3 pb-1 pt-2 text-xs font-medium text-muted-ink">Universiteit</p>
       {env.list.map((u) => (
         <button key={u.key} name="universiteit" value={u.key} className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-base font-medium text-navy hover:bg-sky">
@@ -55,6 +56,6 @@ export function UniversityList({ env, onChoose }: { env: Environment; onChoose: 
           {u.key === active?.key ? <Check className="size-4 text-blue" aria-label="Gekozen" /> : null}
         </button>
       ))}
-    </form>
+    </UniversityForm>
   );
 }

@@ -8,12 +8,13 @@ export type Environment = {
   courses: Record<string, string>;
 };
 
-/** The university of the page you are on; on general pages the one you chose. */
+/** The university of the page you are on; on general pages the one you chose, and none on the main screen where you choose. */
 export function activeUniversity(env: Environment, pathname: string) {
+  if (pathname === "/") return null;
   const course = pathname.match(/^\/vakken\/([^/]+)/)?.[1];
   const key =
     (course && env.courses[course]) ||
-    env.list.find((u) => pathname === u.path)?.key ||
+    env.list.find((u) => pathname === u.path || pathname === `/universiteit/${u.key}`)?.key ||
     (pathname.startsWith(selectionPath) ? "leiden" : env.current);
   return env.list.find((u) => u.key === key) ?? null;
 }

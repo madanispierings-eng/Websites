@@ -14,5 +14,5 @@ export async function chooseUniversity(formData: FormData) {
     const viewer = await getViewer(), supabase = await createClient();
     if (viewer && supabase && chosen.id) await supabase.from("profiles").update({ university_id: chosen.id }).eq("id", viewer.user.id);
   }
-  redirect("/");
+  redirect(chosen ? `/universiteit/${chosen.key}` : "/");
 }

@@ -1,11 +1,10 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 import { createClient, getViewer } from "@/lib/supabase/server";
 import { getUniversities, universityCookie } from "@/lib/universities";
 
-/** Opens the environment of one university and remembers it on this device and with the account. */
+/** Remembers the university on this device and with the account; returns the address of its home page. */
 export async function chooseUniversity(formData: FormData) {
   const key = formData.get("universiteit");
   const chosen = (await getUniversities()).find((u) => u.key === key);
@@ -14,5 +13,5 @@ export async function chooseUniversity(formData: FormData) {
     const viewer = await getViewer(), supabase = await createClient();
     if (viewer && supabase && chosen.id) await supabase.from("profiles").update({ university_id: chosen.id }).eq("id", viewer.user.id);
   }
-  redirect(chosen ? `/universiteit/${chosen.key}` : "/");
+  return chosen ? `/universiteit/${chosen.key}` : "/";
 }

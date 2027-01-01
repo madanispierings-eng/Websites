@@ -76,12 +76,12 @@ export function universityBySlug(slug: string): University {
 
 export type VisibleUniversity = University & { id: string | null; hidden: boolean };
 
-/** The universities this visitor may see. */
+/** The universities this visitor may see; an archived one is on hold and shown to nobody. */
 export const getUniversities = cache(async (): Promise<VisibleUniversity[]> => {
   const fallback = [{ ...leiden, id: null, hidden: false }];
   const supabase = await createClient();
   if (!supabase) return fallback;
-  const { data } = await supabase.from("universities").select("id, slug, status");
+  const { data } = await supabase.from("universities").select("id, slug, status").neq("status", "archived");
   const found = universities.flatMap((u) => {
     const row = data?.find((r) => r.slug === u.slug);
     return row ? [{ ...u, id: row.id as string, hidden: row.status !== "published" }] : [];

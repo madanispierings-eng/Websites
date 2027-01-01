@@ -61,7 +61,10 @@ const universities: University[] = [
   },
   {
     key: "nijmegen", slug: "radboud-universiteit", name: "Radboud Universiteit", label: "Nijmegen", place: "Nijmegen", hospital: "het Radboudumc", path: "/geneeskunde/nijmegen",
-    image: null,
+    image: {
+      src: "/images/nijmegen-erasmusgebouw.webp", alt: "Het Erasmusgebouw op de campus van de Radboud Universiteit in Nijmegen",
+      credit: { what: "Erasmusgebouw van de Radboud Universiteit", author: "Roger Veringmeier", url: "https://commons.wikimedia.org/w/index.php?curid=69773004", license: "CC BY-SA 4.0, Wikimedia Commons, bijgesneden en iets lichter gemaakt" },
+    },
   },
   {
     key: "maastricht", slug: "universiteit-maastricht", name: "Universiteit Maastricht", label: "Maastricht", place: "Maastricht", hospital: "het Maastricht UMC+", path: "/geneeskunde/maastricht",

@@ -45,6 +45,28 @@ const universities: University[] = [
       credit: { what: "Roeterseilandcampus van de UvA", author: "Fons Heijnsbroek", url: "https://unsplash.com/photos/a-building-next-to-a-body-of-water-8LFngUN4_Sw" },
     },
   },
+  {
+    key: "groningen", slug: "rijksuniversiteit-groningen", name: "Rijksuniversiteit Groningen", label: "Groningen", place: "Groningen", hospital: "het UMCG", path: "/geneeskunde/groningen",
+    image: {
+      src: "/images/groningen-academiegebouw.webp", alt: "Het Academiegebouw van de Rijksuniversiteit Groningen",
+      credit: { what: "Academiegebouw in Groningen", author: "Ferdi Tuinman", url: "https://unsplash.com/photos/academy-building-of-university-of-groningen-G_Txo_QnHso" },
+    },
+  },
+  {
+    key: "utrecht", slug: "universiteit-utrecht", name: "Universiteit Utrecht", label: "Utrecht", place: "Utrecht", hospital: "het UMC Utrecht", path: "/geneeskunde/utrecht",
+    image: {
+      src: "/images/utrecht-academiegebouw.webp", alt: "Het Academiegebouw van de Universiteit Utrecht",
+      credit: { what: "Academiegebouw in Utrecht", author: "Aiva Aiva", url: "https://unsplash.com/photos/a-large-building-with-many-windows-and-people-walking-around-Zk1vQuNnDIk" },
+    },
+  },
+  {
+    key: "nijmegen", slug: "radboud-universiteit", name: "Radboud Universiteit", label: "Nijmegen", place: "Nijmegen", hospital: "het Radboudumc", path: "/geneeskunde/nijmegen",
+    image: null,
+  },
+  {
+    key: "maastricht", slug: "universiteit-maastricht", name: "Universiteit Maastricht", label: "Maastricht", place: "Maastricht", hospital: "het Maastricht UMC+", path: "/geneeskunde/maastricht",
+    image: null,
+  },
 ];
 export const leiden = universities[0];
 

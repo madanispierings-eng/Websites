@@ -25,7 +25,7 @@ export async function CourseOverviewPage({ university, jaar }: { university: Uni
         <p className="mt-10 text-xs text-muted-ink">De opleiding geeft geen studiepunten (EC) per blok. Daarom staat bij elk vak hoeveel weken het duurt.</p>
       ) : courses.some((c) => c.ec === null) ? (
         <p className="mt-10 text-xs text-muted-ink">
-          Bij &lsquo;EC volgt&rsquo; is het aantal studiepunten nog niet gecontroleerd en daarom nog niet vermeld.
+          Bij &lsquo;Geen EC per vak&rsquo; geeft de opleiding alleen studiepunten (EC) voor meerdere vakken samen.
         </p>
       ) : null}
     </main>

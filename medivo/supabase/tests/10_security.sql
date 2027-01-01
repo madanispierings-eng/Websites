@@ -988,7 +988,7 @@ do $$ begin
 end $$;
 set local request.jwt.claim.sub = 'eeeeeeee-0000-4000-8000-000000000002';
 do $$ declare v uuid; begin
-  if (select count(*) from public.universities) <> 3 or (select count(*) from public.courses) <> 40 then raise exception 'FAIL: admin misses a university (% universities, % courses)', (select count(*) from public.universities), (select count(*) from public.courses); end if;
+  if (select count(*) from public.universities) <> 7 or (select count(*) from public.courses) <> 87 then raise exception 'FAIL: admin misses a university (% universities, % courses)', (select count(*) from public.universities), (select count(*) from public.courses); end if;
   select id into v from public.courses where slug = 'homeostase-1';
   if not (public.course_content_overview(v)->>'has_access')::boolean then raise exception 'FAIL: admin has no overview of a hidden course'; end if;
 end $$;

@@ -40,7 +40,10 @@ const universities: University[] = [
   },
   {
     key: "uva", slug: "universiteit-van-amsterdam", name: "Universiteit van Amsterdam", label: "UvA", place: "UvA", hospital: "het Amsterdam UMC", path: "/geneeskunde/uva",
-    image: null,
+    image: {
+      src: "/images/uva-roeterseiland.webp", alt: "De Roeterseilandcampus van de Universiteit van Amsterdam",
+      credit: { what: "Roeterseilandcampus van de UvA", author: "Fons Heijnsbroek", url: "https://unsplash.com/photos/a-building-next-to-a-body-of-water-8LFngUN4_Sw" },
+    },
   },
 ];
 export const leiden = universities[0];
